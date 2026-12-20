@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/banner.png" alt="Dracula's Castle Fix: ten bug fixes for ayrasci's Dracula's Castle" width="100%"></p>
+
 # Dracula's Castle Fix
 
 **English** | [Français](README.fr.md)
@@ -28,6 +30,9 @@ it awaits in-game testing.
   `0x800`-`0xFFF` range every runtime reads.
 
 ## What it fixes
+
+![The ten fixes at a glance.](docs/images/fixes-overview.png)
+*The ten fixes at a glance.*
 
 "Confirmed" means the cause is established from the plugin data or the scripts. "Hypothesis" is a plausible contributor
 that could not be reproduced outside the game.
@@ -64,6 +69,9 @@ With Vortex, the fix must overwrite Dracula's Castle's scripts: add a "load afte
 
 ## Existing saves
 
+![Existing saves are repaired on every load.](docs/images/existing-saves.png)
+*Existing saves are repaired on every load.*
+
 The patch can be added mid-game. On every load, a maintenance quest:
 
 - purges the leaked castle music;
@@ -71,6 +79,9 @@ The patch can be added mid-game. On every load, a maintenance quest:
 - disables the stray copies of the castle guards left in the author's test cell.
 
 ### Repairing the skeleton dog Scourge
+
+![Illustration: one Scourge, two IDs: base NPC 2B85C2, placed reference 2B85C3.](docs/images/illustration-console-scourge.png)
+*Illustration: one Scourge, two IDs — base NPC 2B85C2, placed reference 2B85C3.*
 
 For a save where Scourge was stuck, or disabled from the console. Replace `xx` with `DraculasCastle.esp`'s index (MO2
 Plugins tab, *Mod Index* column).
@@ -114,6 +125,12 @@ bEnableLogging=1
 - Leo's `PotentialFollowerFaction` is unchanged: no foreign recruit line was found for him.
 - Music priorities of the castle cells are unchanged.
 - The patch targets Dracula's Castle **v2b** only. The build fails loudly if the data differs.
+
+## Images
+
+The pictures of this repository are illustrations drawn from the game's own files and from the plugin's data, not in-game
+screenshots, until those are taken. Sources and credits: [docs/images/CREDITS.md](docs/images/CREDITS.md). The draft of
+the Nexus page (description, captions, shot list) is in [docs/nexus/](docs/nexus/).
 
 ## Building from source
 

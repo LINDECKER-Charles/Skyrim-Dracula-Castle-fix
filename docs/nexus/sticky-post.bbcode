@@ -1,0 +1,28 @@
+[size=5][b]Read before reporting[/b][/size]
+
+Most reports come down to a few causes. Check this first.
+
+[b]1. Right setup?[/b]
+Dracula's Castle v2b is installed, the patch sits [b]below[/b] it in MO2's left pane (so its scripts win), and DraculasCastleFix.esp loads after DraculasCastle.esp. In MO2's Conflicts tab, "Dracula's Castle Fix" must win the HO20_*.pex files.
+
+[b]2. Is the patch running?[/b]
+Open the console and type [b]sqv DCF_MaintenanceQuest[/b]. The quest should be running with its Player alias filled. If not, the patch is not loaded and a failed fix says nothing.
+
+[b]3. Another follower framework?[/b]
+A familiar managed by Nether's Follower Framework, or by another framework that keeps it in CurrentFollowerFaction, is dismissed in that framework: the castle's "Wait for me at the castle" only shows a notification, by design.
+
+[b]4. Old save?[/b]
+The maintenance quest repairs the leaked state on every load. For a stuck Scourge, follow the "Repairing the skeleton dog Scourge" spoiler of the description.
+
+[b]If it still fails, report with:[/b]
+[list]
+[*]The patch version and your Dracula's Castle version (expected: v2b).
+[*]Your load order around DraculasCastle.esp and DraculasCastleFix.esp, and Skyrim version (1.5.97, 1.6.x).
+[*]NFF or another follower framework: yes (which) or no.
+[*]New game or existing save.
+[*]The fix concerned (number 1 to 10) and the steps you followed.
+[*]The output of [b]sqv DCF_MaintenanceQuest[/b].
+[*]Your Papyrus log (Documents\My Games\Skyrim Special Edition\Logs\Script\Papyrus.0.log): enable it with the line [b]bEnableLogging=1[/b] under a [[b]Papyrus[/b]] header in SkyrimCustom.ini, reproduce the problem, then attach the log. Lines containing HO20_ or DCF_ matter most.
+[/list]
+
+[b]Where to report:[/b] the Bugs tab of this page, or the [url=https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/issues/new/choose]GitHub issue templates[/url].

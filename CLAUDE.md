@@ -42,6 +42,9 @@ Carte `chemin → scope` (Conventional Commits en français).
 | `tests/` | scope du code testé |
 | `dist/` | `build(dist)` |
 | `README.md`, `README.fr.md` | `docs(readme)` |
+| `tools/visuals/`, `docs/images/` | `docs(images)` |
+| `docs/nexus/` | `docs(nexus)` |
 | `docs/` | `docs` |
 | `.github/workflows/` | `ci` |
+| `release/` | `(release)` |
 | fichiers de build racine, `*.csproj`, `CLAUDE.md`, `.gitignore`, `.gitattributes` | `build` / `chore` |
