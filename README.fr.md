@@ -79,7 +79,10 @@ Le patch peut être ajouté en cours de partie. À chaque chargement, une quête
 Pour une sauvegarde où Scourge était bloqué, ou désactivé depuis la console. Remplacez `xx` par l'index de
 `DraculasCastle.esp` (onglet Plugins de MO2, colonne *Mod Index*).
 
-1. Si NFF le gère, renvoyez-le d'abord dans NFF (MCM ou raccourci).
+1. Voyez qui le tient : `prid xx2B85C3`, puis `getinfaction 5C84E` (1 : un framework le traite en follower),
+   `getplayerteammate` (1 : drapeau de coéquipier encore posé) et `sqv HO20_CastleWorkerDialogue` (alias `Animal` :
+   vide, le château ne le tient pas). Si NFF le gère, renvoyez-le dans NFF (MCM ou raccourci) : pour un familier géré
+   par un autre framework, « Wait for me at the castle » n'affiche plus qu'une notification, volontairement.
 2. Ouvrez la console et lancez `prid xx2B85C3`, puis `getdisabled`. Un résultat de 1 signifie qu'il a été désactivé
    depuis la console : lancez `enable`.
 3. Lancez `setplayerteammate 0`, puis `evp`. Il retourne tout seul dans la salle du trône. S'il suit toujours, parlez-lui
@@ -93,7 +96,11 @@ dans la [section 5 de FIXES.md](docs/FIXES.md#5-enemies-keep-coming-back-in-the-
 
 ## Tests
 
-Chaque correctif de [docs/FIXES.md](docs/FIXES.md) se termine par un protocole **Test** à suivre en jeu (correctifs 1
+Vérifiez d'abord que le patch est chargé : dans l'onglet *Conflicts* de MO2, « Dracula's Castle Fix » gagne les
+fichiers `HO20_*.pex` de Dracula's Castle ; en jeu, `sqv DCF_MaintenanceQuest` montre la quête en cours avec son alias
+`Player` rempli. Sans cela, un test raté ne dit rien des correctifs.
+
+Rien n'a encore été testé en jeu : la release 1.0.0 attend ces tests. Chaque correctif de [docs/FIXES.md](docs/FIXES.md) se termine par un protocole **Test** à suivre en jeu (correctifs 1
 à 8).
 
 Signalez un problème avec le

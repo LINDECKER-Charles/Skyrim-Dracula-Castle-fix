@@ -75,7 +75,10 @@ The patch can be added mid-game. On every load, a maintenance quest:
 For a save where Scourge was stuck, or disabled from the console. Replace `xx` with `DraculasCastle.esp`'s index (MO2
 Plugins tab, *Mod Index* column).
 
-1. If NFF manages him, dismiss him in NFF first (MCM or hotkey).
+1. Find out who holds him: `prid xx2B85C3`, then `getinfaction 5C84E` (1: a framework treats him as a follower),
+   `getplayerteammate` (1: teammate flag still set) and `sqv HO20_CastleWorkerDialogue` (the `Animal` alias: empty
+   means the castle does not hold him). If NFF manages him, dismiss him in NFF (MCM or hotkey): the castle's
+   "Wait for me at the castle" now only shows a notification for a pet another framework manages, by design.
 2. Open the console and run `prid xx2B85C3`, then `getdisabled`. A result of 1 means he was disabled from the console:
    run `enable`.
 3. Run `setplayerteammate 0`, then `evp`. He returns to the throne room on his own. If he still follows, talk to him
@@ -89,7 +92,11 @@ If an enemy is still in the castle after the Count's death: `prid xx<ref>`, then
 
 ## Testing
 
-Each fix in [docs/FIXES.md](docs/FIXES.md) ends with a **Test** protocol to follow in game (fixes 1 to 8).
+First check that the patch is loaded: in MO2's *Conflicts* tab, "Dracula's Castle Fix" wins the `HO20_*.pex` files of
+Dracula's Castle; in game, `sqv DCF_MaintenanceQuest` shows the quest running with its `Player` alias filled. Without
+that, a failed test says nothing about the fixes.
+
+Nothing has been tested in game yet: the 1.0.0 release waits for these tests. Each fix in [docs/FIXES.md](docs/FIXES.md) ends with a **Test** protocol to follow in game (fixes 1 to 8).
 
 Report a problem with the
 [issue template](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/issues/new/choose), and attach your
