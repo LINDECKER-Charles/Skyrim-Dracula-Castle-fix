@@ -75,3 +75,29 @@ public class Mo2Tests
         Assert.True(DraculaModLocator.HasDraculaMod(mods));
     }
 }
+
+public class LoadOrderCheckTests
+{
+    private static readonly IReadOnlyList<PluginListEntry> GoodPlugins =
+        [new("DraculasCastle.esp", true), new("DraculasCastleFix.esp", true)];
+
+    [Theory]
+    [InlineData(new[] { "+Dracula's Castle Fix", "+Dracula's Castle" }, true)]
+    [InlineData(new[] { "+Dracula's Castle", "+Dracula's Castle Fix" }, false)]
+    [InlineData(new[] { "-Dracula's Castle Fix", "+Dracula's Castle" }, false)]
+    [InlineData(new[] { "+Dracula's Castle" }, false)]
+    public void Fix_mod_must_be_enabled_and_win_the_conflict(string[] modList, bool ok)
+    {
+        var mods = Mo2Profile.ParseModList(modList);
+
+        Assert.Equal(ok, LoadOrderCheck.CheckMods(mods, "Dracula's Castle", "Dracula's Castle Fix").Ok);
+    }
+
+    [Fact]
+    public void Fix_plugin_must_be_active_and_load_after_its_master()
+    {
+        Assert.True(LoadOrderCheck.CheckPlugins(GoodPlugins, "DraculasCastle.esp", "DraculasCastleFix.esp").Ok);
+        Assert.False(LoadOrderCheck.CheckPlugins([.. GoodPlugins.Reverse()], "DraculasCastle.esp", "DraculasCastleFix.esp").Ok);
+        Assert.False(LoadOrderCheck.CheckPlugins([GoodPlugins[0], GoodPlugins[1] with { IsActive = false }], "DraculasCastle.esp", "DraculasCastleFix.esp").Ok);
+    }
+}

@@ -3,6 +3,7 @@ using Mutagen.Bethesda.Plugins.Binary.Parameters;
 using Mutagen.Bethesda.Skyrim;
 using DraculasCastleFix.Deployment;
 using DraculasCastleFix.Fixes;
+using DraculasCastleFix.Mo2;
 using DraculasCastleFix.Papyrus;
 using DraculasCastleFix.Patching;
 using DraculasCastleFix.Setup;
@@ -44,6 +45,7 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
         Report(Directory.Exists(env.Dracula.ScriptSourcesDirectory), "sources Papyrus du mod (scripts/source)");
         Report(env.PapyrusCompilerPath is not null, $"PapyrusCompiler.exe : {env.PapyrusCompilerPath ?? "absent"}");
         Report(env.ScriptsZipPath is not null, $"Scripts.zip : {env.ScriptsZipPath ?? "absent"}");
+        ReportLoadOrder(env);
         return 0;
     }
 
@@ -132,7 +134,18 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
         }
 
         Log.Ok($"{report.RecordCount} record(s) : {report.OverrideCount} override(s), {report.NewRecordCount} nouveau(x) ; masters, ESL, en-tête, ITM, champs déclarés, scripts : conformes");
+        ReportLoadOrder(env);
         return 0;
+    }
+
+    /// <summary>Informational only: the profile is the user's to arrange, before and after deploy.</summary>
+    private static void ReportLoadOrder(ResolvedEnvironment env)
+    {
+        Log.Step($"Ordre de chargement (profil {env.Profile.Name}, lecture seule)");
+        foreach (var finding in LoadOrderCheck.Check(env.Profile, env.Dracula.Name, Workspace.ModName, Workspace.OriginalPluginName, Workspace.PatchFileName))
+        {
+            Report(finding.Ok, finding.Message);
+        }
     }
 
     private ResolvedEnvironment Resolve() => EnvironmentResolver.Resolve(arguments.Mo2Ini, arguments.Profile);
