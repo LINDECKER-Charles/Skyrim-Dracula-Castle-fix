@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/banner.png" alt="Dracula's Castle Fix : dix correctifs pour Dracula's Castle d'ayrasci" width="100%"></p>
+
 # Dracula's Castle Fix
 
 [English](README.md) | **Français**
@@ -30,6 +32,9 @@ publiée : elle attend les tests en jeu.
   `0x800`-`0xFFF`, lue par toutes les versions du jeu.
 
 ## Ce qu'il corrige
+
+![Les dix correctifs en un coup d'œil.](docs/images/fixes-overview.png)
+*Les dix correctifs en un coup d'œil.*
 
 « Confirmé » signifie que la cause est établie à partir des données du plugin ou des scripts. « Hypothèse » désigne un
 contributeur plausible qu'on n'a pas pu reproduire hors du jeu.
@@ -68,6 +73,9 @@ Dracula's Castle.
 
 ## Sauvegardes existantes
 
+![Les sauvegardes existantes sont réparées à chaque chargement.](docs/images/existing-saves.png)
+*Les sauvegardes existantes sont réparées à chaque chargement.*
+
 Le patch peut être ajouté en cours de partie. À chaque chargement, une quête de maintenance :
 
 - purge la musique du château restée sur la pile ;
@@ -75,6 +83,9 @@ Le patch peut être ajouté en cours de partie. À chaque chargement, une quête
 - désactive les copies des gardes du château oubliées dans la cellule de test de l'auteur.
 
 ### Réparer Scourge, le chien squelette
+
+![Illustration : un seul Scourge, deux ID : PNJ de base 2B85C2, référence placée 2B85C3.](docs/images/illustration-console-scourge.png)
+*Illustration : un seul Scourge, deux ID — PNJ de base 2B85C2, référence placée 2B85C3.*
 
 Pour une sauvegarde où Scourge était bloqué, ou désactivé depuis la console. Remplacez `xx` par l'index de
 `DraculasCastle.esp` (onglet Plugins de MO2, colonne *Mod Index*).
@@ -120,6 +131,12 @@ bEnableLogging=1
 - Le `PotentialFollowerFaction` de Leo est inchangé : aucune réplique de recrutement étrangère trouvée pour lui.
 - Les priorités de musique des cellules du château sont inchangées.
 - Le patch ne vise que Dracula's Castle **v2b**. Le build échoue bruyamment si les données diffèrent.
+
+## Images
+
+Les images de ce dépôt sont des illustrations tirées des fichiers du jeu et des données du plugin, pas des captures en
+jeu, tant que celles-ci ne sont pas prises. Sources et crédits : [docs/images/CREDITS.md](docs/images/CREDITS.md). Le
+brouillon de la page Nexus (description, légendes, liste de captures) est dans [docs/nexus/](docs/nexus/).
 
 ## Compiler depuis les sources
 
