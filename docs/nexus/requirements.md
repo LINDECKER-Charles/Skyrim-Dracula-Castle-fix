@@ -5,9 +5,7 @@
 | Mod | ID | Note to enter |
 |---|---|---|
 | Dracula's Castle (ayrasci) | 53976 | Required, version 2b. The patch has it as master. |
-| Nether's Follower Framework | to look up on its Nexus page | Optional. Detected softly at runtime: no master, works without it. |
-
-The Nexus ID of Nether's Follower Framework is not recorded in this repository: take it from its page when filling the form.
+| Nether's Follower Framework | 55653 | Optional. Detected softly at runtime: no master, works without it. |
 
 ## Other
 
