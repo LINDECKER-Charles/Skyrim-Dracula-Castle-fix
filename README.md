@@ -47,7 +47,7 @@ that could not be reproduced outside the game.
   seen could not be reproduced outside the game.
 - [Castle music in every dungeon, or no music at all](docs/FIXES.md#7-castle-music-in-every-dungeon-or-no-music-at-all):
   the organ script never popped its music pushes. Confirmed.
-- [Leo Belmont: dismiss on an empty follower slot](docs/FIXES.md#8-leo-belmont-cannot-be-dismissed-when-not-following).
+- [Leo Belmont: dismiss on an empty follower slot](docs/FIXES.md#8-leo-belmont-dismiss-on-an-empty-follower-slot).
   Confirmed.
 - [Smaller script fixes](docs/FIXES.md#9-smaller-script-fixes): travel skull menu, Ichi loot, zombies. Confirmed.
 - ["Two references" for the skeleton dog](docs/FIXES.md#10-two-references-for-the-skeleton-dog): explained, not a bug
