@@ -15,15 +15,15 @@ Images 1920x1080 (16:9). Until the in-game shots are taken, the gallery is made 
 | 7 | `castle-enemies-map.png` | "The five enemies that survived the Count's death now vanish with the others." |
 | 8 | `residents-factions.png` | "Residents and your followers are now allies (partly a hypothesis)." |
 | 9 | `music-leak-map.png` | "The organ no longer leaks the castle music into every dungeon." |
-| 10 | `small-fixes.png` | "Leo Belmont, the travel skull, Ichigato's loot and the paired zombies." |
+| 10 | `small-fixes.png` | "Illustration: Leo Belmont, the travel skull, Ichigato's loot and the paired zombies." |
 | 11 | `existing-saves.png` | "Existing saves are repaired on every load." |
 | 12 | `illustration-console-scourge.png` | "Illustration: one Scourge, two IDs — base NPC 2B85C2, placed reference 2B85C3." |
 
 ## 2. Illustration rule
 
-Until the in-game shots exist, the illustrations are used, and **every illustration caption starts with "Illustration:"** (files named `illustration-*.png`). They are drawn from the game's own files and from the plugin's data, not in-game screenshots, and are never presented as tests: a fix is only tested by the protocol of `../FIXES.md`. Sources: `docs/images/CREDITS.md`.
+Until the in-game shots exist, the illustrations are used, and **every illustration caption starts with "Illustration:"**: the files named `illustration-*.png`, and `small-fixes.png`, whose travel-skull row draws the game's message box. They are drawn from the game's own files and from the plugin's data, not in-game screenshots, and are never presented as tests: a fix is only tested by the protocol of `../FIXES.md`. Sources: `docs/images/CREDITS.md`.
 
-An in-game shot replaces the illustration of the same subject in the gallery (and in the description's image URL), and its caption loses the "Illustration:" prefix. The diagrams that are not illustrations (`fixes-overview`, `familiar-alias`, `portal-loop`, `castle-enemies-map`, `residents-factions`, `music-leak-map`, `small-fixes`, `existing-saves`) stay: shots go before or next to them.
+An in-game shot replaces the illustration of the same subject in the gallery (and in the description's image URL), and its caption loses the "Illustration:" prefix. The diagrams that are not illustrations (`fixes-overview`, `familiar-alias`, `portal-loop`, `castle-enemies-map`, `residents-factions`, `music-leak-map`, `existing-saves`) stay: shots go before or next to them.
 
 ## 3. Shot list (in game, to do during the playthrough)
 
