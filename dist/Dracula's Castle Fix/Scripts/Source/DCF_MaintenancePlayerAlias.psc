@@ -1,0 +1,76 @@
+Scriptname DCF_MaintenancePlayerAlias extends ReferenceAlias
+{Dracula's Castle Fix: on the player alias of DCF_MaintenanceQuest. Repairs, on every game load, the state
+the original scripts leaked into existing saves.}
+
+MusicType Property CastleMusic Auto
+{HO20_CastleEntrance: pushed globally by the original organ script.}
+MusicType Property NoMusic Auto
+{_NONE: pushed globally by the original organ script.}
+ObjectReference Property CastleOrgan Auto
+{The organ reference (HO20_CastleOrganScript).}
+Actor[] Property Familiars Auto
+{Scourge, Pazuzu and the two friendly castle guards.}
+ObjectReference[] Property TestCellDuplicates Auto
+{Stray copies in the author's test cell, without enable parent.}
+Faction Property PlayerPotentialAnimalFaction Auto
+Faction Property CurrentFollowerFaction Auto
+
+Event OnInit()
+	Maintain()
+EndEvent
+
+Event OnPlayerLoadGame()
+	Maintain()
+EndEvent
+
+Function Maintain()
+	PurgeLeakedMusic()
+	ReleaseFamiliars()
+	DisableTestCellDuplicates()
+EndFunction
+
+; Removing the leaked global push does not affect the castle cells, which carry this music type themselves.
+Function PurgeLeakedMusic()
+	If CastleMusic
+		CastleMusic.Remove()
+	EndIf
+	HO20_CastleOrganScript organ = CastleOrgan as HO20_CastleOrganScript
+	If NoMusic && organ && organ.OrganMusic == 0 && Game.GetPlayer().GetParentCell() != CastleOrgan.GetParentCell()
+		NoMusic.Remove()
+	EndIf
+EndFunction
+
+; Familiars not currently following: no foreign recruit, no foreign Import, no stale teammate flag.
+Function ReleaseFamiliars()
+	If !Familiars
+		Return
+	EndIf
+	Int i = Familiars.Length
+	While i > 0
+		i -= 1
+		Actor familiar = Familiars[i]
+		If familiar && !familiar.IsDead()
+			If PlayerPotentialAnimalFaction
+				familiar.RemoveFromFaction(PlayerPotentialAnimalFaction)
+			EndIf
+			DCF_Compat.ExcludeFromForeignFrameworks(familiar)
+			If CurrentFollowerFaction && familiar.GetFactionRank(CurrentFollowerFaction) < 0 && familiar.IsPlayerTeammate()
+				familiar.SetPlayerTeammate(false)
+			EndIf
+		EndIf
+	EndWhile
+EndFunction
+
+Function DisableTestCellDuplicates()
+	If !TestCellDuplicates
+		Return
+	EndIf
+	Int i = TestCellDuplicates.Length
+	While i > 0
+		i -= 1
+		ObjectReference duplicate = TestCellDuplicates[i]
+		If duplicate && duplicate.IsEnabled()
+			duplicate.Disable()
+		EndIf
+	EndWhile
+EndFunction
