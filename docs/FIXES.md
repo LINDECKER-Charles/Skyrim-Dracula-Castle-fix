@@ -229,8 +229,8 @@ dungeon of the game.
 
 ## 8. Leo Belmont: dismiss on an empty follower slot
 
-![Leo Belmont, the travel skull, Ichigato's loot and the paired zombies.](images/small-fixes.png)
-*Leo Belmont, the travel skull, Ichigato's loot and the paired zombies.*
+![Illustration: Leo Belmont, the travel skull, Ichigato's loot and the paired zombies.](images/small-fixes.png)
+*Illustration: Leo Belmont, the travel skull, Ichigato's loot and the paired zombies.*
 
 **Cause (confirmed).** `HO20_KatsController.DismissFollower` has the same `None.IsDead() == False` flaw as
 [1](#1-a-familiar-will-not-leave-when-dismissed).
@@ -245,8 +245,8 @@ once, `getplayerteammate` on him is 0.
 
 ## 9. Smaller script fixes
 
-![Leo Belmont, the travel skull, Ichigato's loot and the paired zombies.](images/small-fixes.png)
-*Leo Belmont, the travel skull, Ichigato's loot and the paired zombies.*
+![Illustration: Leo Belmont, the travel skull, Ichigato's loot and the paired zombies.](images/small-fixes.png)
+*Illustration: Leo Belmont, the travel skull, Ichigato's loot and the paired zombies.*
 
 - `HO20_SkullScript`: the "Back" button of the travel skull's city menu showed the main menu without handling the
   choice, a dead end; it now reopens the travel menu.

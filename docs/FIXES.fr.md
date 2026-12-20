@@ -243,8 +243,8 @@ donjon joue.
 
 ## 8. Leo Belmont : renvoi sur un emplacement de compagnon vide
 
-![Leo Belmont, le crâne de voyage, le butin d'Ichigato et les zombies appariés.](images/small-fixes.png)
-*Leo Belmont, le crâne de voyage, le butin d'Ichigato et les zombies appariés.*
+![Illustration : Leo Belmont, le crâne de voyage, le butin d'Ichigato et les zombies appariés.](images/small-fixes.png)
+*Illustration : Leo Belmont, le crâne de voyage, le butin d'Ichigato et les zombies appariés.*
 
 **Cause (confirmée).** `HO20_KatsController.DismissFollower` a le même défaut `None.IsDead() == False` que
 [1](#1-un-familier-ne-part-pas-quand-on-le-renvoie).
@@ -259,8 +259,8 @@ téléporte une fois, `getplayerteammate` sur lui vaut 0.
 
 ## 9. Petits correctifs de scripts
 
-![Leo Belmont, le crâne de voyage, le butin d'Ichigato et les zombies appariés.](images/small-fixes.png)
-*Leo Belmont, le crâne de voyage, le butin d'Ichigato et les zombies appariés.*
+![Illustration : Leo Belmont, le crâne de voyage, le butin d'Ichigato et les zombies appariés.](images/small-fixes.png)
+*Illustration : Leo Belmont, le crâne de voyage, le butin d'Ichigato et les zombies appariés.*
 
 - `HO20_SkullScript` : le bouton « Back » du menu des villes du crâne de voyage affichait le menu principal sans gérer
   le choix, une impasse ; il rouvre maintenant le menu de voyage.
