@@ -154,8 +154,9 @@ and come back: the guard is at its post (`prid xx299D48`, `getdistance xx20C429`
 **Symptom.** After the Count is killed, enemies still respawn inside the castle, including giants named
 "Castle Guard" that fight the player's party.
 
-**Cause (confirmed).** The Count's death enables `HO20_CountDeathMarker` [299D46]; 85 hostile references use it as
-enable parent (opposite state) and disappear. Five hostile references inside the castle were left without it:
+**Cause (confirmed).** The Count's death enables `HO20_CountDeathMarker` [299D46]; 85 actors of the plugin use it as
+enable parent (opposite state) and disappear, 62 of them inside the castle. Five hostile references inside the castle
+were left without it:
 
 | Cell | References |
 |---|---|

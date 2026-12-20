@@ -34,7 +34,7 @@ def facts(assets):
     data.expect_equal(raw["marker"]["editorId"], "HO20_CountDeathMarker", "Count's death marker EditorID")
     data.expect_equal(raw["actors"], 85, "actors of the plugin that vanish with the Count")
     total = raw["actors"]
-    assets.src.doc("85 hostile references use it as\nenable parent (opposite state)")
+    assets.src.doc("85 actors of the plugin use it as\nenable parent (opposite state)")
 
     linked, orphans = {}, []
     for cell in sorted(castle.cells, key=lambda c: c["formKey"]):

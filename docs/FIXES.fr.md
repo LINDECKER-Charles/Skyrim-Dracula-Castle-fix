@@ -162,9 +162,9 @@ loin, partez et revenez : le garde est à son poste (`prid xx299D48`, `getdistan
 **Symptôme.** Après la mort du Comte, des ennemis réapparaissent encore dans le château, dont des géants nommés
 « Castle Guard » qui combattent le groupe du joueur.
 
-**Cause (confirmée).** La mort du Comte active `HO20_CountDeathMarker` [299D46] ; 85 références hostiles l'utilisent
-comme parent d'activation (état opposé) et disparaissent. Cinq références hostiles du château en étaient restées
-dépourvues :
+**Cause (confirmée).** La mort du Comte active `HO20_CountDeathMarker` [299D46] ; 85 acteurs du plugin l'utilisent
+comme parent d'activation (état opposé) et disparaissent, dont 62 dans le château. Cinq références hostiles du château
+en étaient restées dépourvues :
 
 | Cellule | Références |
 |---|---|
