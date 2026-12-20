@@ -1,0 +1,59 @@
+using Mutagen.Bethesda.Plugins;
+
+namespace DraculasCastleFix.Fixes;
+
+/// <summary>FormKeys the fixes touch, named after their EditorID. Sources: work/audit/*.md.</summary>
+internal static class Forms
+{
+    private static readonly ModKey Dracula = new("DraculasCastle", ModType.Plugin);
+    private static readonly ModKey Skyrim = new("Skyrim", ModType.Master);
+
+    private static FormKey D(uint id) => new(Dracula, id);
+
+    private static FormKey S(uint id) => new(Skyrim, id);
+
+    // Skyrim.esm
+    public static readonly FormKey PlayerRef = S(0x000014);
+    public static readonly FormKey PlayerFaction = S(0x000DB1);
+    public static readonly FormKey CurrentFollowerFaction = S(0x05C84E);
+    public static readonly FormKey PlayerFollowerFaction = S(0x084D1B);
+    public static readonly FormKey PlayerPotentialAnimalFaction = S(0x09A7B2);
+    public static readonly FormKey NoMusic = S(0x01BA72);
+
+    // DraculasCastle.esp: markers and music
+    public static readonly FormKey CountDeathMarker = D(0x299D46);
+    public static readonly FormKey CastleEntranceMusic = D(0x0DD15E);
+    public static readonly FormKey CastleOrganRef = D(0x407C1C);
+
+    // Hostile actors left without enable parent inside the player home (hostility.md B1)
+    public static readonly FormKey Tower5Skeleton = D(0x271D54);
+    public static readonly FormKey Tower5Mummy = D(0x271D5C);
+    public static readonly FormKey Tower3Mummy = D(0x06B9E6);
+    public static readonly FormKey SpiderCaveGuardGiant1 = D(0x18858A);
+    public static readonly FormKey SpiderCaveGuardGiant2 = D(0x18858B);
+
+    // Residents, familiars, guards
+    public static readonly FormKey CastleWorkerFaction = D(0x299D44);
+    public static readonly FormKey Norman = D(0x299D41);
+    public static readonly FormKey ScourgeBase = D(0x2B85C2);
+    public static readonly FormKey PazuzuBase = D(0x005D7C);
+    public static readonly FormKey FriendlyGiantBase1 = D(0x299D45);
+    public static readonly FormKey FriendlyGiantBase2 = D(0x21B76D);
+    public static readonly FormKey ScourgeRef = D(0x2B85C3);
+    public static readonly FormKey PazuzuRef = D(0x00AF9E);
+    public static readonly FormKey FriendlyGiantRef1 = D(0x299D48);
+    public static readonly FormKey FriendlyGiantRef2 = D(0x299D47);
+    public static readonly FormKey BoneGuardSummon = D(0x065BBB);
+
+    // Dialogue: "Stay here for a bit." for the castle guards
+    public static readonly FormKey GuardWaitInfo = D(0x1A1B17);
+    public static readonly FormKey HostileGiantRace = D(0x24E567);
+    public static readonly FormKey FriendlyGiantRace = D(0x1B0E76);
+
+    // Stray copies in the unreachable test cell aaaHO20CastleModel (hostility.md B8)
+    public const string TestCellEditorId = "aaaHO20CastleModel";
+    public static readonly FormKey TestGiant1 = D(0x48B729);
+    public static readonly FormKey TestGiant2 = D(0x48B702);
+    public static readonly FormKey TestSpider1 = D(0x48B726);
+    public static readonly FormKey TestSpider2 = D(0x48B6BE);
+}
