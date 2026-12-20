@@ -25,6 +25,10 @@ jobs:
           - language: actions
             build-mode: none
             runner: ubuntu-latest
+          # The offline Nexus page checker (release/nexus) and the image generator (tools/visuals), which parses game files.
+          - language: python
+            build-mode: none
+            runner: ubuntu-latest
           # Traced build on the CI runner, rather than build-mode none: full precision on the code that ships.
           - language: csharp
             build-mode: manual
