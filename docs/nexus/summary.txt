@@ -1,0 +1,1 @@
+Ten fixes for Dracula's Castle v2b: familiars that will not leave when dismissed, constant portal noise, guards that cannot wait, enemies respawning in your home, followers fighting residents, castle music leaking into dungeons. Repairs existing saves, no SKSE, NFF optional. Requires Dracula's Castle.

@@ -1,0 +1,161 @@
+[center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/nexus-cover.png[/img]
+[i]Dracula's Castle Fix: ten bug fixes for ayrasci's Dracula's Castle.[/i][/center]
+
+[b]Dracula's Castle Fix[/b] is a patch for [url=https://www.nexusmods.com/skyrimspecialedition/mods/53976]Dracula's Castle[/url] by ayrasci (v2b). It fixes familiars that will not leave when dismissed, constant portal noise, castle guards that cannot wait, enemies respawning in your home, followers fighting the residents, castle music leaking into every dungeon, and a few script bugs.
+
+Each fix comes with its cause, the evidence and an in-game test protocol in the [url=https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/blob/main/docs/FIXES.md]fix notes[/url]. It works on a save in progress, needs no SKSE, and redistributes no asset of the original mod.
+
+[center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/fixes-overview.png[/img]
+[i]The ten fixes at a glance.[/i][/center]
+
+[b]Status of this release:[/b] the fixes are written from the plugin data and the scripts; the in-game test pass is still ongoing, and the statuses below say what is established and what is not. Images marked "Illustration" are drawn from the game's files and the plugin's data, not in-game screenshots.
+
+[line]
+
+[size=5][b]What it fixes[/b][/size]
+
+[size=4][b]1. A familiar will not leave when dismissed[/b][/size]
+[i]Status: confirmed from the scripts.[/i]
+"Wait for me at the castle" acted on the castle's single shared follower slot, not on the pet you were talking to: when that slot was empty (the familiar follows through another system), the message showed and nothing happened. Now the dismissal acts on the familiar you speak to, and a familiar managed by another follower framework is left to it, with a notification telling you where to dismiss it. Scourge, Pazuzu and the castle guards are no longer offered other frameworks' animal recruit or Import.
+[center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/illustration-familiar-dismiss.png[/img]
+[i]Illustration: "Wait for me at the castle" sends home the familiar you are talking to.[/i][/center]
+[center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/familiar-alias.png[/img]
+[i]One follower slot for four familiars: why Scourge would not leave, and what changed.[/i][/center]
+
+[size=4][b]2. Constant portal noise around a familiar[/b][/size]
+[i]Status: cause confirmed in the script; that it is the noise you hear is probable, not proven. Scourge's death-hound growl while stuck in combat is the other suspect.[/i]
+The home script of the familiars played the portal sound and teleported the actor every time its home package restarted (after a fight, a cell load, an AI re-evaluation). It now teleports only a familiar that is alive, not following you, and away from home, once at a time.
+[center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/portal-loop.png[/img]
+[i]The home script no longer replays the portal sound and teleport on every AI restart.[/i][/center]
+
+[size=4][b]3. A second familiar silently replaces the first[/b][/size]
+[i]Status: confirmed.[/i]
+The castle has one slot for four familiars. Recruiting a second one forced the slot onto it, and the first kept following with no dialogue left to dismiss it. Now the first is sent home before the second is taken.
+
+[size=4][b]4. Castle guards cannot wait and never go home[/b][/size]
+[i]Status: confirmed from the plugin data.[/i]
+The "Stay here for a bit." line tested the race of the hostile guard of the spider cave instead of the friendly one, so it was never offered. The guards' own home script never ran either. Both are fixed, and the stray copies of the guards left in the author's test cell are disabled.
+[center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/illustration-guard-dialogue.png[/img]
+[i]Illustration: castle guards offer "Stay here for a bit." again.[/i][/center]
+
+[size=4][b]5. Enemies keep coming back in the player home[/b][/size]
+[i]Status: confirmed from the plugin data.[/i]
+After the Count's death, 85 hostile references disappear with him. Five did not (two towers, two "Castle Guard" giants of the spider cave): they now do. The spider cave's spiders are kept on purpose, as the author intends.
+[center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/castle-enemies-map.png[/img]
+[i]The five enemies that survived the Count's death now vanish with the others.[/i][/center]
+
+[size=4][b]6. Followers fight the castle residents[/b][/size]
+[i]Status: partly a hypothesis.[/i] Each cause below is confirmed on its own; that together they are what players saw could not be reproduced outside the game.
+The residents' faction had no relation with your followers, Norman was the only resident outside the player's faction, and the residents' conjured Bone Guard belonged to no faction. The residents and your followers are now allies, Norman joins the player's faction like the 17 other residents, and the Bone Guard joins the residents' factions. Vanilla factions are not touched. Side effect: taking from Norman is no longer a crime, as with the other residents.
+[center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/residents-factions.png[/img]
+[i]Residents and your followers are now allies (partly a hypothesis).[/i][/center]
+
+[size=4][b]7. Castle music in every dungeon, or no music at all[/b][/size]
+[i]Status: confirmed from the script.[/i]
+The organ pushed music types on the game's music stack and never removed them: silence while it played, then the castle music in every dungeon. Now the silence lasts only while the organ's cell is loaded, and the leaked pushes of an existing save are removed on load.
+[center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/music-leak-map.png[/img]
+[i]The organ no longer leaks the castle music into every dungeon.[/i][/center]
+
+[size=4][b]8 and 9. Smaller script fixes[/b][/size]
+[i]Status: confirmed.[/i]
+[list]
+[*][b]Leo Belmont:[/b] dismissing him with an empty follower slot no longer fails silently, and he is kept out of other frameworks' Import while he follows through the castle quest.
+[*][b]Travel skull:[/b] "Back" in the city menu showed the main menu without handling the choice, a dead end; it reopens the travel menu.
+[*][b]Ichigato's loot:[/b] every activation reset the quest stage and its objectives; now only your first activation advances the quest.
+[*][b]Paired zombies:[/b] a condition that was always true made the partner attack you on every combat state change; it now joins only a real fight.
+[/list]
+[center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/small-fixes.png[/img]
+[i]Leo Belmont, the travel skull, Ichigato's loot and the paired zombies.[/i][/center]
+
+[size=4][b]10. "Two references" for the skeleton dog[/b][/size]
+[i]Status: explained, not a bug.[/i]
+There is exactly one Scourge in the game, reference 2B85C3. The "neighbouring" ID the console prints with help scourge, 2B85C2, is his base NPC, which prid refuses. Nothing to fix in the dog itself; the real duplicates (guard and spider copies of the test cell) are covered by fix 4.
+[center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/illustration-console-scourge.png[/img]
+[i]Illustration: one Scourge, two IDs: base NPC 2B85C2, placed reference 2B85C3.[/i][/center]
+
+[line]
+
+[size=5][b]Features[/b][/size]
+[list]
+[*]Ten documented fixes, each with cause, evidence and an in-game test.
+[*]Works on a save in progress: a maintenance quest repairs on every load the state the original scripts leaked.
+[*]No SKSE needed.
+[*]Works with or without Nether's Follower Framework (NFF): detected softly at runtime, no master on it.
+[*]USSEP compatible: no vanilla faction or record is overridden.
+[*]ESL-flagged plugin with a 1.70 header: Skyrim SE 1.5.97 and 1.6.x / AE.
+[*]No asset of the original mod is redistributed.
+[/list]
+
+[size=5][b]Requirements[/b][/size]
+[list]
+[*]Skyrim Special Edition / Anniversary Edition (1.5.97 or 1.6.x)
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/53976]Dracula's Castle[/url] v2b by ayrasci (required)
+[*]Optional: Nether's Follower Framework (the patch works without it)
+[/list]
+The patch targets v2b only. Any other version is untested.
+
+[size=5][b]Installation[/b][/size]
+[b]Mod Organizer 2[/b]
+[list=1]
+[*]Install the archive as a new mod.
+[*]Place it [b]below[/b] "Dracula's Castle" in the left pane, so it has the higher priority and its scripts win the conflict.
+[*]Enable [b]DraculasCastleFix.esp[/b] and load it [b]after[/b] DraculasCastle.esp. LOOT sorts it that way.
+[/list]
+[b]Vortex[/b]: the fix must overwrite Dracula's Castle's scripts. Add a "load after" rule on Dracula's Castle, and keep the plugin after DraculasCastle.esp.
+
+To check it is working: in game, open the console and type [b]sqv DCF_MaintenanceQuest[/b]. The quest should be running with its Player alias filled.
+
+[size=5][b]Existing saves[/b][/size]
+The patch can be added mid-game. On every load, a maintenance quest:
+[list]
+[*]purges the leaked castle music;
+[*]clears stale familiar teammate flags and removes familiars from foreign recruit factions;
+[*]disables the stray copies of the castle guards left in the author's test cell.
+[/list]
+[center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/existing-saves.png[/img]
+[i]Existing saves are repaired on every load.[/i][/center]
+
+[spoiler=Repairing the skeleton dog Scourge (stuck or disabled saves)]
+Replace xx with DraculasCastle.esp's index (MO2 Plugins tab, Mod Index column).
+[list=1]
+[*]Find out who holds him: [b]prid xx2B85C3[/b], then [b]getinfaction 5C84E[/b] (1: a framework treats him as a follower), [b]getplayerteammate[/b] (1: teammate flag still set) and [b]sqv HO20_CastleWorkerDialogue[/b] (the Animal alias: empty means the castle does not hold him). If NFF manages him, dismiss him in NFF (MCM or hotkey): the castle's "Wait for me at the castle" only shows a notification for a pet another framework manages, by design.
+[*]Run [b]prid xx2B85C3[/b], then [b]getdisabled[/b]. A result of 1 means he was disabled from the console: run [b]enable[/b].
+[*]Run [b]setplayerteammate 0[/b], then [b]evp[/b]. He returns to the throne room on his own. If he still follows, talk to him and choose "Wait for me at the castle".
+[/list]
+If an enemy is still in the castle after the Count's death: [b]prid xx271D54[/b] then [b]disable[/b] (the five references are listed in the fix notes, fix 5).
+[/spoiler]
+
+[size=5][b]Compatibility[/b][/size]
+[list]
+[*]Nether's Follower Framework: optional, detected at runtime. Without it, the patch behaves the same for the castle's own recruit.
+[*]Other follower frameworks: a familiar they manage is left to them; dismiss it there.
+[*]USSEP: compatible, no vanilla record or faction is overridden.
+[*]No SKSE dependency.
+[*]Mods editing the same records (the castle's dialogue, factions, the five listed enemies) or the HO20_* scripts: the last loaded wins.
+[/list]
+
+[size=5][b]Limitations, not changed[/b][/size]
+[list]
+[*]No "never resets" encounter zone: vendors restock and the spider cave refills, as designed.
+[*]Transylvania's enemies are untouched: the author keeps them on purpose.
+[*]Leo's PotentialFollowerFaction is unchanged: no foreign recruit line was found for him.
+[*]Music priorities of the castle cells are unchanged.
+[*]Fix 6 is partly a hypothesis, and for fix 2 the cause is confirmed but not proven to be the only source of the noise.
+[/list]
+
+[size=5][b]Bug reports[/b][/size]
+Read the pinned post first. Report on the Bugs tab or on the [url=https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/issues/new/choose]GitHub issue templates[/url], and attach your Papyrus log. Enable it in SkyrimCustom.ini by adding the line [b]bEnableLogging=1[/b] under a [[b]Papyrus[/b]] section header.
+The log is in Documents\My Games\Skyrim Special Edition\Logs\Script\Papyrus.0.log.
+
+[size=5][b]Credits and permissions[/b][/size]
+[list]
+[*][b]ayrasci[/b] (and [b]thedarkone1047[/b]): [url=https://www.nexusmods.com/skyrimspecialedition/mods/53976]Dracula's Castle[/url], the mod this patch is built for. The author's permission: [i]"Feel free to make patches that require this file."[/i]
+[*]This patch requires DraculasCastle.esp and ships no other asset or plugin of the original mod. Only the scripts it modifies are included, with credit.
+[*]The patcher and the new DCF_* scripts are GPL-3.0-or-later. The HO20_* scripts are modified versions of ayrasci's scripts, some derived from Bethesda's vanilla follower scripts; they are redistributed only as part of this patch, under the author's patch permission, and remain the original authors' work.
+[*]Not affiliated with the original author. Donation Points are disabled.
+[/list]
+
+[size=5][b]Source code[/b][/size]
+[url=https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix]github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix[/url]. The plugin is generated and verified by an open-source C# tool, from the original plugin's data.
+
+The archive on this page is the one built by the repository's CI and published on its [url=https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases]GitHub releases[/url], with SHA256SUMS.txt.

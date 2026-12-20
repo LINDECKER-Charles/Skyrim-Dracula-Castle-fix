@@ -1,0 +1,1 @@
+Requires Dracula's Castle v2b. Install below it in MO2 (its scripts must win), load DraculasCastleFix.esp after DraculasCastle.esp. ESL plugin plus recompiled scripts, no asset. Works on saves in progress.
