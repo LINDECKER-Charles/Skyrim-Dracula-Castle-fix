@@ -1,7 +1,9 @@
 """Top-view maps of Tamriel and the world-map glyphs drawn on them.
 
     img, proj = terrain.render(game, x0, x1, y0, y1, width)   # cell window, y1 north; proj(x, y) -> pixel
+    img = terrain.moonlit(img)                                # the banner's night tone
     icon, origin = terrain.map_icon(game, "CastleKarstaag", 40)
+    castle = terrain.castle_marker(game)                      # the castle's own map marker, checked
 
 Colour: the terrain LOD textures (finest level extracted for the window: 4 cells per tile around Haafingar, else 8 or
 16). Relief: hillshade of the Skyrim.esm heightmap (`GameAssets world`). Water: wherever the ground lies below its
@@ -16,6 +18,7 @@ from dataclasses import dataclass
 import numpy as np
 from PIL import Image, ImageFilter
 
+import data
 import swf
 from game import CAPITALS
 
@@ -60,6 +63,15 @@ def marker(game, name=None, formkey=None):
     return found[0]
 
 
+def castle_marker(game):
+    """The castle's own map marker: defined by DraculasCastle.esp, "Castle Dracula", type CastleKarstaag, in Tamriel."""
+    castle = marker(game, formkey=data.CASTLE_MARKER)
+    data.expect(castle["plugin"] == data.PLUGIN and castle["name"] == "Castle Dracula"
+                and castle["type"] == "CastleKarstaag" and castle["worldspace"] == "Tamriel",
+                f"castle map marker: {castle}")
+    return castle
+
+
 def capitals(game):
     """{hold: (capital name, x, y)} from the map markers of Skyrim.esm."""
     by_name = {m["name"]: m for m in markers(game) if m["type"].endswith("Capitol")}
@@ -77,13 +89,24 @@ def icon_export(game, marker_type):
 def map_icon(game, marker_type, height, tint=None):
     """World-map glyph of a marker type, `height` px for the markers' shared 35 px hit area (so that icons keep their
     relative sizes); tint recolours the light body and keeps the outline. Returns (RGBA image, origin px): the origin
-    is the marker's position."""
-    movie = game.map_swf
-    placed, matrix = swf.find(movie, movie.exports[icon_export(game, marker_type)], "IconClip", "up")
-    cx = swf.CxForm()
-    if tint:
-        cx = swf.CxForm(tuple(c / 189 for c in tint[:3]) + (1.0,), (0, 0, 0, 0))
-    return swf.render_at(movie, placed.char, height / HIT_AREA, 0, matrix, cx)
+    is the marker's position. Rendered once per (type, height, tint): the image is shared, never modify it."""
+    cache = game.__dict__.setdefault("_map_icons", {})
+    key = (marker_type, height, tint)
+    if key not in cache:
+        movie = game.map_swf
+        placed, matrix = swf.find(movie, movie.exports[icon_export(game, marker_type)], "IconClip", "up")
+        cx = swf.CxForm()
+        if tint:
+            cx = swf.CxForm(tuple(c / 189 for c in tint[:3]) + (1.0,), (0, 0, 0, 0))
+        cache[key] = swf.render_at(movie, placed.char, height / HIT_AREA, 0, matrix, cx)
+    return cache[key]
+
+
+def moonlit(img, grey_mix=0.45, cold_mix=0.35):
+    """Terrain colours pulled towards a cold, desaturated night tone (the banner's)."""
+    grey = Image.merge("RGB", [img.convert("L")] * 3)
+    cold = Image.new("RGB", img.size, (70, 84, 104))
+    return Image.blend(Image.blend(img, grey, grey_mix), Image.blend(grey, cold, 0.5), cold_mix)
 
 
 # ---------------------------------------------------------------- terrain

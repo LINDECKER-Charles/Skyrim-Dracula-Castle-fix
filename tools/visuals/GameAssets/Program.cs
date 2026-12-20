@@ -6,8 +6,8 @@ using GameAssets;
 //   extract [--game DIR] --out DIR REGEX...   copies the matching archive files under DIR, keeping their archive paths
 //   world   [--game DIR] --out DIR            Tamriel heightmap and water levels (Skyrim.esm), map markers of the load
 //                                             order up to DraculasCastle.esp
-//   castle  [--game DIR] --out DIR            cells, dialogue, factions and quests of DraculasCastle.esp, before and
-//                                             after DraculasCastleFix.esp
+//   castle  [--game DIR] --out DIR            cells, dialogue, factions, quests and messages of DraculasCastle.esp,
+//                                             before and after DraculasCastleFix.esp
 // Without --game, the game folder is the one the patcher detects (its `env` command). --plugin FILE and --patch FILE
 // override DraculasCastle.esp (default: work/original/, else the MO2 mod folder) and DraculasCastleFix.esp (dist/).
 

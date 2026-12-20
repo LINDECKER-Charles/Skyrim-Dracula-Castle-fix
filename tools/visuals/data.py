@@ -1,9 +1,10 @@
 """Data the images show, read from its sources, and the checks that stop the build when an image and its data disagree.
 
 - `Castle`: the JSON of `GameAssets castle` (work/game-assets/castle/): cells and placed references, dialogue,
-  factions and NPCs, quests of DraculasCastle.esp, each with its patched values (DraculasCastleFix.esp) where the
-  patch overrides it.
-- `Sources`: files of this repository: the shipped Papyrus scripts (src/Papyrus/) and docs/FIXES.md.
+  factions and NPCs, quests and message boxes of DraculasCastle.esp, each with its patched values
+  (DraculasCastleFix.esp) where the patch overrides it.
+- `Sources`: files of this repository: the shipped Papyrus scripts (src/Papyrus/), docs/FIXES.md (text and its table
+  of fixes) and README.md.
 - `expect`, `expect_equal`, `expect_count`: assertions for what an image shows. A failure raises DataMismatch and
   stops the build: an image never shows a string, FormID or count the data does not hold.
 
@@ -11,14 +12,18 @@ FormIDs: a FormKey is "2B85C3:DraculasCastle.esp"; images show the 6-digit id ("
 writes them. Lookups accept either form; the bare id means DraculasCastle.esp.
 """
 import json
+import re
+from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PAPYRUS = ROOT / "src" / "Papyrus"
 FIXES = ROOT / "docs" / "FIXES.md"
+README = ROOT / "README.md"
 PLUGIN = "DraculasCastle.esp"
 PATCH = "DraculasCastleFix.esp"
+CASTLE_MARKER = "23A0D7:DraculasCastle.esp"  # the castle's map marker (world.json)
 
 
 class DataMismatch(Exception):
@@ -70,8 +75,18 @@ class Castle:
         return json.loads(path.read_text(encoding="utf-8"))
 
     @cached_property
+    def _cells(self):
+        return self._load("cells.json")
+
+    @property
     def cells(self):
-        return self._load("cells.json")["cells"]
+        return self._cells["cells"]
+
+    @property
+    def count_death_marker(self):
+        """{`marker`, `actors`, `objects`, `sameState`}: the references of the whole plugin whose enable parent is
+        HO20_CountDeathMarker, before the patch."""
+        return self._cells["countDeathMarker"]
 
     @cached_property
     def topics(self):
@@ -93,6 +108,10 @@ class Castle:
     def quests(self):
         return self._load("quests.json")["quests"]
 
+    @cached_property
+    def messages(self):
+        return self._load("messages.json")["messages"]
+
     # ------------------------------------------------------------ cells and references
     def cell(self, editor_id):
         return _one((c for c in self.cells if c["editorId"] == editor_id), f"cell {editor_id}")
@@ -109,10 +128,29 @@ class Castle:
         key = formkey(key)
         return _one(((c, r) for c, r in self.refs() if r["formKey"] == key), f"reference {key}")
 
+    def placed(self, base):
+        """(cell, ref) of the placed references of a base record (FormKey or 6-digit id)."""
+        key = formkey(base)
+        return [(c, r) for c, r in self.refs() if r["base"] and r["base"]["formKey"] == key]
+
+    def unique_ref(self, base):
+        """(cell, ref) of the one placed reference of a base record; none, or several, stop the build."""
+        return _one(self.placed(base), f"placed references of {formkey(base)}")
+
+    def with_script(self, script):
+        """(cell, ref) of the placed references whose scripts include `script`."""
+        return [(c, r) for c, r in self.refs() if script in r["scripts"]]
+
     @staticmethod
     def patched(ref, field):
         """Value of `field` (initiallyDisabled, persistent, enableParent) once the patch is loaded."""
         return ref["patched"][field] if ref.get("patched") else ref[field]
+
+    @classmethod
+    def enable_parent(cls, ref, patched=False):
+        """(parent FormKey, opposite state) of a reference, before or with the patch; None without a parent."""
+        parent = cls.patched(ref, "enableParent") if patched else ref["enableParent"]
+        return (parent["reference"]["formKey"], parent["opposite"]) if parent and parent["reference"] else None
 
     # ------------------------------------------------------------ dialogue
     def topic(self, editor_id):
@@ -165,6 +203,28 @@ class Castle:
     def alias(self, quest, name):
         return _one((a for a in self.quest(quest)["aliases"] if a["name"] == name), f"alias {name} of {quest}")
 
+    def stages(self, quest):
+        """Stage indices of a quest, in plugin order."""
+        return [s["index"] for s in self.quest(quest)["stages"]]
+
+    def objectives(self, quest):
+        """{objective index: display text} of a quest."""
+        return {o["index"]: o["text"] for o in self.quest(quest)["objectives"]}
+
+    def message(self, editor_id):
+        """A message box: `text`, `buttons` (labels, in order), `title`, `quest`."""
+        return _one((m for m in self.messages if m["editorId"] == editor_id), f"message {editor_id}")
+
+
+@dataclass(frozen=True)
+class Fix:
+    """A fix of docs/FIXES.md: its `## N. Title` heading and its row of the summary table."""
+    number: int
+    title: str
+    symptom: str
+    where: str
+    status: str
+
 
 class Sources:
     """Files of this repository the images quote."""
@@ -172,6 +232,29 @@ class Sources:
     @cached_property
     def fixes(self):
         return FIXES.read_text(encoding="utf-8")
+
+    @cached_property
+    def fix_table(self):
+        """{number: Fix} of docs/FIXES.md: every row of its summary table, with the heading of the same number."""
+        headings = {int(n): t.strip() for n, t in re.findall(r"^## (\d+)\. (.+)$", self.fixes, re.M)}
+        rows = re.findall(r"^\| \[(\d+)\]\([^)]*\) \| (.+?) \| (.+?) \| (.+?) \|$", self.fixes, re.M)
+        table = {int(n): (symptom, where, status) for n, symptom, where, status in rows}
+        expect_equal(sorted(table), sorted(headings), "fix numbers of the table and the headings of docs/FIXES.md")
+        expect_equal(sorted(table), list(range(1, len(table) + 1)), "fix numbers of docs/FIXES.md")
+        return {n: Fix(n, headings[n], *row) for n, row in sorted(table.items())}
+
+    def fix(self, number):
+        expect(number in self.fix_table, f"fix {number}: not in docs/FIXES.md")
+        return self.fix_table[number]
+
+    @cached_property
+    def readme_text(self):
+        return README.read_text(encoding="utf-8")
+
+    def readme(self, text):
+        """`text` as written in README.md (English), verbatim; else DataMismatch."""
+        expect(text in self.readme_text, f"{text!r} not found in README.md")
+        return text
 
     def papyrus(self, script):
         """Source of src/Papyrus/<script>.psc."""

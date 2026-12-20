@@ -6,8 +6,8 @@ import re
 
 import data
 import kit
-from images import _d1_common as common
-from kit import AFTER, BEFORE, BOLD, DARK, DIM, GREY, LIGHT, UI, WHITE
+from images import _status as status
+from kit import AFTER, BEFORE, BOLD, DARK, DIM, FRAME, GREY, LIGHT, UI, WHITE
 
 NAME = "residents-factions"
 SIZE = (1600, 900)
@@ -69,14 +69,13 @@ def render(assets):
     residents, norman = facts(castle, assets.src)
     others = [n for n in residents if n is not norman]
 
-    c = kit.Canvas(assets, kit.dark(SIZE, ss=2), ss=2)
-    c.text((800, 56), "Your followers and the castle residents", 40, WHITE, BOLD, "ms", 0.04, upper=True)
-    c.glow_rule(800, 76, 720, 22, 0.8)
+    c = kit.Canvas.on_dark(assets, SIZE)
+    c.title(56, "Your followers and the castle residents", 40, (76, 720, 22, 0.8), 0.04)
     c.text((800, 104), "Fix 6 · who is friendly with whom in the castle hall", 24, GREY, LIGHT, "ms", 0.02)
     left, right = kit.split(c, top=TOP + 6, bottom=BOTTOM, label_size=26)
     half(c, left, others, fixed=False)
     half(c, right, others, fixed=True)
-    footer(c)
+    footer(c, assets.src.fix(6))
     return c.finish()
 
 
@@ -87,17 +86,17 @@ def half(c, box, others, fixed):
     hall = (x0 + 48, top + 262, x1 - 48, top + 500)
 
     # You and your followers.
-    common.token(c, you, 34, (236, 236, 232, 255), WHITE)
+    c.token(you, 34, WHITE + (255,), WHITE)
     c.text((you[0], you[1] + 66), "YOU", 22, WHITE, BOLD, "ms", 0.05)
     c.text((you[0], you[1] + 92), "PlayerFaction", 22, GREY, LIGHT, "ms")
     for dx in (-24, 24):
-        common.token(c, (follow[0] + dx, follow[1]), 30, (150, 156, 162, 255), WHITE)
+        c.token((follow[0] + dx, follow[1]), 30, (150, 156, 162, 255), WHITE)
     c.text((follow[0], follow[1] + 66), "YOUR FOLLOWERS", 22, WHITE, BOLD, "ms", 0.05)
     c.text((follow[0], follow[1] + 92), "PlayerFollowerFaction", 22, GREY, LIGHT, "ms")
     c.text((follow[0], follow[1] + 118), "CurrentFollowerFaction", 22, GREY, LIGHT, "ms")
 
     # The hall: the residents' faction.
-    c.box(hall, ok if fixed else (200, 200, 196), fill=(24, 22, 26, 230), width=3 if fixed else 2, radius=14)
+    c.box(hall, ok if fixed else FRAME, fill=(24, 22, 26, 230), width=3 if fixed else 2, radius=14)
     c.text((hall[0] + 24, hall[1] + 42), "18 residents", 28, WHITE, BOLD, "ls", 0.03, upper=True)
     head = c.measure("18 RESIDENTS", 28, BOLD, 0.03)
     c.text((hall[0] + 24 + head + 16, hall[1] + 42), "HO20_CastleWorkerFaction", 22, GREY, LIGHT, "ls")
@@ -117,9 +116,9 @@ def half(c, box, others, fixed):
     slots = [(gx + col * step, rows_y[row]) for row in range(2) for col in range(cols) if (row, col) != (0, cols - 1)]
     data.expect_equal(len(others), len(slots), "token slots for the 17 other residents")
     for n, xy in zip(others, slots):
-        common.token(c, xy, r, TOKEN_FILL, (120, 120, 116), n["name"][0])
+        c.token(xy, r, TOKEN_FILL, (120, 120, 116), n["name"][0])
     ny = rows_y[0]
-    common.token(c, (nx, ny), r + 3, TOKEN_FILL if fixed else (60, 30, 12, 255), ok, "N",
+    c.token((nx, ny), r + 3, TOKEN_FILL if fixed else (60, 30, 12, 255), ok, "N",
                  DARK if fixed else BEFORE, width=5)
     c.text((nx + r + 12, ny), "NORMAN", 22, ok, BOLD, "lm", 0.04)
 
@@ -146,7 +145,7 @@ def half(c, box, others, fixed):
     # The residents' summon.
     by = hall[3] + 58
     bx = x0 + 92
-    common.token(c, (bx, by), 30, (190, 196, 200, 255) if fixed else (40, 40, 44, 255), ok, "B",
+    c.token((bx, by), 30, (190, 196, 200, 255) if fixed else (40, 40, 44, 255), ok, "B",
                  DARK if fixed else GREY, width=4)
     c.text((bx + 50, by - 8), "BONE GUARD", 24, WHITE, BOLD, "ls", 0.05)
     c.text((bx + 50 + c.measure("BONE GUARD", 24, BOLD, 0.05) + 12, by - 8), "the residents' summon", 22, GREY, LIGHT)
@@ -170,8 +169,8 @@ def ally(c, x, y0, y1):
     c.text((x, my), "ALLY", 22, AFTER, BOLD, "mm", 0.08)
 
 
-def footer(c):
+def footer(c, fix):
     y = BOTTOM + 48
-    box = common.status_chip(c, (60, y), "PARTLY HYPOTHESIS", 22, anchor="l")
+    box = status.chip(c, (60, y), fix, 22, anchor="l")
     c.paragraph((box[2] + 22, y - 6), "Each cause is confirmed in the plugin data. Not reproduced: that together "
                 "they cause the brawl seen in game.", 1540 - box[2] - 22, 24, WHITE, LIGHT, 1.25, max_lines=2)

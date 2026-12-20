@@ -9,8 +9,7 @@ from PIL import Image, ImageDraw
 import data
 import kit
 import terrain
-from images import _a_style as style
-from kit import AFTER, BEFORE, BOLD, DARK, DIM, GREY, LIGHT, UI, WHITE
+from kit import AFTER, BEFORE, BOLD, CASTLE_GLOW, DARK, DIM, FRAME, GREY, LIGHT, UI, WHITE
 
 NAME = "music-leak-map"
 SIZE = (1920, 1080)
@@ -29,32 +28,29 @@ X0, X1, Y0 = -56.0, 54.0, -40.0  # map window, cells (west, east, south): room f
 MAP_W, MAP_H = 930, 680
 GLYPH = 20
 NEUTRAL = (205, 205, 200)
-CASTLE_GLOW = (235, 70, 60, 200)  # the banner's
 SILENCE_SIZE = (470, 112)
 
 
 def render(assets):
     game = assets.game
-    castle = style.castle_marker(game)
+    castle = terrain.castle_marker(game)
     dungeons = dungeon_markers(game)
     castle_music(assets.data)
     organ_ref(assets.data)
     none_name = quoted_facts(assets.src)
 
-    c = kit.Canvas(assets, kit.dark(SIZE, ss=SS), ss=SS)
+    c = kit.Canvas.on_dark(assets, SIZE, SS)
     w, h = SIZE
-    c.text((w / 2, 74), "Castle music in every dungeon", 60, WHITE, BOLD, "ms", 0.06, (DARK + (220,), 6), upper=True)
-    c.glow_rule(w / 2, 100, 980, 24)
+    c.title(74, "Castle music in every dungeon", 60, (100, 980, 24, 1.0), 0.06, (DARK + (220,), 6))
     c.text((w / 2, 146), "Fix 7 · what you heard after playing the castle's organ, and what you hear now", 30,
            GREY, LIGHT, "ms", 0.02)
     left, right = kit.split(c, top=168, bottom=1004, label_size=26)
 
     k = MAP_W / (X1 - X0)
     base, proj = terrain.render(game, X0, X1, Y0, Y0 + MAP_H / k, MAP_W * SS)
-    base = style.moonlit(base, 0.3, 0.25).convert("RGBA")
+    base = terrain.moonlit(base, 0.3, 0.25).convert("RGBA")
     kit.darken(base, Image.new("L", base.size, 60))
     kit.darken(base, kit.vignette(base.size, 170, 0.55))
-    glyphs = style.Glyphs(c)
     local = [(px / SS, py / SS) for px, py in (proj(m["x"], m["y"]) for m in dungeons)]
     centre_local = tuple(v / SS for v in proj(castle["x"], castle["y"]))
 
@@ -62,7 +58,7 @@ def render(assets):
         ox, oy = (half[0] + half[2]) / 2 - MAP_W / 2, half[1] + 6
         frame = (ox, oy, ox + MAP_W, oy + MAP_H)
         c.img.alpha_composite(base, (round(ox * SS), round(oy * SS)))
-        c.box(frame, (200, 200, 196, 70), width=1, radius=0)
+        c.box(frame, FRAME + (70,), width=1, radius=0)
 
         def at(m, ox=ox, oy=oy):
             px, py = proj(m["x"], m["y"])
@@ -70,11 +66,11 @@ def render(assets):
 
         centre = at(castle)
         if ok:
-            ring(c, centre, 36, AFTER + (240,), 3)
+            c.ellipse(centre, 36, outline=AFTER + (240,), width=3)
         else:
             ripples(c, centre, frame)
         for m in dungeons:
-            glyphs.put(m["type"], at(m), GLYPH, NEUTRAL)
+            c.icon(m["type"], at(m), GLYPH, NEUTRAL)
         for m in dungeons:
             x, y = at(m)
             c.text((x + 9, y - 6), "♪", 21, NEUTRAL if ok else BEFORE, BOLD, "ls", 0, (DARK + (235,), 3))
@@ -94,7 +90,7 @@ def render(assets):
            [("The organ no longer pushes it: ", GREY), (f"{CASTLE_CELLS} castle cells", WHITE, UI),
             (" carry ", GREY), (CASTLE_MUSIC, WHITE, UI), (" themselves", GREY)],
            "Every dungeon plays its own music again")
-    legend(c, glyphs, dungeons, h - 26)
+    legend(c, dungeons, h - 26)
     return c.finish()
 
 
@@ -139,11 +135,6 @@ def quoted_facts(src):
 
 
 # ---------------------------------------------------------------- drawing
-def ring(c, centre, r, colour, width):
-    c._layer(lambda d: d.ellipse(c.s(centre[0] - r, centre[1] - r, centre[0] + r, centre[1] + r), outline=colour,
-                                 width=round(width * c.ss)))
-
-
 def ripples(c, centre, frame):
     """Rings of the castle music spreading from the castle over the whole map, clipped to it."""
     layer = Image.new("RGBA", c.img.size)
@@ -179,7 +170,7 @@ def castle_label(c, centre, box, lines):
         t = 30 / d
         c.line([(centre[0] + (near[0] - centre[0]) * t, centre[1] + (near[1] - centre[1]) * t), near],
                WHITE + (170,), 2)
-    c.panel(box, alpha=210, radius=6, border=(200, 200, 196, 90))
+    c.panel(box, alpha=210, radius=6, border=FRAME + (90,))
     c.text((box[0] + 14, box[1] + 30), name, 26, WHITE, BOLD, "ls", 0.1, upper=True)
     c.runs((box[0] + 14, box[1] + 59), second, 23, UI)
 
@@ -245,7 +236,7 @@ def footer(c, half, ok, first, second):
            anchor="m")
 
 
-def legend(c, glyphs, dungeons, y):
+def legend(c, dungeons, y):
     """Bottom line: the marker types drawn, with their counts."""
     w = c.size[0]
     size, gap = 22, 30
@@ -259,7 +250,7 @@ def legend(c, glyphs, dungeons, y):
     c.text((x, y), intro, size, GREY, LIGHT, "rs")
     for t, label in labels:
         x += gap
-        glyphs.put(t, (x + 9, y - 8), 22, NEUTRAL)
+        c.icon(t, (x + 9, y - 8), 22, NEUTRAL)
         x += 24
         c.text((x, y), label, size, GREY, LIGHT, "ls")
         x += c.measure(label, size, LIGHT)

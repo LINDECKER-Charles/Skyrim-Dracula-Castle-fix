@@ -3,10 +3,9 @@ Ichigato's loot re-setting the quest, and the paired zombies attacking on every 
 from PIL import Image, ImageDraw
 
 import data
+import kit
 import swf
-from images import _d2_esp as esp
-from images import _d2_style as st
-from kit import AFTER, BEFORE, BOLD, CONSOLE, DARK, DIM, GREY, LIGHT, UI, WHITE
+from kit import AFTER, BEFORE, BOLD, CONSOLE, DARK, DIM, FRAME, GREY, LIGHT, UI, WHITE
 
 NAME = "small-fixes"
 SIZE = (1600, 900)
@@ -29,7 +28,7 @@ def facts(assets):
     f["leo_alias"] = d.alias("HO20_KatsenbergFollowQuest", "Leo")["name"]
 
     # Travel skull (fix 9): the city menu's Back button, and the travel menu it shows.
-    travel, cities = esp.message("HO20_SkullMenuBox"), esp.message("HO20_CitiesMenuBox")
+    travel, cities = d.message("HO20_SkullMenuBox"), d.message("HO20_CitiesMenuBox")
     data.expect_equal(travel["buttons"], ["Cancel", "Castle", "Cities", "Towns"], "travel menu buttons")
     data.expect_equal(travel["text"], "Where would you like to travel to?", "travel menu text")
     data.expect_equal(cities["buttons"][0], "Back", "first button of the city menu")
@@ -41,8 +40,8 @@ def facts(assets):
 
     # Ichigato's loot (fix 9).
     quest = "HO20_KatsenbergFollowQuest"
-    objectives = esp.objectives(quest)
-    data.expect(15 in esp.stages(quest), f"{quest}: no stage 15")
+    objectives = d.objectives(quest)
+    data.expect(15 in d.stages(quest), f"{quest}: no stage 15")
     f["objective"] = data.expect_equal(objectives[15], "Talk to Leo", "objective 15")
     data.expect_equal(objectives[10], "Find Leo's Friend", "objective 10")
     f["ichigato"] = data.expect_equal(d.npc("2955B2")["name"], "Ichigato", "Ichigato")
@@ -50,10 +49,10 @@ def facts(assets):
     src.doc("every activation of Ichigato re-set quest stage 15 and its objectives")
 
     # Paired zombies (fix 9).
-    pair = data.expect_count(esp.refs_with_script("HO20_ZombiesAttackTogether"), 2, "references with the script")
-    for ref, base in pair:
-        data.expect_equal(base, "06B9ED", f"base of {ref}")
-        data.expect_equal(d.ref(ref)[0]["editorId"], "aaaHO20CastleTower1", f"cell of {ref}")
+    pair = data.expect_count(d.with_script("HO20_ZombiesAttackTogether"), 2, "references with the script")
+    for cell, ref in pair:
+        data.expect_equal(ref["base"]["formKey"], data.formkey("06B9ED"), f"base of {ref['formKey']}")
+        data.expect_equal(cell["editorId"], "aaaHO20CastleTower1", f"cell of {ref['formKey']}")
     f["zombie"] = data.expect_equal(d.npc("06B9ED")["name"], "Zombie", "zombie name")
     f["old_test"] = src.doc("aeCombatState == 1 || 2")
     f["new_test"] = src.psc("aeCombatState == 1", "HO20_ZombiesAttackTogether")
@@ -65,15 +64,14 @@ def facts(assets):
 
 def render(assets):
     f = facts(assets)
-    c = st.dark(assets, SIZE)
-    c.text((800, 58), "Four smaller script fixes", 46, WHITE, BOLD, "ms", 0.04)
-    c.glow_rule(800, 76, 520, 22, 0.8)
+    c = kit.Canvas.on_dark(assets, SIZE)
+    c.title(58, "Four smaller script fixes", 46, (76, 520, 22, 0.8), 0.04, upper=False)
     for (x0, x1), ok in zip(COLS, (False, True)):
         c.tag(((x0 + x1) / 2, 106), ok, 24)
     rows = [leo, skull, ichigato, zombies]
     for i, draw in enumerate(rows):
         y0 = TOP + i * ROW_H
-        c.panel((20, y0 + 4, 1585, y0 + ROW_H - 4), alpha=120, radius=10, border=(200, 200, 196, 50))
+        c.panel((20, y0 + 4, 1585, y0 + ROW_H - 4), alpha=120, radius=10, border=FRAME + (50,))
         draw(c, f, y0 + 4, y0 + ROW_H - 4)
     return c.finish()
 
@@ -84,10 +82,9 @@ def row_label(c, y0, title, sub, fix):
     c.text((40, max(y, y0 + 132) + 8), f"Fix {fix}", 22, DIM, BOLD, "ls", 0.14, upper=True)
 
 
-def mark(c, xy, ok, text, size=24, colour=None):
-    x, y = xy
-    c.badge((x + 13, y - c.cap_height(size, BOLD) / 2), ok, 28)
-    return c.text((x + 36, y), text, size, colour or (AFTER if ok else BEFORE), BOLD, "ls")
+def mark(c, xy, ok, text, size=24):
+    """✓ / ✗ badge and a bold line in AFTER / BEFORE."""
+    return c.verdict(xy, ok, text, size, badge=(13, 28), indent=36)
 
 
 # ---------------------------------------------------------------- Leo
@@ -180,15 +177,12 @@ def _piece(movie, path):
 # ---------------------------------------------------------------- Ichigato
 def ichigato(c, f, y0, y1):
     row_label(c, y0, f"{f['ichigato']}'s loot", f"Every activation of {f['ichigato']}", 9)
-    key = c.game.icon("e.png")
     for (x0, x1), ok in zip(COLS, (False, True)):
         mark(c, (x0 + 10, y0 + 40), ok, "Player's first activation only" if ok else "Quest re-set on every activation",
              23)
         for i in range(3):
             x = x0 + 12 + i * 200
-            k = 30 * c.ss / key.height
-            im = key.resize((round(key.width * k), round(key.height * k)), Image.Resampling.LANCZOS)
-            c.glyph(im, (0, im.height / 2), (x, y0 + 80))
+            c.key("e.png", (x, y0 + 80), 30, anchor="l")
             c.text((x + 40, y0 + 80), f"#{i + 1}", 23, WHITE, BOLD, "lm")
             if i == 0 or not ok:
                 tone = AFTER if ok and i == 0 else (GREY if i == 0 else BEFORE)

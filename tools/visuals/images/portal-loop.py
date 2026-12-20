@@ -1,8 +1,9 @@
 """Fix 2: a familiar's home package restarts after every fight, cell load, alias change or AI re-evaluation, and the
 original HO20_PetHomeScript played the portal sound and teleport on each restart. With the fix it teleports only an
 actor that is alive, follows no one and is away from its home, and ignores restarts during a teleport: once."""
-from images import _d2_style as st
-from kit import AFTER_INK, BEFORE_INK, BOLD, INK, INK_DIM, LIGHT
+import data
+import kit
+from kit import AFTER_INK, BEFORE_INK, BOLD, INK, INK_DIM, LIGHT, PAPER
 
 NAME = "portal-loop"
 SIZE = (1600, 900)
@@ -25,7 +26,8 @@ def facts(assets):
                  "State Teleporting"):
         src.psc(code, SCRIPT)
     src.doc("Scourge uses the Dawnguard death-hound voice, which growls continuously while stuck in")
-    return {"status": src.doc("Confirmed cause, effect on the noise likely")}
+    status = data.expect_equal(src.fix(2).status, "Confirmed cause, effect on the noise likely", "status of fix 2")
+    return {"status": status}
 
 
 # (header, sub-header, what the fixed script does: None = teleports, else the check that stops it)
@@ -41,8 +43,8 @@ EVENTS = [
 
 def render(assets):
     f = facts(assets)
-    c = st.parchment(assets, SIZE)
-    st.title(c, "The portal sound on every restart", 64)
+    c = kit.Canvas.on_parchment(assets, SIZE)
+    c.note_title(64, "The portal sound on every restart", 54)
     c.text((800, 108), "A familiar's home package restarts often: each restart ran the teleport home.", 25, INK, LIGHT,
            "ms")
 
@@ -65,7 +67,7 @@ def render(assets):
     # The two tracks.
     for y, ok in ((BEFORE_Y, False), (AFTER_Y, True)):
         c.tag((60, y - 66), ok, 24, anchor="l")
-        c.box((50, y - 100, X1, y + 100), st.ink(ok), fill=(255, 248, 230, 45), width=2, radius=12)
+        c.box((50, y - 100, X1, y + 100), kit.tone(ok, ink=True), fill=PAPER + (45,), width=2, radius=12)
     c.paragraph((60, BEFORE_Y - 6), "Portal sound and teleport on every restart", 250, 26, BEFORE_INK, BOLD, 1.15)
     c.paragraph((60, AFTER_Y - 6), "Only when alive, following no one and away from home", 250, 26, AFTER_INK, BOLD,
                 1.15)
@@ -96,7 +98,7 @@ def render(assets):
 def sound(c, centre, tone):
     """♪ in front of a teleport mark."""
     x, y = centre
-    st.portal(c, (x + 16, y), 30, tone, 3)
+    portal(c, (x + 16, y), 30, tone)
     c.text((x - 26, y + 22), "♪", 54, tone, BOLD, "ms")
 
 
@@ -105,3 +107,11 @@ def muted(c, centre):
     x, y = centre
     c.text((x, y + 18), "♪", 62, INK + (200,), BOLD, "ms")
     c.line([(x - 24, y + 18), (x + 24, y - 34)], AFTER_INK, 5)
+
+
+def portal(c, centre, r, tone, width=3):
+    """A teleport: three nested ellipses (drawn here)."""
+    cx, cy = centre
+    for k, a in ((1.0, 255), (0.68, 200), (0.38, 150)):
+        c.box((cx - r * k, cy - r * k * 1.25, cx + r * k, cy + r * k * 1.25), tone + (a,), width=width,
+              radius=r * k)

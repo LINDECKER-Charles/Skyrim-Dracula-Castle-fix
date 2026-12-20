@@ -3,7 +3,7 @@ on the castle's single Animal slot and never cleared the flag); with the fix the
 sent home by his own script, or, if another follower framework holds him, a notification says to dismiss him there."""
 import data
 import kit
-from images import _b_interface as ui
+from images import _interface as ui
 from kit import AFTER, BEFORE, GREY, LIGHT, UI, WHITE
 
 NAME = "illustration-familiar-dismiss"
@@ -30,19 +30,19 @@ def render(assets):
                          "HO20_CastleFollowerScript")
     home = _home(castle, src)
 
-    c = kit.Canvas(assets, kit.dark(SIZE, ss=2), ss=2)
+    c = kit.Canvas.on_dark(assets, SIZE)
     c.runs((960, 64), [("Talking to ", GREY, LIGHT), (scourge, WHITE, UI), (" while he follows you", GREY, LIGHT)],
            36, anchor="m")
     halves = kit.split(c, top=96, bottom=1000, label_size=30)
 
     for (x0, y0, x1, _y1), fixed in zip(halves, (False, True)):
         left, width = x0 + MARGIN, x1 - x0 - 2 * MARGIN
-        crop = ui.Crop(c, DIALOGUE_WINDOW, K_DIALOGUE, (left, y0 + 22))
-        ui.dialogue_topics(crop, lines, 0)
-        ui.subtitle(crop, reply)
-        crop.paste()
+        window = kit.Window(c, DIALOGUE_WINDOW, K_DIALOGUE, (left, y0 + 22))
+        ui.dialogue_topics(window, lines, 0)
+        ui.subtitle(window, reply)
+        window.paste()
 
-        con = ui.Crop(c, CONSOLE_WINDOW, K_CONSOLE, (left, crop.box[3] + 26))
+        con = kit.Window(c, CONSOLE_WINDOW, K_CONSOLE, (left, window.box[3] + 26))
         ui.console_background(con)
         value = "0.00" if fixed else "1.00"
         boxes = ui.console_history(con, [f"prid {teammate[0]}", teammate[1], f"GetPlayerTeammate >> {value}"])
@@ -71,7 +71,7 @@ def render(assets):
         c.paragraph((left, note_y), note, width, 26, WHITE, LIGHT, 1.3, max_lines=2)
         label_y = note_y + 2 * 26 * 1.3 + 26
         c.text((left, label_y), "If NFF manages him instead:", 24, GREY, LIGHT)
-        hud = ui.Crop(c, HUD_WINDOW, K_HUD, (left, label_y + 16))
+        hud = kit.Window(c, HUD_WINDOW, K_HUD, (left, label_y + 16))
         if fixed:
             ui.hud_message(hud, notice)
             hud.paste()
@@ -106,7 +106,7 @@ def _dialogue(castle):
 
 def _console_ref(castle):
     """`xx2B85C3`: the one placed reference of Scourge's base."""
-    data.expect_equal(ui.only_reference(castle, SCOURGE_NPC), SCOURGE_REF, "Scourge's reference")
+    data.expect_equal(data.fid(castle.unique_ref(SCOURGE_NPC)[1]["formKey"]), SCOURGE_REF, "Scourge's reference")
     return "xx" + SCOURGE_REF
 
 

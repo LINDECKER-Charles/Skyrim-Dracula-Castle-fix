@@ -14,8 +14,11 @@ Palette (RGB). BEFORE and AFTER are the Okabe-Ito vermillion and bluish green, c
     BEFORE  #D55E00  what the bug does          BEFORE_INK  #A84A00  the same, for text on parchment
     AFTER   #009E73  what the patch does        AFTER_INK   #007457  the same, for text on parchment
     WHITE, GREY, DIM, DARK                      HUD text, secondary text, disabled text, near-black of the panels
+    FRAME                                       thin borders, frames and dividers on dark backgrounds (with an alpha)
     INK, INK_DIM, RED_INK, BLUE_INK             inks of the game's notes and books (parchment diagrams)
+    PAPER                                       light paper, with an alpha, for plates and boxes on the parchment
     BLOOD                                       gothic accent (titles, rules); never stands for BEFORE
+    CASTLE_GLOW                                 halo of the castle's map marker (RGBA)
 """
 import hashlib
 import math
@@ -41,10 +44,13 @@ BOOK, HAND, CONSOLE = "SkyrimBooks_Gaelic", "SkyrimBooks_Handwritten_Bold", "Con
 FACES = (UI, BOLD, LIGHT, BOOK, HAND)
 
 WHITE, GREY, DIM, DARK = (236, 236, 232), (172, 174, 176), (118, 120, 122), (8, 10, 12)
+FRAME = (200, 200, 196)  # thin borders, frames and dividers on dark backgrounds, with an alpha
 INK, INK_DIM, RED_INK, BLUE_INK = (40, 30, 22), (92, 76, 58), (128, 32, 20), (28, 62, 92)
 BEFORE, AFTER = (213, 94, 0), (0, 158, 115)
 BEFORE_INK, AFTER_INK = (168, 74, 0), (0, 116, 87)
+PAPER = (255, 248, 230)
 BLOOD = (150, 26, 30)
+CASTLE_GLOW = (235, 70, 60, 200)
 
 BEFORE_LABEL, AFTER_LABEL = "BEFORE", "WITH THE FIX"
 NOTICE = "Illustration rendered from the game files — not an in-game screenshot"
@@ -69,6 +75,13 @@ class Assets:
     @cached_property
     def src(self):
         return data.Sources()
+
+
+def tone(ok, ink=False):
+    """AFTER or BEFORE; their darker inks for the parchment when `ink`."""
+    if ink:
+        return AFTER_INK if ok else BEFORE_INK
+    return AFTER if ok else BEFORE
 
 
 # ---------------------------------------------------------------- masks and backgrounds
@@ -139,6 +152,16 @@ class Canvas:
     def __init__(self, assets, img, ss=1):
         self.assets, self.game, self.img, self.ss = assets, assets.game, img, ss
         self.draw = ImageDraw.Draw(img)
+
+    @staticmethod
+    def on_dark(assets, size, ss=2):
+        """A canvas over the dark background (`dark`)."""
+        return Canvas(assets, dark(size, ss=ss), ss=ss)
+
+    @staticmethod
+    def on_parchment(assets, size, ss=2):
+        """A canvas over the game's note parchment (`parchment`)."""
+        return Canvas(assets, parchment(assets, size, ss=ss), ss=ss)
 
     @property
     def size(self):
@@ -263,6 +286,15 @@ class Canvas:
             origin = (origin[0] + dx, origin[1] + dy)
         self.glyph(im, origin, xy)
 
+    def key(self, name, xy, height, anchor="m"):
+        """A key icon of interface/exported/ (game.icon: "e.png", "f9.png"...), `height` output px tall, centred
+        vertically on xy; anchor l / m / r on x. Returns its width."""
+        im = self.game.icon(name)
+        h = round(height * self.ss)
+        im = im.resize((round(im.width * h / im.height), h), Image.Resampling.LANCZOS)
+        self.glyph(im, ({"l": 0, "m": im.width / 2, "r": im.width}[anchor], im.height / 2), xy)
+        return im.width / self.ss
+
     def glow_rule(self, cx, y, width, height=26, alpha=1.0):
         """The HUD's notification glow line (hudmenu_i2e2.dds), stretched and centred on cx."""
         line = self.game.glow_line.resize((round(width * self.ss), round(height * self.ss)), Image.Resampling.BICUBIC)
@@ -270,12 +302,23 @@ class Canvas:
             line.putalpha(line.getchannel("A").point(lambda v: round(v * alpha)))
         self.img.alpha_composite(line, (round((cx - width / 2) * self.ss), round((y - height / 2) * self.ss)))
 
+    def title(self, y, s, size, rule, tracking=0.05, halo=None, upper=True):
+        """Title of a dark image: white, in the HUD's bold face, centred, over the notification glow line;
+        `rule` = (y, width, height, alpha) of the line."""
+        cx = self.size[0] / 2
+        self.text((cx, y), s, size, WHITE, BOLD, "ms", tracking, halo, upper)
+        self.glow_rule(cx, *rule)
+
+    def note_title(self, y, s, size, colour=INK):
+        """Title of a parchment diagram: centred, in the books' face, as a note's heading."""
+        self.text((self.size[0] / 2, y), s, size, colour, BOOK, "ms")
+
     # ------------------------------------------------------------ shapes
     def shade(self, mask, colour=DARK):
         """darken() on this canvas; the mask is at canvas scale."""
         darken(self.img, mask, colour)
 
-    def panel(self, box, alpha=170, radius=10, border=(200, 200, 196, 90), fill=DARK):
+    def panel(self, box, alpha=170, radius=10, border=FRAME + (90,), fill=DARK):
         """Translucent dark panel with a thin light border, as the game's menus."""
         mask = Image.new("L", self.img.size)
         ImageDraw.Draw(mask).rounded_rectangle(self.s(*box), radius * self.ss, fill=alpha)
@@ -318,6 +361,28 @@ class Canvas:
         corner = (b[0], a[1]) if first == "h" else (a[0], b[1])
         self.arrow([a, corner, b], colour, width, head, dashed)
 
+    def ellipse(self, xy, r, fill=None, outline=None, width=2, ry=None):
+        """Disc or ring of radius r (ry: vertical radius, default r) centred on xy: fill and / or outline colour."""
+        if fill is None and outline is None:
+            raise ValueError("ellipse: neither fill nor outline")
+        x, y = xy
+        ry = r if ry is None else ry
+        self._layer(lambda d: d.ellipse(self.s(x - r, y - ry, x + r, y + ry), fill=fill and _rgba(fill),
+                                        outline=outline and _rgba(outline), width=round(width * self.ss)))
+
+    def arc(self, xy, r, start, end, colour, width=2):
+        """Arc of the circle of radius r centred on xy, from `start` to `end` degrees (clockwise from 3 o'clock)."""
+        x, y = xy
+        self._layer(lambda d: d.arc(self.s(x - r, y - r, x + r, y + r), start, end, fill=_rgba(colour),
+                                    width=round(width * self.ss)))
+
+    def token(self, xy, r, fill, outline, letter=None, letter_colour=DARK, width=3, letter_size=None, tracking=0.0):
+        """Round token (an actor, the player...) with an optional initial or short word in the bold face."""
+        x, y = xy
+        self.box((x - r, y - r, x + r, y + r), outline, fill=fill, width=width, radius=r)
+        if letter:
+            self.text((x, y), letter, letter_size or r * 0.95, letter_colour, BOLD, "mm", tracking)
+
     def _layer(self, paint):
         layer = Image.new("RGBA", self.img.size)
         paint(ImageDraw.Draw(layer))
@@ -326,10 +391,18 @@ class Canvas:
     # ------------------------------------------------------------ BEFORE / WITH THE FIX
     def badge(self, xy, ok, size=28):
         """Round badge centred on xy: ✓ on AFTER green, or ✗ on BEFORE vermillion."""
-        colour = AFTER if ok else BEFORE
-        r = size / 2
-        self._layer(lambda d: d.ellipse(self.s(xy[0] - r, xy[1] - r, xy[0] + r, xy[1] + r), fill=colour + (255,)))
+        self.ellipse(xy, size / 2, fill=tone(ok))
         self.text(xy, "✓" if ok else "✗", size * 0.62, (255, 255, 255), BOLD, "mm")
+
+    def verdict(self, xy, ok, text, size=25, font=BOLD, colour=None, ink=False, badge=None, indent=None):
+        """A badge ✓ / ✗ then a line, from xy (left, baseline), in AFTER / BEFORE (their inks when `ink`) unless
+        `colour`. badge: (dx, diameter) of the badge (default from `size`); indent: x of the text. Returns its end."""
+        x, y = xy
+        dx, diameter = badge or (size * 0.55, size * 1.15)
+        indent = size * 1.45 if indent is None else indent
+        self.badge((x + dx, y - self.cap_height(size, font) / 2), ok, diameter)
+        w = self.text((x + indent, y), text, size, colour or tone(ok, ink), font)
+        return x + indent + w
 
     def tag(self, xy, ok, size=26, anchor="m", text=None):
         """Pill "✗ BEFORE" (vermillion) or "✓ WITH THE FIX" (green), white letters, centred vertically on xy;
@@ -360,7 +433,7 @@ class Canvas:
         return gap + self.text((x + gap, y), label, size, text_colour, font)
 
 
-def split(canvas, top=0, bottom=None, gap=0, label_size=28, divider=(200, 200, 196, 110), before=None, after=None):
+def split(canvas, top=0, bottom=None, gap=0, label_size=28, divider=FRAME + (110,), before=None, after=None):
     """The standard BEFORE / WITH THE FIX layout: the canvas cut in two halves between `top` and `bottom`, the left
     one tagged "✗ BEFORE", the right one "✓ WITH THE FIX" (`before` / `after` replace the words), centred at the top
     of each half, and a divider between them. Returns the two content boxes (x0, y0, x1, y1), below the tags."""
@@ -390,24 +463,87 @@ class Screen(Canvas):
         """Stage px -> output px."""
         return self.origin[0] + x * self.k, self.origin[1] + y * self.k
 
+    def _movie(self, movie):
+        return self.game.movie(movie) if isinstance(movie, str) else movie
+
     def piece(self, movie, cid, x, y, frame=0, sx=1.0, sy=1.0, cx=swf.CxForm()):
-        """Character `cid` of `movie` with its origin at stage (x, y), as PlaceObject would put it."""
+        """Character `cid` of `movie` (name or swf.Movie), its origin at stage (x, y), as PlaceObject would put it."""
+        movie = self._movie(movie)
         im, (ox, oy) = swf.render_at(movie, cid, self.k * self.ss, frame, swf.Matrix(sx, 0.0, 0.0, sy), cx)
         px, py = self.at(x, y)
-        self.img.alpha_composite(im, (round(px * self.ss - ox), round(py * self.ss - oy)))
+        _composite(self.img, im, round(px * self.ss - ox), round(py * self.ss - oy))
 
-    def field(self, x, y, width, s, size, colour, align="l", spacing=0.0, font="$EverywhereMediumFont", shrink=False):
-        """Text field of a movie at stage (x, y), `width` wide (2 px gutter, first baseline at gutter + ascent);
-        `font` is a fontconfig alias or a face; `spacing` the movie's letter spacing in px. Returns the size used."""
-        face = self.game.font_for(font)
-        f = self.font(face)
-        if shrink:
-            while size > 8 and self.measure(s, size * self.k, face, spacing / size) / self.k > width - 4:
-                size -= 0.5
-        baseline = y + 2 + f.ascent * size / f.em
-        ax = {"l": x + 2, "m": x + width / 2, "r": x + width - 2}[align]
-        self.text(self.at(ax, baseline), s, size * self.k, colour, face, align + "s", spacing / size)
-        return size
+    def place(self, movie, path, cid=swf.Movie.ROOT, frame=0):
+        """The character at instance `path` under `cid`, drawn where the movie places it, with its colour transform."""
+        movie = self._movie(movie)
+        placed, m = swf.find(movie, cid, path)
+        im, (ox, oy) = swf.render_at(movie, placed.char, self.k * self.ss, frame, m, placed.cxform)
+        rx, ry = self.origin
+        _composite(self.img, im, round(rx * self.ss - ox), round(ry * self.ss - oy))
+
+    def line_height(self, f):
+        """Distance between two lines of a multiline text field `f` (game.TextField), in output px."""
+        font = self.font(f.face)
+        return ((font.ascent + font.descent) / font.em * f.size + f.leading) * f.scale * self.k
+
+    def field(self, f, s, line=0, colour=None, alpha=255, x_shift=0.0):
+        """Line `line` of text field `f` (game.TextField, from game.text_field) set to `s`, as the field draws it: 2 px
+        gutter, first baseline at gutter + ascent, lines (ascent + descent + leading) apart. `colour` replaces the
+        field's own. Returns the ink box (output px)."""
+        font = self.font(f.face)
+        size = f.size * f.scale
+        line_h = ((font.ascent + font.descent) / font.em * f.size + f.leading) * f.scale
+        baseline = f.y + (2 + font.ascent / font.em * f.size) * f.scale + line * line_h
+        left, right = f.x + 2 * f.scale + x_shift, f.x + (f.width - 2) * f.scale
+        anchor = {"left": "l", "center": "m", "right": "r"}[f.align]
+        ax = {"l": left, "m": (left + right) / 2, "r": right}[anchor]
+        rgb = (colour or f.colour)[:3]
+        sx, sy = self.at(ax, baseline)
+        w = self.text((sx, sy), s, size * self.k, rgb + (alpha,), f.face, anchor + "s", f.spacing / f.size)
+        x0 = {"l": sx, "m": sx - w / 2, "r": sx - w}[anchor]
+        cap = self.cap_height(size * self.k, f.face)
+        return x0, sy - cap, x0 + w, sy
+
+
+class Window:
+    """A window (x0, y0, x1, y1) of the stage cut out of the screen: drawn at `k` output px per stage px on its own
+    layer (`screen`, a Screen: whatever falls outside is cut), then laid with its top-left corner at `dest` (output px)
+    of `canvas` by `paste`. Coordinates and boxes it returns are the canvas's output px."""
+
+    def __init__(self, canvas, window, k, dest):
+        self.canvas, self.window, self.k, self.dest = canvas, window, k, dest
+        self.game = canvas.game
+        x0, y0, x1, y1 = window
+        self.size = ((x1 - x0) * k, (y1 - y0) * k)
+        img = Image.new("RGBA", (round(self.size[0] * canvas.ss), round(self.size[1] * canvas.ss)))
+        self.screen = Screen(canvas.assets, img, k, (-x0 * k, -y0 * k), canvas.ss)
+
+    @property
+    def box(self):
+        return self.dest[0], self.dest[1], self.dest[0] + self.size[0], self.dest[1] + self.size[1]
+
+    def at(self, x, y):
+        """Stage px -> canvas output px."""
+        sx, sy = self.screen.at(x, y)
+        return self.dest[0] + sx, self.dest[1] + sy
+
+    def place(self, movie, path, cid=swf.Movie.ROOT, frame=0):
+        self.screen.place(movie, path, cid, frame)
+
+    def field(self, f, s, line=0, colour=None, alpha=255, x_shift=0.0):
+        """Screen.field; returns the ink box on the canvas."""
+        x0, y0, x1, y1 = self.screen.field(f, s, line, colour, alpha, x_shift)
+        return self.dest[0] + x0, self.dest[1] + y0, self.dest[0] + x1, self.dest[1] + y1
+
+    def line_height(self, f):
+        return self.screen.line_height(f)
+
+    def paste(self, border=FRAME + (70,)):
+        """Lay the window on the canvas, with a thin frame (None: no frame)."""
+        c = self.canvas
+        c.img.alpha_composite(self.screen.img, (round(self.dest[0] * c.ss), round(self.dest[1] * c.ss)))
+        if border:
+            c.box(self.box, border, width=1, radius=0)
 
 
 # ---------------------------------------------------------------- output
@@ -433,6 +569,15 @@ def save(img, name, stamp_assets=None):
     path = OUT / f"{name}.png"
     img.save(path, optimize=True)
     return path, hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _composite(dst, im, x, y):
+    """alpha_composite of `im` with its top-left at (x, y) of `dst`, clipped on every side."""
+    sx, sy = max(-x, 0), max(-y, 0)
+    x, y = max(x, 0), max(y, 0)
+    w, h = min(im.width - sx, dst.width - x), min(im.height - sy, dst.height - y)
+    if w > 0 and h > 0:
+        dst.alpha_composite(im.crop((sx, sy, sx + w, sy + h)), (x, y))
 
 
 def _rgba(colour):

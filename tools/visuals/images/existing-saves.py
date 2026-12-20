@@ -3,8 +3,7 @@ organ's silence, familiars left as teammates or recruitable by other frameworks,
 cell), and the two repairs that still need the console (README.md), so that nobody expects them to happen alone."""
 import data
 import kit
-from images import _d1_common as common
-from kit import AFTER_INK, BEFORE_INK, BOLD, BOOK, CONSOLE, INK, INK_DIM, LIGHT, UI
+from kit import AFTER_INK, BEFORE_INK, BOLD, CONSOLE, INK, INK_DIM, LIGHT, PAPER, UI
 
 NAME = "existing-saves"
 SIZE = (1600, 900)
@@ -19,7 +18,7 @@ ORGAN = "407C1C"
 
 CARD_X0, CARD_X1 = 560, 1548
 CARD_H = 150
-FILL = (255, 248, 230, 70)
+FILL = PAPER + (70,)
 
 
 def facts(castle, src):
@@ -73,16 +72,16 @@ def facts(castle, src):
     src.psc("duplicate.Disable()", SCRIPT)
 
     # Still by hand (README.md, FIXES.md section 5).
-    common.readme("`prid xx2B85C3`, then `getdisabled`. A result of 1 means he was disabled from the console:\n   run "
-                  "`enable`.")
-    common.readme("If an enemy is still in the castle after the Count's death: `prid xx<ref>`, then `disable`.")
+    src.readme("`prid xx2B85C3`, then `getdisabled`. A result of 1 means he was disabled from the console:\n   run "
+               "`enable`.")
+    src.readme("If an enemy is still in the castle after the Count's death: `prid xx<ref>`, then `disable`.")
 
 
 def render(assets):
     facts(assets.data, assets.src)
-    c = kit.Canvas(assets, kit.parchment(assets, SIZE, ss=2), ss=2)
-    c.text((800, 74), "Existing saves: repaired on every load", 54, INK, BOOK, "ms")
-    c.text((800, 114), common.readme("The patch can be added mid-game."), 26, INK_DIM, LIGHT, "ms")
+    c = kit.Canvas.on_parchment(assets, SIZE)
+    c.note_title(74, "Existing saves: repaired on every load", 54)
+    c.text((800, 114), assets.src.readme("The patch can be added mid-game."), 26, INK_DIM, LIGHT, "ms")
     quest_block(c)
     tops = (156, 326, 496)
     music(c, tops[0])
@@ -96,7 +95,7 @@ def render(assets):
 
 def quest_block(c):
     x0, x1 = 52, 470
-    common.key(c, "f9.png", (x0 + 40, 244), 60)
+    c.key("f9.png", (x0 + 40, 244), 60)
     c.text((x0 + 86, 236), "Load a save", 30, INK, BOLD, "ls")
     c.text((x0 + 86, 266), "(any save, every time)", 24, INK_DIM, LIGHT, "ls")
     c.arrow([((x0 + x1) / 2, 296), ((x0 + x1) / 2, 350)], INK, 3, 14)
@@ -135,7 +134,7 @@ def familiars(c, top):
         ("flag cleared", AFTER_INK, BOLD), (" when not following you; ", INK),
         ("no foreign recruit", AFTER_INK, BOLD), ("; NFF Import hidden (if NFF is installed)", INK)])
     for (dx, dy), letter in zip(((-26, -24), (26, -24), (-26, 28), (26, 28)), "SPGG"):
-        common.token(c, (cx + dx, cy + dy), 22, (226, 214, 190, 255), INK, letter, INK, width=2)
+        c.token((cx + dx, cy + dy), 22, (226, 214, 190, 255), INK, letter, INK, width=2)
 
 
 def test_copies(c, top):
@@ -145,14 +144,14 @@ def test_copies(c, top):
     cx, cy = card(c, top, "Two stray Castle Guard copies", [("enabled in the author's test cell: ", INK)] + ids,
                   [("disabled", AFTER_INK, BOLD), (" (the patch also disables them for new games)", INK)])
     for dx in (-26, 26):
-        common.token(c, (cx + dx, cy), 24, None, INK_DIM, "G", INK_DIM, width=2)
+        c.token((cx + dx, cy), 24, None, INK_DIM, "G", INK_DIM, width=2)
     c.line([(cx - 60, cy + 34), (cx + 60, cy - 34)], AFTER_INK, 5)
 
 
 def console_box(c):
     box = (52, 680, 1548, 862)
     c.box(box, BEFORE_INK, width=3, radius=10, dashed=True)
-    common.key(c, "tilde.png", (box[0] + 56, box[1] + 52), 56)
+    c.key("tilde.png", (box[0] + 56, box[1] + 52), 56)
     c.text((box[0] + 100, box[1] + 62), "Not automatic: two cases still need the console", 32, INK, BOLD, "ls")
     c.text((box[2] - 30, box[1] + 62), "xx = load-order index of DraculasCastle.esp", 22, INK_DIM, LIGHT, "rs")
     rows = (("Scourge was disabled from the console", "prid xx2B85C3", "getdisabled", "enable"),

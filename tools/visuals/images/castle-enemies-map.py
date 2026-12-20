@@ -1,15 +1,13 @@
 """Fix 5 on the castle's floor plans: when the Count dies, the actors linked to HO20_CountDeathMarker vanish; five
 enemies in two towers and the Underground Cavern had no link and stayed in the player's home. The patch links them;
 the cavern's spiders stay, as the author intends."""
-import json
-
 import numpy as np
 from PIL import Image
 
 import data
 import kit
-from images import _c_plan as plan
-from kit import AFTER, BEFORE, BOLD, DARK, DIM, GREY, LIGHT, UI, WHITE
+from images import _floorplan as plan
+from kit import AFTER, BEFORE, BOLD, DARK, DIM, FRAME, GREY, LIGHT, UI, WHITE
 
 NAME = "castle-enemies-map"
 SIZE = (1920, 1080)
@@ -28,15 +26,10 @@ SPIDER = (226, 222, 196)   # the cavern's spiders: stay, by design
 
 
 # ---------------------------------------------------------------- data
-def _parent(ref, patched):
-    ep = data.Castle.patched(ref, "enableParent") if patched else ref["enableParent"]
-    return (ep["reference"]["formKey"], ep["opposite"]) if ep and ep["reference"] else None
-
-
 def facts(assets):
     """What the image shows, asserted against cells.json, factions.json and docs/FIXES.md."""
     castle = assets.data
-    raw = json.loads((castle.dir / "cells.json").read_text(encoding="utf-8"))["countDeathMarker"]
+    raw = castle.count_death_marker
     data.expect_equal(raw["marker"]["formKey"], MARKER, "Count's death marker")
     data.expect_equal(raw["marker"]["editorId"], "HO20_CountDeathMarker", "Count's death marker EditorID")
     data.expect_equal(raw["actors"], 85, "actors of the plugin that vanish with the Count")
@@ -48,7 +41,7 @@ def facts(assets):
         for r in sorted(cell["refs"], key=lambda r: r["formKey"]):
             if r["record"] != "ACHR":
                 continue
-            before, after = _parent(r, False), _parent(r, True)
+            before, after = castle.enable_parent(r), castle.enable_parent(r, patched=True)
             if before == (MARKER, True):
                 data.expect_equal(after, before, f"{r['formKey']} parent with the patch")
                 linked.setdefault(cell["editorId"], []).append(r)
@@ -87,7 +80,8 @@ def facts(assets):
     spiders = [r for _c, r in castle.refs(CAVE) if r["record"] == "ACHR" and data.fid(r["formKey"]) not in ORPHANS]
     data.expect_count(spiders, 17, "spiders of the Underground Cavern")
     for r in spiders:
-        data.expect(_parent(r, False) is None and _parent(r, True) is None, f"spider {r['formKey']} has a parent")
+        data.expect(castle.enable_parent(r) is None and castle.enable_parent(r, patched=True) is None,
+                    f"spider {r['formKey']} has a parent")
         base = castle.npc(r["base"]["formKey"])
         kinds = [base["name"]] if base["name"] else \
             [e["name"] for e in castle.npc(base["template"]["formKey"])["entries"]]
@@ -103,12 +97,11 @@ HALO = (DARK + (235,), 5)
 def render(assets):
     in_castle, orphans, names, spiders, total = facts(assets)
     castle = assets.data
-    c = kit.Canvas(assets, kit.dark(SIZE, ss=SS), ss=SS)
+    c = kit.Canvas.on_dark(assets, SIZE, SS)
     w, h = SIZE
     n, inside = len(orphans), sum(len(v) for v in in_castle.values())
 
-    c.text((w / 2, 68), f"{n} enemies outlived the Count", 58, WHITE, BOLD, "ms", 0.06, (DARK + (220,), 8), upper=True)
-    c.glow_rule(w / 2, 92, 760, 24)
+    c.title(68, f"{n} enemies outlived the Count", 58, (92, 760, 24, 1.0), 0.06, (DARK + (220,), 8))
     c.text((w / 2, 130), f"When the Count dies, the actors linked to his death marker [{data.fid(MARKER)}] vanish: "
            f"{inside} inside the castle, {total} across the mod.", 25, GREY, LIGHT, "ms", 0.01)
     c.runs((w / 2, 162), [(f"These {n} had no link and stayed in your home.  ", GREY, LIGHT),
@@ -183,7 +176,7 @@ def tower3_map(c, assets, box, names, linked):
     clutter = [p for p in band if p not in walls and p not in floors]
     view = plan.Plan(plan.extent(walls, 100), _content(box, head=96), SS)
     size = c.img.size
-    hull = view.mask(size, [plan._hull([pt for p in walls for pt in p.poly])])
+    hull = view.mask(size, [plan.hull([pt for p in walls for pt in p.poly])])
     floor_mask = Image.composite(view.mask(size, [p.poly for p in floors]), Image.new("L", size), hull)
     wall_mask = plan.fill_holes(view.mask(size, [p.poly for p in walls]))
     ground = plan.smooth(Image.fromarray(np.maximum(np.array(floor_mask), np.array(wall_mask))), 1.5 * SS)
@@ -227,7 +220,7 @@ def tower5_view(c, assets, box, names):
         _x, y, z = r["position"]
         p = view(y, z)
         ly = p[1] + (44 if z >= min(f.zmin for f in flights if f is not lower) else 0)
-        c.line([(left + 8, ly - 8), (p[0] - 20, p[1])], (236, 236, 232, 150), 2)
+        c.line([(left + 8, ly - 8), (p[0] - 20, p[1])], WHITE + (150,), 2)
         orphan(c, p)
         callout(c, (left, ly), "r", names[data.fid(r["formKey"])], data.fid(r["formKey"]))
 
@@ -256,7 +249,7 @@ def elsewhere(c, castle, in_castle, box):
         y += 74
     total = sum(len(v) for v in in_castle.values())
     data.expect_equal(total, 62, "linked actors in the castle's cells")
-    c.line([(x0 + 24, y - 30), (x1 - 24, y - 30)], (200, 200, 196, 110), 1)
+    c.line([(x0 + 24, y - 30), (x1 - 24, y - 30)], FRAME + (110,), 1)
     c.text((x0 + 58, y + 10), "In the castle", 28, WHITE, BOLD, "ls", 0.04, upper=True)
     c.text((x1 - 28, y + 12), str(total), 34, WHITE, BOLD, "rs")
 
@@ -295,25 +288,19 @@ def orphan(c, p, r=13):
 
 
 def after_ring(c, p, r=20):
-    x, y = p
-    c._layer(lambda d: d.ellipse(c.s(x - r, y - r, x + r, y + r), outline=AFTER + (255,), width=round(4 * c.ss)))
+    c.ellipse(p, r, outline=AFTER, width=4)
 
 
 def linked_marker(c, p, r=11):
     """Already linked to the Count's death: a dashed grey ghost."""
-    x, y = p
-    c._layer(lambda d: d.ellipse(c.s(x - r, y - r, x + r, y + r), fill=DARK + (150,)))
+    c.ellipse(p, r, fill=DARK + (150,))
     n = 8
     for i in range(n):
-        a0, a1 = 360 * i / n, 360 * (i + 0.55) / n
-        c._layer(lambda d, a0=a0, a1=a1: d.arc(c.s(x - r, y - r, x + r, y + r), a0, a1, fill=LINKED + (240,),
-                                               width=round(2.5 * c.ss)))
+        c.arc(p, r, 360 * i / n, 360 * (i + 0.55) / n, LINKED + (240,), 2.5)
 
 
 def spider(c, p, r=7):
-    x, y = p
-    c._layer(lambda d: d.ellipse(c.s(x - r, y - r, x + r, y + r), fill=SPIDER + (240,), outline=DARK + (255,),
-                                 width=round(1 * c.ss)))
+    c.ellipse(p, r, fill=SPIDER + (240,), outline=DARK, width=1)
 
 
 def callout(c, p, anchor, name, ids):

@@ -6,6 +6,7 @@ paths extracted is ARCHIVE_PATTERNS: extend it there (core file) when an image n
 """
 import json
 import re
+from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
 
@@ -47,6 +48,23 @@ CAPITALS = {
 }
 
 
+@dataclass(frozen=True)
+class TextField:
+    """A text field of an interface movie as the stage sees it: top-left of its text box (stage px), scale, box size
+    (its own px), and the face, size, colour, letter spacing, alignment and leading its initial HTML sets."""
+    x: float
+    y: float
+    scale: float
+    width: float
+    height: float
+    face: str
+    size: float
+    colour: tuple
+    spacing: float
+    align: str
+    leading: float
+
+
 class Game:
     """The extracted game files under `root` (work/game-assets by default)."""
 
@@ -67,6 +85,26 @@ class Game:
         if name not in cache:
             cache[name] = swf.Movie(self.path(f"interface/{name}.swf"))
         return cache[name]
+
+    def text_field(self, movie_name, path, cid=swf.Movie.ROOT, offset=(0.0, 0.0)):
+        """The text field at instance `path` under `cid` (the stage by default) of a movie; `offset` (stage px) moves
+        it, for the fields of a symbol the movie instantiates at run time. Rotated or skewed fields are an error."""
+        movie = self.movie(movie_name)
+        placed, m = swf.find(movie, cid, path)
+        et = movie.get(placed.char)
+        if not isinstance(et, swf.EditText):
+            raise TypeError(f"{movie_name}: {path} is no text field")
+        if abs(m.b) >= 1e-6 or abs(m.c) >= 1e-6 or abs(m.a - m.d) >= 1e-3:
+            raise ValueError(f"{movie_name}: {path} is rotated or skewed")
+        html = et.text
+        face = _html_attr(html, "face") or et.font
+        size = float(_html_attr(html, "size") or et.font_height / swf.TWIPS)
+        colour = _html_attr(html, "color")
+        colour = tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5)) if colour else et.color[:3]
+        spacing = float(_html_attr(html, "letterSpacing") or 0.0)
+        x0, y0, x1, y1 = (v / swf.TWIPS for v in et.bounds)
+        return TextField(m.tx / swf.TWIPS + offset[0] + m.a * x0, m.ty / swf.TWIPS + offset[1] + m.a * y0, m.a,
+                         x1 - x0, y1 - y0, self.font_for(face), size, colour, spacing, et.align, et.leading / swf.TWIPS)
 
     @property
     def map_swf(self):
@@ -143,3 +181,8 @@ class Game:
     def world(self):
         """world.json of `GameAssets world` (grid, water levels, map markers with type and plugin)."""
         return json.loads(self.path("world/world.json").read_text(encoding="utf-8"))
+
+
+def _html_attr(html, name):
+    found = re.search(rf'{name}="([^"]*)"', html)
+    return found.group(1) if found else None

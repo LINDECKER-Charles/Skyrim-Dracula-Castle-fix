@@ -46,7 +46,7 @@ def _rotation(rx, ry, rz):
     return z @ y @ x
 
 
-def _hull(points):
+def hull(points):
     pts = sorted(set(points))
     if len(pts) < 3:
         return tuple(pts)
@@ -81,7 +81,7 @@ def pieces(assets, cell, types=("Static", "MoveableStatic")):
             continue
         corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
         world = corners @ _rotation(*r["rotation"]).T + np.array(r["position"], float)
-        poly = _hull([(round(float(a), 2), round(float(b), 2)) for a, b, _ in world])
+        poly = hull([(round(float(a), 2), round(float(b), 2)) for a, b, _ in world])
         out.append(Piece(edid, poly, float(world[:, 2].min()), float(world[:, 2].max()),
                          (float(world[:, 1].min()), float(world[:, 1].max()))))
     data.expect(out, f"{cell}: no architecture")
@@ -137,7 +137,8 @@ class Plan:
         """World (x, y) -> output px (north up)."""
         return self.ox + (x - self.window[0]) * self.k, self.oy + (self.window[3] - y) * self.k
 
-    def _s(self, x, y):
+    def canvas(self, x, y):
+        """World (x, y) -> canvas px (output px x ss)."""
         px, py = self(x, y)
         return px * self.ss, py * self.ss
 
@@ -146,7 +147,7 @@ class Plan:
         m = Image.new("L", size)
         d = ImageDraw.Draw(m)
         for poly in polys:
-            d.polygon([self._s(x, y) for x, y in poly], fill=255)
+            d.polygon([self.canvas(x, y) for x, y in poly], fill=255)
         return m
 
     def heights(self, size, items):
@@ -154,7 +155,7 @@ class Plan:
         field = np.full((size[1], size[0]), np.nan, np.float32)
         for p in sorted(items, key=lambda p: (p.zmin, p.poly)):
             m = Image.new("L", size)
-            ImageDraw.Draw(m).polygon([self._s(x, y) for x, y in p.poly], fill=255)
+            ImageDraw.Draw(m).polygon([self.canvas(x, y) for x, y in p.poly], fill=255)
             bbox = m.getbbox()
             if not bbox:
                 continue
@@ -167,7 +168,7 @@ class Plan:
 
     def inside(self, ground, x, y, tolerance=6):
         """True when world (x, y) falls on the ground mask (canvas scale), within `tolerance` output px."""
-        px, py = self._s(x, y)
+        px, py = self.canvas(x, y)
         r = tolerance * self.ss
         crop = ground.crop((round(px - r), round(py - r), round(px + r), round(py + r)))
         return crop.getextrema()[1] > 127
@@ -208,7 +209,7 @@ def outlines(size, plan, items, colour, width=1):
     layer = Image.new("RGBA", size)
     d = ImageDraw.Draw(layer)
     for p in items:
-        pts = [plan._s(x, y) for x, y in p.poly]
+        pts = [plan.canvas(x, y) for x, y in p.poly]
         d.line(pts + pts[:1], fill=colour, width=max(1, round(width * plan.ss)))
     return layer
 

@@ -8,8 +8,8 @@ Usage (from anywhere; -I because the scripts parse files read from the game):
 
 1. Unless --skip-extract, GameAssets (tools/visuals/GameAssets, C# + Mutagen) reads the game and the plugins, read-only,
    into work/game-assets/ (gitignored): `extract` (archive files of game.ARCHIVE_PATTERNS), `world` (heightmap, water
-   levels, map markers) and `castle` (cells, dialogue, factions, quests of DraculasCastle.esp, before and after the
-   patch). Files are only rewritten when they change, so a build reading them meanwhile is not disturbed.
+   levels, map markers) and `castle` (cells, dialogue, factions, quests, message boxes of DraculasCastle.esp, before
+   and after the patch). Files are only rewritten when they change, so a build reading them meanwhile is not disturbed.
 2. Each image module tools/visuals/images/<name>.py (names starting with "_" are helpers) renders one image:
    NAME (file stem), SIZE (w, h), STAMP (bool: the illustration notice) and render(assets) -> PIL.Image. Only the
    modules selected are imported. The image is checked, stamped if STAMP, and written to docs/images/<NAME>.png.

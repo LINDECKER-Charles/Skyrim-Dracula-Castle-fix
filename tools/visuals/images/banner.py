@@ -2,10 +2,9 @@
 Solitude emblem at their positions in the game."""
 from PIL import Image
 
-import data
 import kit
 import terrain
-from kit import BOLD, DARK, GREY, LIGHT, WHITE
+from kit import BOLD, CASTLE_GLOW, DARK, GREY, LIGHT, WHITE
 
 NAME = "banner"
 SIZE = (1280, 400)
@@ -17,16 +16,14 @@ CASTLE_X = 1000  # px: where the castle stands on the banner
 
 def render(assets):
     game = assets.game
-    castle = terrain.marker(game, formkey="23A0D7:DraculasCastle.esp")
-    data.expect(castle["plugin"] == "DraculasCastle.esp" and castle["name"] == "Castle Dracula",
-                    f"castle map marker: {castle}")
+    castle = terrain.castle_marker(game)
     capital, sx, sy = terrain.capitals(game)["Haafingar"]
     w, h = SIZE
     cx, cy = castle["x"] / terrain.CELL, castle["y"] / terrain.CELL
     mid_y = (cy + sy / terrain.CELL) / 2
     x0 = cx - CASTLE_X / K
     img, proj = terrain.render(game, x0, x0 + w / K, mid_y - h / K / 2, mid_y + h / K / 2, w)
-    img = moonlit(img).convert("RGBA")
+    img = terrain.moonlit(img).convert("RGBA")
     c = kit.Canvas(assets, img)
     c.shade(Image.new("L", img.size, 40))
     c.shade(kit.vignette(img.size, 150, 0.6))
@@ -40,7 +37,7 @@ def render(assets):
     c.glyph(em, (em.width / 2, em.height / 2), (spx, spy))
     c.text((spx, spy + 36), capital, 17, GREY, BOLD, "ms", 0.12, (DARK + (230,), 4), upper=True)
     c.shade(kit.spot(img.size, (px, py), 110, 90), kit.BLOOD)
-    c.icon(castle["type"], (px, py), 64, halo=((235, 70, 60, 200), 10))
+    c.icon(castle["type"], (px, py), 64, halo=(CASTLE_GLOW, 10))
     c.text((px, py + 52), castle["name"], 21, WHITE, BOLD, "ms", 0.12, (DARK + (240,), 5), upper=True)
 
     x = 64
@@ -51,10 +48,3 @@ def render(assets):
     c.text((x, 306), "Familiars · castle guards · followers · music · respawns", 22, GREY, LIGHT, "ls", 0.03,
            (DARK + (220,), 4))
     return c.finish()
-
-
-def moonlit(img):
-    """Terrain colours pulled towards a cold, desaturated night tone."""
-    grey = Image.merge("RGB", [img.convert("L")] * 3)
-    cold = Image.new("RGB", img.size, (70, 84, 104))
-    return Image.blend(Image.blend(img, grey, 0.45), Image.blend(grey, cold, 0.5), 0.35)

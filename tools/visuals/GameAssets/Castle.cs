@@ -7,8 +7,8 @@ namespace GameAssets;
 
 /// <summary>
 /// Data of DraculasCastle.esp for the images, read twice: over its masters ("before"), and with DraculasCastleFix.esp
-/// loaded after it ("patched"). Writes cells.json, dialogue.json, factions.json and quests.json. Only data: names,
-/// texts, positions, bounds, flags, links. Stops if a documented fact of docs/FIXES.md does not hold.
+/// loaded after it ("patched"). Writes cells.json, dialogue.json, factions.json, quests.json and messages.json. Only
+/// data: names, texts, positions, bounds, flags, links, script names. Stops if a documented fact of docs/FIXES.md does not hold.
 /// </summary>
 internal static class Castle
 {
@@ -50,10 +50,15 @@ internal static class Castle
         var npcKeys = ActorBases(before, NpcBases(cells).Append(d.BoneGuardSummon).Concat(patch.Npcs.Select(n => n.FormKey)))
             .OrderBy(k => k.ToString(), StringComparer.Ordinal).ToList();
         var npcs = npcKeys.Select(k => ExportNpc(before, after, patch, k)).OfType<NpcOut>().ToList();
-        var factionKeys = new[] { d.CastleWorkerFaction, d.CastleFaction }
+        var memberships = new[] { d.CastleWorkerFaction, d.CastleFaction }
             .Concat(npcs.SelectMany(n => n.Factions.Concat(n.Patched?.Factions ?? [])).Select(f => FormKey.Factory(f.Faction.FormKey)))
-            .Distinct().OrderBy(k => k.ToString(), StringComparer.Ordinal);
-        var factions = factionKeys.Select(k => ExportFaction(before, after, patch, k)).OfType<FactionOut>().ToList();
+            .Distinct().ToList();
+        // The targets of their relations too (PlayerFollowerFaction...), one level deep: what a relation points to.
+        var targets = memberships.Select(k => ExportFaction(before, after, patch, k)).OfType<FactionOut>()
+            .SelectMany(f => f.Relations.Concat(f.PatchedRelations ?? [])).Select(r => r.Target).OfType<FormRef>()
+            .Select(r => FormKey.Factory(r.FormKey));
+        var factions = memberships.Concat(targets).Distinct().OrderBy(k => k.ToString(), StringComparer.Ordinal)
+            .Select(k => ExportFaction(before, after, patch, k)).OfType<FactionOut>().ToList();
         Json.Write(output, "factions.json", new { factions, npcs });
 
         var quests = mod.Quests.Where(q => q.FormKey.ModKey == mod.ModKey)
@@ -63,9 +68,16 @@ internal static class Castle
             .ToList();
         Json.Write(output, "quests.json", new { quests });
 
+        var messages = mod.Messages.Where(m => m.FormKey.ModKey == mod.ModKey)
+            .OrderBy(m => m.FormKey.ToString(), StringComparer.Ordinal)
+            .Select(m => new MessageOut(m.FormKey.ToString(), m.EditorID, m.Name?.String, m.Description?.String,
+                m.MenuButtons.Select(b => b.Text?.String ?? "").ToList(), before.Ref(m.Quest)))
+            .ToList();
+        Json.Write(output, "messages.json", new { messages });
+
         var summary = Check(d, patch, cells, topics, npcs, countDeath);
         Console.WriteLine($"castle: {cells.Count} interior cells, {cells.Sum(c => c.Refs.Count)} references, {topics.Count} topics, "
-            + $"{topics.Sum(t => t.Infos.Count)} infos, {npcs.Count} NPC bases, {factions.Count} factions, {quests.Count} quests -> {output}");
+            + $"{topics.Sum(t => t.Infos.Count)} infos, {npcs.Count} NPC bases, {factions.Count} factions, {quests.Count} quests, {messages.Count} messages -> {output}");
         Console.WriteLine(summary);
         return 0;
     }
@@ -118,6 +130,7 @@ internal static class Castle
             placement is null ? null : Records.Vector(placement.Position),
             placement is null ? null : Records.Vector(placement.Rotation),
             Records.Round(scale ?? 1f), bounds, state.InitiallyDisabled, state.Persistent, state.EnableParent,
+            placed.VirtualMachineAdapter?.Scripts.Select(s => s.Name).ToList() ?? [],
             record == "ACHR" ? Actor(order, baseRecord) : null, patched);
     }
 
@@ -296,6 +309,10 @@ internal static class Castle
         return new QuestOut(quest.FormKey.ToString(), quest.EditorID, quest.Name?.String, quest.FormKey.ModKey.FileName.String,
             quest.Flags.ToString(), quest.Priority, quest.Type.ToString(),
             adapter?.Scripts.Select(s => s.Name).ToList() ?? [],
+            Conditions(order, quest.DialogConditions),
+            quest.Stages.Select(s => new StageOut(s.Index, s.Flags.ToString(),
+                s.LogEntries.Select(e => e.Entry?.String).OfType<string>().ToList())).ToList(),
+            quest.Objectives.Select(o => new ObjectiveOut(o.Index, o.DisplayText?.String)).ToList(),
             quest.Aliases.Select(a => new AliasOut(
                 a.ID, a.Name, a.Type.ToString(), a.Flags?.ToString(), order.Ref(a.ForcedReference), order.Ref(a.UniqueActor),
                 a.Factions.Select(f => order.Ref(f)).OfType<FormRef>().ToList(),
@@ -381,7 +398,7 @@ internal static class Castle
 
     private sealed record RefOut(string FormKey, string? EditorId, string Record, FormRef? Base, double[]? Position,
         double[]? Rotation, double Scale, BoundsOut? Bounds, bool InitiallyDisabled, bool Persistent, EnableParent? EnableParent,
-        ActorOut? Actor, RefState? Patched);
+        List<string> Scripts, ActorOut? Actor, RefState? Patched);
 
     private sealed record RefState(bool InitiallyDisabled, bool Persistent, EnableParent? EnableParent);
 
@@ -417,7 +434,15 @@ internal static class Castle
     private sealed record RelationOut(FormRef? Target, string Reaction, int Modifier);
 
     private sealed record QuestOut(string FormKey, string? EditorId, string? Name, string Plugin, string Flags, int Priority,
-        string Type, List<string> Scripts, List<AliasOut> Aliases);
+        string Type, List<string> Scripts, List<ConditionOut> DialogueConditions, List<StageOut> Stages,
+        List<ObjectiveOut> Objectives, List<AliasOut> Aliases);
+
+    private sealed record StageOut(int Index, string Flags, List<string> LogEntries);
+
+    private sealed record ObjectiveOut(int Index, string? Text);
+
+    private sealed record MessageOut(string FormKey, string? EditorId, string? Title, string? Text, List<string> Buttons,
+        FormRef? Quest);
 
     private sealed record AliasOut(uint Id, string? Name, string Type, string? Flags, FormRef? ForcedReference,
         FormRef? UniqueActor, List<FormRef> Factions, List<string> Scripts, List<ConditionOut> Conditions);

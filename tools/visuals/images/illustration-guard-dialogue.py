@@ -2,7 +2,7 @@
 (its INFO tests the hostile guard's race), so "Let's go" never shows either; with the fix the line is there."""
 import data
 import kit
-from images import _b_interface as ui
+from images import _interface as ui
 from kit import AFTER, BEFORE, GREY, LIGHT, UI, WHITE
 
 NAME = "illustration-guard-dialogue"
@@ -25,23 +25,23 @@ def render(assets):
     lets_go = castle.line(castle.topic("CastlePetFollowTopic")["text"])
     data.expect_equal(wait_line, "Stay here for a bit.", "INFO 1A1B17 line")
 
-    c = kit.Canvas(assets, kit.dark(SIZE, ss=2), ss=2)
+    c = kit.Canvas.on_dark(assets, SIZE)
     c.runs((960, 70), [("Talking to a ", GREY, LIGHT), (name, WHITE, UI), (" who follows you", GREY, LIGHT)], 36,
            anchor="m")
     halves = kit.split(c, top=110, bottom=960, label_size=30)
 
     for (x0, y0, x1, _y1), patched in zip(halves, (False, True)):
         lines = [castle.line(castle.player_line(t, i)) for t, i in lists[patched]]
-        crop = ui.Crop(c, WINDOW, K, ((x0 + x1) / 2 - (WINDOW[2] - WINDOW[0]) * K / 2, y0 + 52))
+        window = kit.Window(c, WINDOW, K, ((x0 + x1) / 2 - (WINDOW[2] - WINDOW[0]) * K / 2, y0 + 52))
         selected = lines.index(wait_line) if wait_line in lines else 0
-        ui.dialogue_topics(crop, lines, selected)
-        crop.paste()
+        ui.dialogue_topics(window, lines, selected)
+        window.paste()
         row = len(lines) if not patched else lines.index(wait_line)
-        _mark(c, crop, row, wait_line, patched)
+        _mark(c, window, row, wait_line, patched)
         cx = (x0 + x1) / 2
         verdict = f"“{wait_line}” is offered" if patched else f"“{wait_line}” is never offered"
-        c.runs((cx, crop.box[3] + 66), [("✓  " if patched else "✗  ", AFTER if patched else BEFORE),
-                                        (verdict, WHITE)], 32, UI, anchor="m")
+        c.runs((cx, window.box[3] + 66), [("✓  " if patched else "✗  ", AFTER if patched else BEFORE),
+                                          (verdict, WHITE)], 32, UI, anchor="m")
 
     hostile, friendly = _races(castle, src)
     notes = (f"The line tests the {hostile} race ({HOSTILE_RACE}): a friendly guard never gets it, "
@@ -49,7 +49,8 @@ def render(assets):
              f"It now tests the {friendly} race ({FRIENDLY_RACE}): he waits, then “{lets_go}” "
              "brings him back.")
     for (x0, _y0, x1, _y1), note in zip(halves, notes):
-        c.paragraph(((x0 + x1) / 2, crop.box[3] + 140), note, x1 - x0 - 120, 26, GREY, LIGHT, 1.35, "m", max_lines=2)
+        c.paragraph(((x0 + x1) / 2, window.box[3] + 140), note, x1 - x0 - 120, 26, GREY, LIGHT, 1.35, "m",
+                    max_lines=2)
     return c.finish()
 
 
@@ -92,17 +93,17 @@ def _races(castle, src):
     return "hostile guard's", "friendly guards'"
 
 
-def _mark(c, crop, row, line, ok):
+def _mark(c, window, row, line, ok):
     """The wait line's row: outlined in green with ✓, or a dashed vermillion empty slot with ✗ where it is missing."""
     f = ui.entry_field(c.game, row)
-    x0, y0 = crop.at(f.x - 6, f.y + 1)
-    x1, y1 = crop.at(f.x + f.width * f.scale + 6, f.y + (f.height - 3) * f.scale)
+    x0, y0 = window.at(f.x - 6, f.y + 1)
+    x1, y1 = window.at(f.x + f.width * f.scale + 6, f.y + (f.height - 3) * f.scale)
     colour = AFTER if ok else BEFORE
     if ok:
         c.box((x0, y0, x1, y1), colour, width=3, radius=6)
     else:
         c.box((x0, y0, x1, y1), colour, fill=colour + (28,), width=3, radius=6, dashed=True)
-        crop_text = ui.Crop(c, crop.window, crop.k, crop.dest)
-        crop_text.text(f, line, colour=colour, alpha=150)
-        crop_text.paste(border=None)
+        overlay = kit.Window(c, window.window, window.k, window.dest)
+        overlay.field(f, line, colour=colour, alpha=150)
+        overlay.paste(border=None)
     c.badge((x1 + 30, (y0 + y1) / 2), ok, 40)

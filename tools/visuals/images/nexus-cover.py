@@ -5,8 +5,7 @@ from PIL import Image
 import data
 import kit
 import terrain
-from images import _a_style as style
-from kit import AFTER, BOLD, DARK, GREY, LIGHT, WHITE
+from kit import BOLD, CASTLE_GLOW, DARK, GREY, LIGHT, WHITE
 
 NAME = "nexus-cover"
 SIZE = (1920, 1080)
@@ -15,7 +14,6 @@ SS = 2
 
 K = 58  # px per cell (the finest terrain LOD covers cells x -48..-1, y 8..44: the window stays inside)
 CASTLE_AT = (1470, 700)  # px: where the castle stands on the cover
-CASTLE_GLOW = (235, 70, 60, 200)  # the banner's
 LEFT = 104
 
 # (fix number in docs/FIXES.md, its heading, what changes for the player). Only fixes whose status is "Confirmed".
@@ -35,7 +33,7 @@ MORE = [("portal noise", "portal noise"), ("followers and residents allied", "Re
 
 def render(assets):
     game, src = assets.game, assets.src
-    castle = style.castle_marker(game)
+    castle = terrain.castle_marker(game)
     capital, sx, sy = terrain.capitals(game)["Haafingar"]
     data.expect_equal(capital, "Solitude", "capital of Haafingar")
     check_claims(src)
@@ -46,7 +44,7 @@ def render(assets):
     x1, y0 = x0 + w / K, y1 - h / K
     data.expect(x0 >= -48 and x1 <= 0 and y0 >= 8 and y1 <= 44, f"window {x0, x1, y0, y1} outside the finest LOD")
     img, proj = terrain.render(game, x0, x1, y0, y1, w * SS)
-    img = style.moonlit(img).convert("RGBA")
+    img = terrain.moonlit(img).convert("RGBA")
     c = kit.Canvas(assets, img, ss=SS)
     size = img.size
     c.shade(Image.new("L", size, 24))
@@ -86,11 +84,9 @@ def render(assets):
 
 def check_claims(src):
     """Every line of the cover against docs/FIXES.md and README.md."""
-    headings = style.fix_headings(src)
-    data.expect_equal(len(headings), FIX_COUNT, "fixes of docs/FIXES.md")
-    data.expect_equal(sorted(headings), list(range(1, FIX_COUNT + 1)), "numbers of the fixes")
+    data.expect_count(src.fix_table, FIX_COUNT, "fixes of docs/FIXES.md")
     for n, heading, _promise in PROMISES:
-        data.expect_equal(headings[n], heading, f"heading of fix {n}")
-        data.expect_equal(style.fix_status(src, n), "Confirmed", f"status of fix {n}")
+        data.expect_equal(src.fix(n).title, heading, f"heading of fix {n}")
+        data.expect_equal(src.fix(n).status, "Confirmed", f"status of fix {n}")
     src.doc("The maintenance quest `DCF_MaintenanceQuest` (new record, start-game enabled) repairs on every game load")
-    style.readme("No SKSE needed.")
+    src.readme("No SKSE needed.")

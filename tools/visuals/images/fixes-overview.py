@@ -2,8 +2,8 @@
 broken (✗), what the patch does (✓) and its status as docs/FIXES.md states it."""
 import data
 import kit
-from images import _d1_common as common
-from kit import AFTER, BEFORE, BLOOD, BOLD, GREY, LIGHT, UI, WHITE
+from images import _status as status
+from kit import AFTER, BEFORE, BLOOD, BOLD, FRAME, GREY, LIGHT, UI, WHITE
 
 NAME = "fixes-overview"
 SIZE = (1920, 1080)
@@ -23,23 +23,22 @@ def cards(castle, src):
     dismiss = castle.line("Wait for me at the castle.")
     wait = castle.line("Stay here for a bit.")
 
-    marker = castle._load("cells.json")["countDeathMarker"]  # no public accessor in data.Castle
+    marker = castle.count_death_marker
     death = marker["marker"]["formKey"]
     data.expect_equal(death, data.formkey("299D46"), "the Count's death marker")
 
-    def parent(enable):
-        return enable["reference"]["formKey"] if enable else None
+    def parent(ref, patched=False):
+        found = castle.enable_parent(ref, patched)
+        return found[0] if found else None
 
     orphans = sorted(data.fid(r["formKey"]) for _c, r in castle.refs()
-                     if parent(castle.patched(r, "enableParent")) == death and parent(r["enableParent"]) != death)
+                     if parent(r, patched=True) == death and parent(r) != death)
     data.expect_count(orphans, 5, "enemies given the Count's death as enable parent")
     data.expect_equal(marker["actors"], 85, "actors that vanish with the Count before the patch")
 
-    scourge_base, scourge_ref = castle.npc("2B85C2"), castle.ref("2B85C3")[1]
+    scourge_base, scourge_ref = castle.npc("2B85C2"), castle.unique_ref("2B85C2")[1]
     data.expect_equal(scourge_base["name"], "Scourge", "NPC 2B85C2")
-    data.expect_equal(scourge_ref["base"]["formKey"], scourge_base["formKey"], "base of 2B85C3")
-    placed = [r for _c, r in castle.refs() if r["base"] and r["base"]["formKey"] == scourge_base["formKey"]]
-    data.expect_count(placed, 1, "placed Scourges in the castle's cells")
+    data.expect_equal(scourge_ref["formKey"], data.formkey("2B85C3"), "the one placed Scourge")
     src.doc("There is exactly one Scourge in the game, reference **[2B85C3]**. Its base NPC is **[2B85C2]**")
 
     return {
@@ -65,14 +64,13 @@ def cards(castle, src):
 
 
 def render(assets):
-    table = common.fix_table(assets.src)
+    table = data.expect_count(assets.src.fix_table, 10, "fixes of docs/FIXES.md")
     content = cards(assets.data, assets.src)
-    data.expect_equal(sorted(n for _t, fixes in COLUMNS for n in fixes), sorted(table), "fixes on the cards")
+    data.expect_equal(sorted(n for _t, fixes in COLUMNS for n in fixes), table, "fixes on the cards")
 
-    c = kit.Canvas(assets, kit.dark(SIZE, ss=2), ss=2)
+    c = kit.Canvas.on_dark(assets, SIZE)
     w = SIZE[0]
-    c.text((w / 2, 70), "Ten fixes at a glance", 50, WHITE, BOLD, "ms", 0.05, upper=True)
-    c.glow_rule(w / 2, 92, 760, 22, 0.8)
+    c.title(70, "Ten fixes at a glance", 50, (92, 760, 22, 0.8), 0.05)
     assets.src.doc("for Dracula's Castle **v2b**")
     c.text((w / 2, 124), "Dracula's Castle Fix · for Dracula's Castle v2b by ayrasci", 24, GREY, LIGHT, "ms", 0.02)
 
@@ -84,19 +82,19 @@ def render(assets):
         c.text((x0 + 4, CARD_TOP - 14), theme, 24, GREY, BOLD, "ls", 0.12, upper=True)
         for j, n in enumerate(fixes):
             top = CARD_TOP + j * (CARD_H + CARD_GAP)
-            card(c, (x0, top, x0 + col_w, top + CARD_H), n, content[n], common.chip_word(table[n][1]))
+            card(c, (x0, top, x0 + col_w, top + CARD_H), n, content[n], assets.src.fix(n))
     c.text((w / 2, SIZE[1] - 20), "Status: what the plugin data and the scripts establish. Details and in-game test "
            "steps: docs/FIXES.md", 24, GREY, LIGHT, "ms")
     return c.finish()
 
 
-def card(c, box, number, content, status):
+def card(c, box, number, content, fix):
     title, before, after = content
     x0, y0, x1, _y1 = box
-    c.panel(box, alpha=175, radius=10, border=(200, 200, 196, 70))
+    c.panel(box, alpha=175, radius=10, border=FRAME + (70,))
     cx, cy = x0 + 54, y0 + CARD_H / 2
-    common.token(c, (cx, cy), 34, BLOOD + (255,), (200, 70, 66), str(number), WHITE, width=2, letter_size=36)
-    chip = common.status_chip(c, (x1 - 18, y0 + 36), status, 24, anchor="r")
+    c.token((cx, cy), 34, BLOOD + (255,), (200, 70, 66), str(number), WHITE, width=2, letter_size=36)
+    chip = status.chip(c, (x1 - 18, y0 + 36), fix, 24, anchor="r")
     tx = x0 + 106
     size = c.fit(title, chip[0] - tx - 18, TITLE, BOLD, 0.03, minimum=28)
     c.text((tx, y0 + 50), title, size, WHITE, BOLD, "ls", 0.03)
