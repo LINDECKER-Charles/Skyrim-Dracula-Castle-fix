@@ -1,0 +1,170 @@
+# Dracula's Castle Fix
+
+[English](README.md) | **Français**
+
+[![CI](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/actions/workflows/ci.yml/badge.svg)](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/actions/workflows/codeql.yml/badge.svg)](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/actions/workflows/codeql.yml)
+[![Licence : GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue.svg)](LICENSE)
+
+Un patch pour [Dracula's Castle](https://www.nexusmods.com/skyrimspecialedition/mods/53976) d'ayrasci (v2b), pour
+Skyrim Special Edition et Anniversary Edition. Il corrige les familiers qui ne partent pas quand on les renvoie, le
+bruit de portail permanent, les gardes du château qui ne peuvent pas attendre, les ennemis qui réapparaissent dans la
+demeure du joueur, les compagnons qui se battent contre les résidents, la musique du château qui déborde dans tous les
+donjons, et quelques bugs de scripts. Il livre un `DraculasCastleFix.esp` flaggé ESL qui exige `DraculasCastle.esp`,
+plus des scripts Papyrus recompilés. Aucun asset du mod d'origine n'est redistribué.
+
+Téléchargez `DraculasCastleFix-<version>.zip` (et `SHA256SUMS.txt`) dans les
+[releases](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases). La version 1.0.0 n'est pas encore
+publiée : elle attend les tests en jeu.
+
+## Fonctionnalités
+
+- Dix correctifs documentés, chacun avec sa cause, sa preuve et son test en jeu : voir [docs/FIXES.md](docs/FIXES.md).
+- Fonctionne sur une sauvegarde en cours : une quête de maintenance répare à chaque chargement l'état que les scripts
+  d'origine ont laissé.
+- SKSE inutile.
+- Fonctionne avec ou sans Nether's Follower Framework (NFF). Il est détecté en douceur à l'exécution : aucun master
+  dessus.
+- Compatible USSEP : aucune faction ni aucun record vanilla n'est surchargé.
+- Plugin ESL avec un en-tête 1.70 : Skyrim SE 1.5.97 et 1.6.x / AE. Son seul nouveau record est dans la plage
+  `0x800`-`0xFFF`, lue par toutes les versions du jeu.
+
+## Ce qu'il corrige
+
+« Confirmé » signifie que la cause est établie à partir des données du plugin ou des scripts. « Hypothèse » désigne un
+contributeur plausible qu'on n'a pas pu reproduire hors du jeu.
+
+- [Un familier ne part pas quand on le renvoie](docs/FIXES.md#1-a-familiar-will-not-leave-when-dismissed) : le renvoi
+  agissait sur un alias partagé, pas sur l'animal à qui on parle. Confirmé.
+- [Bruit de portail permanent autour d'un familier](docs/FIXES.md#2-constant-portal-noise-around-a-familiar) : le
+  package de retour téléportait à chaque redémarrage. Cause confirmée ; que ce soit le bruit entendu en jeu est probable.
+- [Un deuxième familier remplace le premier sans rien dire](docs/FIXES.md#3-a-second-familiar-silently-replaces-the-first).
+  Confirmé.
+- [Les gardes du château ne peuvent pas attendre et ne rentrent jamais](docs/FIXES.md#4-castle-guards-cannot-wait-and-never-go-home) :
+  une condition de dialogue teste la mauvaise race, et le script propre aux gardes ne tournait jamais. Confirmé.
+- [Les ennemis reviennent dans la demeure du joueur](docs/FIXES.md#5-enemies-keep-coming-back-in-the-player-home) :
+  cinq références hostiles n'avaient pas le parent d'activation lié à la mort du Comte. Confirmé.
+- [Les compagnons se battent contre les résidents du château](docs/FIXES.md#6-followers-fight-the-castle-residents) :
+  factions, Norman et invocation du Bone Guard. **En partie une hypothèse** : les causes prises une à une sont
+  confirmées, mais qu'elles expliquent ensemble ce qui a été vu n'a pas pu être reproduit hors du jeu.
+- [Musique du château dans tous les donjons, ou plus de musique du tout](docs/FIXES.md#7-castle-music-in-every-dungeon-or-no-music-at-all) :
+  le script de l'orgue ne retirait jamais ses pushs de musique. Confirmé.
+- [Leo Belmont : renvoi sur un emplacement de compagnon vide](docs/FIXES.md#8-leo-belmont-cannot-be-dismissed-when-not-following).
+  Confirmé.
+- [Petits correctifs de scripts](docs/FIXES.md#9-smaller-script-fixes) : menu du crâne de voyage, butin d'Ichi, zombies.
+  Confirmé.
+- [Les « deux références » du chien squelette](docs/FIXES.md#10-two-references-for-the-skeleton-dog) : expliqué, ce
+  n'est pas un bug (voir [Sauvegardes existantes](#sauvegardes-existantes)).
+
+## Installation
+
+1. Installez l'archive comme un nouveau mod.
+2. Placez le mod **sous** « Dracula's Castle » dans le panneau de gauche, pour qu'il ait la priorité la plus haute et
+   que ses scripts gagnent le conflit.
+3. Activez `DraculasCastleFix.esp` et chargez-le après `DraculasCastle.esp`. LOOT le trie ainsi.
+
+Avec Vortex, le correctif doit écraser les scripts de Dracula's Castle : ajoutez une règle « charger après » sur
+Dracula's Castle.
+
+## Sauvegardes existantes
+
+Le patch peut être ajouté en cours de partie. À chaque chargement, une quête de maintenance :
+
+- purge la musique du château restée sur la pile ;
+- efface les drapeaux de compagnon périmés des familiers et les retire des factions de recrutement étrangères ;
+- désactive les copies des gardes du château oubliées dans la cellule de test de l'auteur.
+
+### Réparer Scourge, le chien squelette
+
+Pour une sauvegarde où Scourge était bloqué, ou désactivé depuis la console. Remplacez `xx` par l'index de
+`DraculasCastle.esp` (onglet Plugins de MO2, colonne *Mod Index*).
+
+1. Si NFF le gère, renvoyez-le d'abord dans NFF (MCM ou raccourci).
+2. Ouvrez la console et lancez `prid xx2B85C3`, puis `getdisabled`. Un résultat de 1 signifie qu'il a été désactivé
+   depuis la console : lancez `enable`.
+3. Lancez `setplayerteammate 0`, puis `evp`. Il retourne tout seul dans la salle du trône. S'il suit toujours, parlez-lui
+   et choisissez « Wait for me at the castle ».
+
+`2B85C2` est son NPC de base, la « référence voisine » qu'affiche `help scourge` et que `prid` refuse. Il n'y a qu'un
+seul Scourge dans le jeu, `2B85C3` : voir la [section 10 de FIXES.md](docs/FIXES.md#10-two-references-for-the-skeleton-dog).
+
+Si un ennemi reste dans le château après la mort du Comte : `prid xx<ref>`, puis `disable`. Les références sont listées
+dans la [section 5 de FIXES.md](docs/FIXES.md#5-enemies-keep-coming-back-in-the-player-home).
+
+## Tests
+
+Chaque correctif de [docs/FIXES.md](docs/FIXES.md) se termine par un protocole **Test** à suivre en jeu (correctifs 1
+à 8).
+
+Signalez un problème avec le
+[gabarit d'issue](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/issues/new/choose), en joignant votre
+journal Papyrus. Pour l'activer, ajoutez ceci dans `SkyrimCustom.ini` :
+
+```ini
+[Papyrus]
+bEnableLogging=1
+```
+
+## Limites
+
+- Pas de zone de rencontre « ne se réinitialise jamais » : les marchands se réapprovisionnent et la grotte aux
+  araignées se repeuple, comme voulu.
+- Les ennemis de la Transylvanie ne sont pas touchés : l'auteur les garde volontairement.
+- Le `PotentialFollowerFaction` de Leo est inchangé : aucune réplique de recrutement étrangère trouvée pour lui.
+- Les priorités de musique des cellules du château sont inchangées.
+- Le patch ne vise que Dracula's Castle **v2b**. Le build échoue bruyamment si les données diffèrent.
+
+## Compiler depuis les sources
+
+Le plugin est généré, jamais édité à la main : une application console C# lit `DraculasCastle.esp`, écrit le patch, le
+vérifie, et seulement alors le publie dans `dist/`.
+
+Prérequis : Windows, le SDK .NET 10, une instance Mod Organizer 2 avec Dracula's Castle installé, et le compilateur
+Papyrus du Creation Kit plus `Data\Scripts.zip` pour les sources Papyrus.
+
+```sh
+dotnet run --project src/DraculasCastleFix -- env      # environnement détecté
+dotnet run --project src/DraculasCastleFix -- stage    # copie du plugin d'origine et des sources vanilla dans work/
+dotnet run --project src/DraculasCastleFix -- build    # patch ESP et scripts compilés dans dist/
+dotnet run --project src/DraculasCastleFix -- verify   # contrôles du plugin généré
+dotnet run --project src/DraculasCastleFix -- deploy   # copie dans le dossier mods de MO2 (non activé)
+dotnet run --project src/DraculasCastleFix -- package  # DraculasCastleFix-<version>.zip et SHA256SUMS.txt
+dotnet run --project src/DraculasCastleFix -- version  # affiche la version du patch
+dotnet test
+```
+
+`verify` contrôle le drapeau ESL, la version d'en-tête, les masters, la plage de FormID ESL des nouveaux records,
+l'absence d'ITM, que chaque override ne modifie que les champs que son correctif déclare, et rapporte l'ordre de
+chargement MO2.
+
+`deploy` copie dans le dossier mods de MO2 sans rien activer. En dehors du dépôt, le patcher ne fait que lire, à cette
+seule exception près.
+
+Pour vérifier un téléchargement, voir [SECURITY.md](SECURITY.md#verify-a-release).
+
+| Chemin | Contenu |
+|---|---|
+| `src/DraculasCastleFix/` | le patcher (C#) : correctifs, patch, vérification, détection de MO2 et du jeu, déploiement, packaging |
+| `src/Papyrus/` | sources des scripts livrés |
+| `tests/DraculasCastleFix.Tests/` | tests unitaires, sur des plugins synthétiques (sans données du jeu) |
+| `dist/Dracula's Castle Fix/` | le dossier de mod : `DraculasCastleFix.esp`, `Scripts/*.pex`, `Scripts/Source/` |
+| `docs/FIXES.md` | chaque correctif : cause, preuve, changement, statut et test en jeu (en anglais) |
+| `release/` | script des notes de release |
+| `.github/` | CI, CodeQL, gabarits d'issue et de pull request, [guide de contribution](.github/CONTRIBUTING.md), [changelog](.github/CHANGELOG.md) |
+
+## Crédits et licence
+
+- **ayrasci** (et thedarkone1047) : [Dracula's Castle](https://www.nexusmods.com/skyrimspecialedition/mods/53976), le
+  mod pour lequel ce patch est construit. Permission de l'auteur : « Feel free to make patches that require this
+  file. » (« N'hésitez pas à faire des patchs qui exigent ce fichier. »)
+- Le patch exige donc `DraculasCastle.esp` et ne livre aucun autre asset ni plugin du mod d'origine.
+
+Le patcher (C#) et les nouveaux scripts `DCF_*` sont des logiciels libres sous
+[licence publique générale GNU v3.0 ou ultérieure](LICENSE).
+
+Les scripts `HO20_*` de `src/Papyrus/` et `Scripts/` sont des versions modifiées des scripts d'ayrasci, certains dérivés
+des scripts de compagnons vanilla de Bethesda. Ils ne sont redistribués qu'avec ce patch, qui exige le mod d'origine,
+au titre de la permission de l'auteur. Ils restent l'œuvre de leurs auteurs d'origine ; l'en-tête de chaque fichier
+liste les changements.
+
+Signalez une faille de sécurité en privé : voir [SECURITY.md](SECURITY.md).
