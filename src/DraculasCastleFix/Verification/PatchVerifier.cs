@@ -2,6 +2,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Cache;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
+using DraculasCastleFix.Fixes;
 using DraculasCastleFix.Patching;
 
 namespace DraculasCastleFix.Verification;
@@ -13,7 +14,8 @@ internal sealed record VerificationReport(IReadOnlyList<string> Problems, int Re
 
 /// <summary>
 /// Reads the built plugin back and checks it against its contract: masters, ESL flag, header version, origin and
-/// FormID range of every record, no ITM override.
+/// FormID range of every record, no ITM override, and each override changes exactly the fields its fix declares
+/// (container records carried by an override, CELL / WRLD / DIAL, must keep their own fields unchanged).
 /// </summary>
 internal static class PatchVerifier
 {
@@ -23,7 +25,8 @@ internal static class PatchVerifier
         IReadOnlyList<ModKey> loadOrder,
         ILinkCache<ISkyrimMod, ISkyrimModGetter> masters,
         ModKey original,
-        float expectedHeaderVersion)
+        float expectedHeaderVersion,
+        IReadOnlyList<ExpectedChange> expected)
     {
         var problems = new List<string>();
 
@@ -39,7 +42,7 @@ internal static class PatchVerifier
 
         var records = patch.EnumerateMajorRecords().ToList();
         var newRecords = records.Where(r => r.FormKey.ModKey == patch.ModKey).ToList();
-        var overrides = records.Except(newRecords).ToList();
+        var overrides = records.Where(r => r.FormKey.ModKey != patch.ModKey).ToList();
 
         CheckMasters(patch, loadOrder, original, records, problems);
 
@@ -60,7 +63,10 @@ internal static class PatchVerifier
             }
         }
 
-        problems.AddRange(ItmDetector.Find(overrides, masters).Select(r => $"{Describe(r)} : override identique au master (ITM)."));
+        var leaves = overrides.Where(r => !RecordDiff.IsCarrier(r)).ToList();
+        problems.AddRange(ItmDetector.Find(leaves, masters).Select(r => $"{Describe(r)} : override identique au master (ITM)."));
+        CheckCarriers(overrides.Where(RecordDiff.IsCarrier), masters, problems);
+        CheckDeclaredChanges(leaves, masters, expected, problems);
         return new VerificationReport(problems, records.Count, overrides.Count, newRecords.Count);
     }
 
@@ -88,6 +94,61 @@ internal static class PatchVerifier
         {
             problems.Add("masters dans un ordre différent du load order.");
         }
+    }
+
+    private static void CheckCarriers(
+        IEnumerable<IMajorRecordGetter> carriers,
+        ILinkCache<ISkyrimMod, ISkyrimModGetter> masters,
+        List<string> problems)
+    {
+        foreach (var carrier in carriers)
+        {
+            if (!masters.TryResolve(carrier.FormKey, carrier.Registration.GetterType, out var master))
+            {
+                continue;
+            }
+
+            var allowed = RecordDiff.CarrierFields(carrier)!;
+            var foreign = RecordDiff.Changes(master, carrier).Select(c => c.Field).Where(f => !allowed.Contains(f)).ToList();
+            if (foreign.Count > 0)
+            {
+                problems.Add($"{Describe(carrier)} : conteneur modifié hors de ses enfants ({string.Join(", ", foreign)}).");
+            }
+        }
+    }
+
+    private static void CheckDeclaredChanges(
+        IReadOnlyList<IMajorRecordGetter> overrides,
+        ILinkCache<ISkyrimMod, ISkyrimModGetter> masters,
+        IReadOnlyList<ExpectedChange> expected,
+        List<string> problems)
+    {
+        var allowed = expected
+            .GroupBy(e => e.Record)
+            .ToDictionary(g => g.Key, g => g.SelectMany(e => e.Fields).ToHashSet(StringComparer.Ordinal));
+
+        foreach (var record in overrides)
+        {
+            if (!allowed.TryGetValue(record.FormKey, out var fields))
+            {
+                problems.Add($"{Describe(record)} : override qu'aucun correctif ne déclare.");
+                continue;
+            }
+
+            if (!masters.TryResolve(record.FormKey, record.Registration.GetterType, out var master))
+            {
+                continue;
+            }
+
+            var undeclared = RecordDiff.Changes(master, record).Select(c => c.Field).Where(f => !fields.Contains(f)).ToList();
+            if (undeclared.Count > 0)
+            {
+                problems.Add($"{Describe(record)} : champs modifiés non déclarés ({string.Join(", ", undeclared)}).");
+            }
+        }
+
+        var overridden = overrides.Select(r => r.FormKey).ToHashSet();
+        problems.AddRange(allowed.Keys.Where(k => !overridden.Contains(k)).Select(k => $"{k} : override déclaré mais absent du plugin."));
     }
 
     private static string Describe(IMajorRecordGetter record) =>

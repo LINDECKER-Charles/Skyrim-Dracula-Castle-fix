@@ -1,3 +1,5 @@
+using Mutagen.Bethesda.Plugins;
+
 namespace DraculasCastleFix.Fixes;
 
 /// <summary>
@@ -13,5 +15,14 @@ internal interface IFix
     /// <summary>One-line human description of the bug fixed.</summary>
     string Title { get; }
 
+    /// <summary>
+    /// Every record this fix overrides, with the top-level fields it may change: <c>verify</c> rejects an override
+    /// that changes anything else, and an expected override that changes nothing.
+    /// </summary>
+    IReadOnlyList<ExpectedChange> Expected { get; }
+
     void Apply(PatchContext context);
 }
+
+/// <summary>A record a fix overrides and the top-level fields (Mutagen property names) it is allowed to change.</summary>
+internal sealed record ExpectedChange(FormKey Record, params string[] Fields);

@@ -1,5 +1,6 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins.Records;
+using DraculasCastleFix.Fixes;
 using DraculasCastleFix.Verification;
 using Mutagen.Bethesda.Skyrim;
 
@@ -7,8 +8,8 @@ namespace DraculasCastleFix.Tests;
 
 public class VerificationTests
 {
-    private static VerificationReport Verify(Synthetic s, float header = 1.71f) =>
-        PatchVerifier.VerifyPlugin(s.Patch, Synthetic.LoadOrder, s.Cache, Synthetic.OriginalKey, header);
+    private static VerificationReport Verify(Synthetic s, float header = 1.71f, params ExpectedChange[] expected) =>
+        PatchVerifier.VerifyPlugin(s.Patch, Synthetic.LoadOrder, s.Cache, Synthetic.OriginalKey, header, expected);
 
     [Fact]
     public void Empty_patch_is_valid()
@@ -37,9 +38,51 @@ public class VerificationTests
         var s = new Synthetic();
         s.Patch.Keywords.GetOrAddAsOverride(s.Keyword).Color = System.Drawing.Color.Blue;
 
-        var report = Verify(s);
+        var report = Verify(s, expected: new ExpectedChange(s.Keyword.FormKey, "Color"));
 
         Assert.True(report.Passed, string.Join("; ", report.Problems));
+    }
+
+    [Fact]
+    public void Override_changing_an_undeclared_field_is_rejected()
+    {
+        var s = new Synthetic();
+        var keyword = s.Patch.Keywords.GetOrAddAsOverride(s.Keyword);
+        keyword.Color = System.Drawing.Color.Blue;
+        keyword.EditorID = "Renamed";
+
+        var problems = Verify(s, expected: new ExpectedChange(s.Keyword.FormKey, "Color")).Problems;
+
+        Assert.Contains(problems, p => p.Contains("non déclarés (EditorID)", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Override_no_fix_declares_is_rejected()
+    {
+        var s = new Synthetic();
+        s.Patch.Keywords.GetOrAddAsOverride(s.Keyword).Color = System.Drawing.Color.Blue;
+
+        Assert.Contains(Verify(s).Problems, p => p.Contains("aucun correctif", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Declared_override_missing_from_the_plugin_is_rejected()
+    {
+        var problems = Verify(new Synthetic(), expected: new ExpectedChange(new Synthetic().Keyword.FormKey, "Color")).Problems;
+
+        Assert.Contains(problems, p => p.Contains("absent du plugin", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Record_diff_names_the_changed_top_level_fields()
+    {
+        var s = new Synthetic();
+        var keyword = s.Patch.Keywords.GetOrAddAsOverride(s.Keyword);
+        keyword.Color = System.Drawing.Color.Blue;
+
+        var changes = RecordDiff.Changes(s.Keyword, keyword);
+
+        Assert.Equal(["Color"], changes.Select(c => c.Field));
     }
 
     [Fact]

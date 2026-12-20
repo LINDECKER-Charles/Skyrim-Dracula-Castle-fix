@@ -119,7 +119,7 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
         using var owned = opened is null ? LoadedMasters.Open(workspace, env) : null;
         var masters = opened ?? owned!;
         using var patch = SkyrimMod.CreateFromBinaryOverlay(new ModPath(workspace.PatchPath), SkyrimRelease.SkyrimSE);
-        var report = PatchVerifier.VerifyPlugin(patch, masters.ModKeys, masters.LinkCache, masters.Original.ModKey, HeaderVersion.For(env.Game));
+        var report = PatchVerifier.VerifyPlugin(patch, masters.ModKeys, masters.LinkCache, masters.Original.ModKey, HeaderVersion.For(env.Game), [.. FixCatalog.All.SelectMany(f => f.Expected)]);
         var problems = report.Problems.Concat(ScriptVerifier.Verify(workspace)).ToList();
         foreach (var problem in problems)
         {
@@ -131,7 +131,7 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
             return 1;
         }
 
-        Log.Ok($"{report.RecordCount} record(s) : {report.OverrideCount} override(s), {report.NewRecordCount} nouveau(x) ; masters, ESL, en-tête, ITM, scripts : conformes");
+        Log.Ok($"{report.RecordCount} record(s) : {report.OverrideCount} override(s), {report.NewRecordCount} nouveau(x) ; masters, ESL, en-tête, ITM, champs déclarés, scripts : conformes");
         return 0;
     }
 
