@@ -1,2 +1,168 @@
-# Skyrim-Dracula-Castle-fix
+# Dracula's Castle Fix
 
+**English** | [Français](README.fr.md)
+
+[![CI](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/actions/workflows/ci.yml/badge.svg)](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/actions/workflows/codeql.yml/badge.svg)](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/actions/workflows/codeql.yml)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+
+A patch for [Dracula's Castle](https://www.nexusmods.com/skyrimspecialedition/mods/53976) by ayrasci (v2b), for Skyrim
+Special Edition and Anniversary Edition. It fixes familiars that will not leave when dismissed, constant portal noise,
+castle guards that cannot wait, enemies respawning in the player home, followers fighting the residents, castle music
+leaking into every dungeon, and a few script bugs. It ships an ESL-flagged `DraculasCastleFix.esp` that requires
+`DraculasCastle.esp`, plus recompiled Papyrus scripts. No asset of the original mod is redistributed.
+
+Download `DraculasCastleFix-<version>.zip` (and `SHA256SUMS.txt`) from the
+[releases](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases). Version 1.0.0 is not released yet:
+it awaits in-game testing.
+
+## Features
+
+- Ten documented fixes, each with its cause, evidence and in-game test: see [docs/FIXES.md](docs/FIXES.md).
+- Works on a save in progress: a maintenance quest repairs the state the original scripts leaked, on every load.
+- No SKSE needed.
+- Works with or without Nether's Follower Framework (NFF).
+  It is detected softly at runtime: there is no master on it.
+- USSEP compatible: no vanilla faction or record is overridden.
+- ESL-flagged plugin with a 1.70 header: Skyrim SE 1.5.97 and 1.6.x / AE. Its only new record sits in the
+  `0x800`-`0xFFF` range every runtime reads.
+
+## What it fixes
+
+"Confirmed" means the cause is established from the plugin data or the scripts. "Hypothesis" is a plausible contributor
+that could not be reproduced outside the game.
+
+- [A familiar will not leave when dismissed](docs/FIXES.md#1-a-familiar-will-not-leave-when-dismissed): the dismissal
+  acted on a shared alias, not on the pet spoken to. Confirmed.
+- [Constant portal noise around a familiar](docs/FIXES.md#2-constant-portal-noise-around-a-familiar): the home package
+  teleported on every restart. Cause confirmed; that it is the noise heard in game is likely.
+- [A second familiar silently replaces the first](docs/FIXES.md#3-a-second-familiar-silently-replaces-the-first).
+  Confirmed.
+- [Castle guards cannot wait and never go home](docs/FIXES.md#4-castle-guards-cannot-wait-and-never-go-home): a dialogue
+  condition tests the wrong race, and the guards' own script never ran. Confirmed.
+- [Enemies keep coming back in the player home](docs/FIXES.md#5-enemies-keep-coming-back-in-the-player-home): five
+  hostile references missed the Count's-death enable parent. Confirmed.
+- [Followers fight the castle residents](docs/FIXES.md#6-followers-fight-the-castle-residents): factions, Norman and the
+  Bone Guard summon. **Partly a hypothesis**: the individual causes are confirmed, but that together they are what was
+  seen could not be reproduced outside the game.
+- [Castle music in every dungeon, or no music at all](docs/FIXES.md#7-castle-music-in-every-dungeon-or-no-music-at-all):
+  the organ script never popped its music pushes. Confirmed.
+- [Leo Belmont: dismiss on an empty follower slot](docs/FIXES.md#8-leo-belmont-cannot-be-dismissed-when-not-following).
+  Confirmed.
+- [Smaller script fixes](docs/FIXES.md#9-smaller-script-fixes): travel skull menu, Ichi loot, zombies. Confirmed.
+- ["Two references" for the skeleton dog](docs/FIXES.md#10-two-references-for-the-skeleton-dog): explained, not a bug
+  (see [Existing saves](#existing-saves)).
+
+## Installation
+
+1. Install the archive as a new mod.
+2. Place the mod **below** "Dracula's Castle" in the left pane, so it has the higher priority and its scripts win the
+   conflict.
+3. Enable `DraculasCastleFix.esp` and load it after `DraculasCastle.esp`. LOOT sorts it that way.
+
+With Vortex, the fix must overwrite Dracula's Castle's scripts: add a "load after" rule on Dracula's Castle.
+
+## Existing saves
+
+The patch can be added mid-game. On every load, a maintenance quest:
+
+- purges the leaked castle music;
+- clears stale familiar teammate flags and removes familiars from foreign recruit factions;
+- disables the stray copies of the castle guards left in the author's test cell.
+
+### Repairing the skeleton dog Scourge
+
+For a save where Scourge was stuck, or disabled from the console. Replace `xx` with `DraculasCastle.esp`'s index (MO2
+Plugins tab, *Mod Index* column).
+
+1. Find out who holds him: `prid xx2B85C3`, then `getinfaction 5C84E` (1: a framework treats him as a follower),
+   `getplayerteammate` (1: teammate flag still set) and `sqv HO20_CastleWorkerDialogue` (the `Animal` alias: empty
+   means the castle does not hold him). If NFF manages him, dismiss him in NFF (MCM or hotkey): the castle's
+   "Wait for me at the castle" now only shows a notification for a pet another framework manages, by design.
+2. Open the console and run `prid xx2B85C3`, then `getdisabled`. A result of 1 means he was disabled from the console:
+   run `enable`.
+3. Run `setplayerteammate 0`, then `evp`. He returns to the throne room on his own. If he still follows, talk to him
+   and choose "Wait for me at the castle".
+
+`2B85C2` is his base NPC, the "neighbouring reference" that `help scourge` prints and that `prid` refuses. There is
+exactly one Scourge in the game, `2B85C3`: see [FIXES.md section 10](docs/FIXES.md#10-two-references-for-the-skeleton-dog).
+
+If an enemy is still in the castle after the Count's death: `prid xx<ref>`, then `disable`. The references are listed in
+[FIXES.md section 5](docs/FIXES.md#5-enemies-keep-coming-back-in-the-player-home).
+
+## Testing
+
+First check that the patch is loaded: in MO2's *Conflicts* tab, "Dracula's Castle Fix" wins the `HO20_*.pex` files of
+Dracula's Castle; in game, `sqv DCF_MaintenanceQuest` shows the quest running with its `Player` alias filled. Without
+that, a failed test says nothing about the fixes.
+
+Nothing has been tested in game yet: the 1.0.0 release waits for these tests. Each fix in [docs/FIXES.md](docs/FIXES.md) ends with a **Test** protocol to follow in game (fixes 1 to 8).
+
+Report a problem with the
+[issue template](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/issues/new/choose), and attach your
+Papyrus log. To enable it, set this in `SkyrimCustom.ini`:
+
+```ini
+[Papyrus]
+bEnableLogging=1
+```
+
+## Limitations
+
+- No "never resets" encounter zone: vendors restock and the spider cave refills, as designed.
+- Transylvania's enemies are untouched: the author keeps them on purpose.
+- Leo's `PotentialFollowerFaction` is unchanged: no foreign recruit line was found for him.
+- Music priorities of the castle cells are unchanged.
+- The patch targets Dracula's Castle **v2b** only. The build fails loudly if the data differs.
+
+## Building from source
+
+The plugin is generated, never edited by hand: a C# console app reads `DraculasCastle.esp`, writes the patch, verifies
+it, and only then publishes it to `dist/`.
+
+Requirements: Windows, the .NET 10 SDK, a Mod Organizer 2 instance with Dracula's Castle installed, and the Creation
+Kit's Papyrus compiler plus `Data\Scripts.zip` for the Papyrus sources.
+
+```sh
+dotnet run --project src/DraculasCastleFix -- env      # detected environment
+dotnet run --project src/DraculasCastleFix -- stage    # copy the original plugin and the vanilla sources into work/
+dotnet run --project src/DraculasCastleFix -- build    # patch ESP and compiled scripts into dist/
+dotnet run --project src/DraculasCastleFix -- verify   # checks on the generated plugin
+dotnet run --project src/DraculasCastleFix -- deploy   # copy into the MO2 mods folder (not enabled)
+dotnet run --project src/DraculasCastleFix -- package  # DraculasCastleFix-<version>.zip and SHA256SUMS.txt
+dotnet run --project src/DraculasCastleFix -- version  # print the patch version
+dotnet test
+```
+
+`verify` checks the ESL flag, the header version, the masters, the ESL FormID range of new records, the absence of ITM
+records, that each override changes only the fields its fix declares, and reports the MO2 load order.
+
+`deploy` copies to the MO2 mods folder without enabling anything. Outside the repository the patcher only reads, with
+that one exception.
+
+To check a download, see [SECURITY.md](SECURITY.md#verify-a-release).
+
+| Path | Content |
+|---|---|
+| `src/DraculasCastleFix/` | the patcher (C#): fixes, patching, verification, MO2 and game detection, deploy, packaging |
+| `src/Papyrus/` | sources of the shipped scripts |
+| `tests/DraculasCastleFix.Tests/` | unit tests, on synthetic plugins (no game data needed) |
+| `dist/Dracula's Castle Fix/` | the mod folder: `DraculasCastleFix.esp`, `Scripts/*.pex`, `Scripts/Source/` |
+| `docs/FIXES.md` | every fix: cause, evidence, change, status and in-game test |
+| `release/` | release notes script |
+| `.github/` | CI, CodeQL, issue and pull request templates, [contributing guide](.github/CONTRIBUTING.md), [changelog](.github/CHANGELOG.md) |
+
+## Credits and license
+
+- **ayrasci** (and thedarkone1047): [Dracula's Castle](https://www.nexusmods.com/skyrimspecialedition/mods/53976), the
+  mod this patch is built for. The author's permission: "Feel free to make patches that require this file."
+- The patch therefore requires `DraculasCastle.esp` and ships no other asset or plugin of the original mod.
+
+The patcher (C#) and the new `DCF_*` scripts are free software under the
+[GNU General Public License v3.0 or later](LICENSE).
+
+The `HO20_*` scripts in `src/Papyrus/` and `Scripts/` are modified versions of ayrasci's scripts, some derived from
+Bethesda's vanilla follower scripts. They are redistributed only as part of this patch, which requires the original mod,
+under the author's patch permission. They remain the original authors' work; each file's header lists the changes.
+
+Report a security issue privately: see [SECURITY.md](SECURITY.md).

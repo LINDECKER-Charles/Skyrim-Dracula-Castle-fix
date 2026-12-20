@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DraculasCastleFix/DraculasCastleFix.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DraculasCastleFix.Tests/DraculasCastleFix.Tests.csproj" />
+  </Folder>
+</Solution>

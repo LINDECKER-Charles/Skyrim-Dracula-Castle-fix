@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest an improvement or a fix for another issue of the castle
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What misbehaves in Dracula's Castle, and where (cell, NPC, quest).
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

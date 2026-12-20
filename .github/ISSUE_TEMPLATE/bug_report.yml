@@ -1,0 +1,89 @@
+name: Bug report
+description: A fix does not work, or the patch breaks something
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Patch version
+    validations:
+      required: true
+  - type: input
+    id: castle-version
+    attributes:
+      label: Dracula's Castle version
+      description: Expected 2b.
+  - type: input
+    id: load-order
+    attributes:
+      label: Load order position
+      description: "Position of DraculasCastle.esp and DraculasCastleFix.esp, and the plugins loaded after them (for example `0F DraculasCastle.esp`, `FE:012 DraculasCastleFix.esp`)."
+    validations:
+      required: true
+  - type: dropdown
+    id: followers
+    attributes:
+      label: Follower framework
+      options:
+        - Nether's Follower Framework (NFF)
+        - Another framework (AFT, EFF, UFO, ...)
+        - None
+    validations:
+      required: true
+  - type: dropdown
+    id: save
+    attributes:
+      label: Save
+      options:
+        - New game or new save made with the patch from the start
+        - Existing save, patch added mid-playthrough
+    validations:
+      required: true
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game version
+      options:
+        - "1.5.97"
+        - 1.6.x (AE)
+        - Other
+  - type: dropdown
+    id: manager
+    attributes:
+      label: Mod manager
+      options:
+        - MO2
+        - Vortex
+        - Manual
+        - Other
+  - type: input
+    id: fix
+    attributes:
+      label: Fix or test step concerned
+      description: The fix and its test protocol step from docs/FIXES.md.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Expected result, actual result.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: textarea
+    id: log
+    attributes:
+      label: Papyrus log lines, if any
+      description: Lines mentioning `HO20_` or `DCF_` from `Papyrus.0.log` (needs `bEnableLogging=1` in `Skyrim.ini`).
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I loaded DraculasCastleFix.esp after DraculasCastle.esp
+        - label: I have no other patch changing the same Dracula's Castle records
