@@ -1,6 +1,6 @@
 namespace DraculasCastleFix.Patching;
 
-/// <summary>Object-ID range available to the records of an ESL-flagged plugin (valid for header 1.70 and 1.71).</summary>
+/// <summary>Object-ID range available to the records of an ESL-flagged plugin.</summary>
 internal static class EslRange
 {
     public const uint Min = 0x800;

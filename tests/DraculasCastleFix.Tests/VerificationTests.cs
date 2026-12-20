@@ -8,7 +8,7 @@ namespace DraculasCastleFix.Tests;
 
 public class VerificationTests
 {
-    private static VerificationReport Verify(Synthetic s, float header = 1.71f, params ExpectedChange[] expected) =>
+    private static VerificationReport Verify(Synthetic s, float header = 1.70f, params ExpectedChange[] expected) =>
         PatchVerifier.VerifyPlugin(s.Patch, Synthetic.LoadOrder, s.Cache, Synthetic.OriginalKey, header, expected);
 
     [Fact]
@@ -105,7 +105,7 @@ public class VerificationTests
         s.Patch.ModHeader.Flags &= ~SkyrimModHeader.HeaderFlag.Small;
         s.Patch.ModHeader.MasterReferences.Clear();
 
-        var problems = Verify(s, header: 1.70f).Problems;
+        var problems = Verify(s, header: 1.71f).Problems;
 
         Assert.Contains(problems, p => p.Contains("ESL", StringComparison.Ordinal));
         Assert.Contains(problems, p => p.Contains("version d'en-tête", StringComparison.Ordinal));

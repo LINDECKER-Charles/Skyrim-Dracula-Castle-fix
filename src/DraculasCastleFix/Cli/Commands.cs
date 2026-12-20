@@ -39,7 +39,7 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
         Log.Info($"MO2            : {env.Instance.IniPath}");
         Log.Info($"Instance       : base {env.Instance.BaseDirectory}, mods {env.Instance.ModsDirectory}");
         Log.Info($"Profil         : {env.Profile.Name}");
-        Log.Info($"Jeu            : {env.Game.GamePath} (SkyrimSE.exe {env.Game.ExeVersion}, en-tête plugin {env.Game.PluginHeaderVersion:0.00})");
+        Log.Info($"Jeu            : {env.Game.GamePath} (SkyrimSE.exe {env.Game.ExeVersion})");
         Log.Info($"Dracula mod    : {env.Dracula.Name} (version {env.Dracula.Version ?? "?"}) -> {env.Dracula.Directory}");
         Report(env.Dracula.IsEnabled, $"mod « {env.Dracula.Name} » activé dans modlist.txt");
         Report(env.PluginActive, $"{Workspace.OriginalPluginName} actif dans plugins.txt");
@@ -68,7 +68,7 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
             WorkspaceStager.StageVanillaSources(workspace, env);
         }
 
-        var header = HeaderVersion.For(env.Game);
+        var header = HeaderVersion.Value;
         using var masters = LoadedMasters.Open(workspace, env);
         var patch = PatchBuilder.Build(masters, FixCatalog.All, header);
 
@@ -139,7 +139,7 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
         using var owned = opened is null ? LoadedMasters.Open(workspace, env) : null;
         var masters = opened ?? owned!;
         using var patch = SkyrimMod.CreateFromBinaryOverlay(new ModPath(workspace.PatchPath), SkyrimRelease.SkyrimSE);
-        var report = PatchVerifier.VerifyPlugin(patch, masters.ModKeys, masters.LinkCache, masters.Original.ModKey, HeaderVersion.For(env.Game), [.. FixCatalog.All.SelectMany(f => f.Expected)]);
+        var report = PatchVerifier.VerifyPlugin(patch, masters.ModKeys, masters.LinkCache, masters.Original.ModKey, HeaderVersion.Value, [.. FixCatalog.All.SelectMany(f => f.Expected)]);
         var problems = report.Problems.Concat(ScriptVerifier.Verify(workspace)).ToList();
         foreach (var problem in problems)
         {

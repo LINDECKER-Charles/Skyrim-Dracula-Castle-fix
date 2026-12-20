@@ -17,7 +17,7 @@ internal sealed class Synthetic
         Original = new SkyrimMod(OriginalKey, SkyrimRelease.SkyrimSE);
         Keyword = Original.Keywords.AddNew("DCF_TestKeyword");
         Keyword.Color = System.Drawing.Color.Red;
-        Patch = new SkyrimMod(PatchBuilder_Key, SkyrimRelease.SkyrimSE, 1.71f);
+        Patch = new SkyrimMod(PatchBuilder_Key, SkyrimRelease.SkyrimSE, 1.70f);
         Patch.ModHeader.Flags |= SkyrimModHeader.HeaderFlag.Small;
         Patch.ModHeader.MasterReferences.Add(new MasterReference { Master = OriginalKey });
     }

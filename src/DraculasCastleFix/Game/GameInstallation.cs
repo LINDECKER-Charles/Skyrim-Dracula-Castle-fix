@@ -2,19 +2,12 @@ using System.Diagnostics;
 
 namespace DraculasCastleFix.Game;
 
-/// <summary>Skyrim Special Edition installation and the plugin header version it expects.</summary>
+/// <summary>Skyrim Special Edition installation.</summary>
 internal sealed record GameInstallation(string GamePath, Version ExeVersion)
 {
     public const string ExeName = "SkyrimSE.exe";
 
-    /// <summary>First runtime understanding header 1.71 (extended ESL FormID range).</summary>
-    public static readonly Version ExtendedEslMinimum = new(1, 6, 1130, 0);
-
     public string DataPath => Path.Combine(GamePath, "Data");
-
-    public float PluginHeaderVersion => HeaderVersionFor(ExeVersion);
-
-    public static float HeaderVersionFor(Version exeVersion) => exeVersion >= ExtendedEslMinimum ? 1.71f : 1.70f;
 
     public static GameInstallation Load(string gamePath)
     {

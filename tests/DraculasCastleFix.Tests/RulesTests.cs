@@ -1,18 +1,12 @@
-using DraculasCastleFix.Game;
 using DraculasCastleFix.Patching;
 
 namespace DraculasCastleFix.Tests;
 
 public class RulesTests
 {
-    [Theory]
-    [InlineData("1.5.97.0", 1.70f)]
-    [InlineData("1.6.640.0", 1.70f)]
-    [InlineData("1.6.1129.0", 1.70f)]
-    [InlineData("1.6.1130.0", 1.71f)]
-    [InlineData("1.7.104.0", 1.71f)]
-    public void Header_version_follows_runtime(string exe, float expected) =>
-        Assert.Equal(expected, GameInstallation.HeaderVersionFor(Version.Parse(exe)));
+    [Fact]
+    public void Header_version_is_the_classic_one_every_runtime_reads() =>
+        Assert.Equal(1.70f, HeaderVersion.Value);
 
     [Theory]
     [InlineData(0x7FFu, false)]
