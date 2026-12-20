@@ -56,8 +56,9 @@ original scripts leaked into existing saves. It is described under the fixes it 
   - `DismissAnimal()` is kept (the alias timer calls it) as a wrapper over the new function.
 - ESP `familiar-recruit`: Scourge [2B85C2], Pazuzu [005D7C] and both friendly guards [299D45], [21B76D] leave
   `PlayerPotentialAnimalFaction`. The castle's "Join me" stays the only way to recruit them, as the author asks.
-- Maintenance quest, on load, for each familiar not in `CurrentFollowerFaction`: teammate flag cleared, removed from
-  `PlayerPotentialAnimalFaction`, excluded from NFF's Import when NFF is installed (soft lookup, no master).
+- Maintenance quest, on load, for each living familiar: removed from `PlayerPotentialAnimalFaction` and excluded from
+  NFF's Import when NFF is installed (soft lookup, no master); its teammate flag is cleared when it is not in
+  `CurrentFollowerFaction`, i.e. follows through no framework.
 
 **Test.**
 1. Recruit Scourge with "Join me…", then "Wait for me at the castle".
@@ -172,8 +173,9 @@ in the cave; spiders still there.
 - `resident-allies`: `HO20_CastleWorkerFaction` becomes Ally with itself, `PlayerFaction`, `PlayerFollowerFaction` and
   `CurrentFollowerFaction`; Norman joins `PlayerFaction` like the 17 other residents. Vanilla factions are not touched
   (USSEP and every follower mod rely on them).
-- `bone-guard-summon` (hypothesis): the Bone Guard joins `PlayerFaction` and `HO20_CastleWorkerFaction`. For a Bone
-  Guard the player conjures, the change makes no difference.
+- `bone-guard-summon` (hypothesis): the Bone Guard joins `PlayerFaction` and `HO20_CastleWorkerFaction`. Only the 18
+  residents and the player (spell tome) can cast it, so no enemy summon is affected; for the player's own Bone Guard the
+  change makes no difference.
 
 **Side effect.** Taking from Norman is no longer a crime, as with the other residents.
 
