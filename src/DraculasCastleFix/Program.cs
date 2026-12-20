@@ -28,5 +28,7 @@ Verb("stage", "Copie DraculasCastle.esp dans work/original/ et extrait les sourc
 Verb("build", "Génère le plugin ESL et compile src/Papyrus vers dist/Dracula's Castle Fix/, puis vérifie.", c => c.Build());
 Verb("verify", "Relit dist/ et contrôle masters, ESL, en-tête, origine des records, ITM et scripts.", c => c.Verify());
 Verb("deploy", "Vérifie puis copie dist/Dracula's Castle Fix/ vers le dossier mods de MO2 (sans l'activer).", c => c.Deploy());
+Verb("package", "Archive dist/Dracula's Castle Fix/ vers artifacts/DraculasCastleFix-<version>.zip et écrit SHA256SUMS.txt (sans MO2 ni jeu).", c => c.Package());
+Verb("version", "Affiche la version du patch, source unique du nom de l'archive, du tag et de la section du CHANGELOG.", _ => Commands.Version());
 
 return root.Parse(args).Invoke();

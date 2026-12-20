@@ -4,6 +4,7 @@ using Mutagen.Bethesda.Skyrim;
 using DraculasCastleFix.Deployment;
 using DraculasCastleFix.Fixes;
 using DraculasCastleFix.Mo2;
+using DraculasCastleFix.Packaging;
 using DraculasCastleFix.Papyrus;
 using DraculasCastleFix.Patching;
 using DraculasCastleFix.Setup;
@@ -112,6 +113,23 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
             _ => throw new UnreachableException(),
         });
         Log.Info($"À faire dans MO2 (le patcher n'écrit ni modlist.txt ni plugins.txt) : activer « {Workspace.ModName} » et charger {Workspace.PatchFileName} après {Workspace.OriginalPluginName}.");
+        return 0;
+    }
+
+    /// <summary>Prints the version and nothing else: CI captures the output.</summary>
+    public static int Version()
+    {
+        Console.WriteLine(PatchVersion.Current);
+        return 0;
+    }
+
+    /// <summary>Archives the committed dist/ folder. Needs no MO2 and no game.</summary>
+    public int Package()
+    {
+        Log.Step("Archive de release");
+        var (archive, sha256) = ReleasePackager.Package(workspace, PatchVersion.Current);
+        Log.Ok($"{Relative(archive)} (SHA-256 {sha256.ToLowerInvariant()})");
+        Log.Ok($"{Relative(Path.Combine(workspace.ArtifactsDirectory, ReleasePackager.ChecksumsFileName))}");
         return 0;
     }
 
