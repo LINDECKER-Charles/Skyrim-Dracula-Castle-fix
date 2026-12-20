@@ -19,6 +19,8 @@ concurrency:
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # The Windows runner prints in cp1252 by default: the Nexus check prints UTF-8 text.
+  PYTHONUTF8: 1
 
 jobs:
   # Read-only token: tests and packaging run third-party code (NuGet packages and their MSBuild targets).
@@ -73,6 +75,20 @@ jobs:
         run: |
           $released = ./release/notes.ps1 -Version $env:VERSION -Path artifacts/release-notes.md
           "released=$released" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: release/.python-version
+
+      - name: Test the Nexus Mods page checks
+        run: python -m unittest discover --start-directory release/tests --top-level-directory .
+
+      # Offline: a page text or a version that Nexus would refuse fails here, on its pull request. A version whose
+      # CHANGELOG.md section is still Unreleased is only a warning (exit code 0); every other fault fails the step.
+      - name: Check the Nexus Mods page
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: python -m release.nexus check --version $env:VERSION
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
