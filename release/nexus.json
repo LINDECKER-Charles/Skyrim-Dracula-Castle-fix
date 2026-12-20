@@ -1,0 +1,12 @@
+{
+  "page": null,
+  "modId": null,
+  "files": {
+    "main": {
+      "fileId": null,
+      "displayName": "Dracula's Castle Fix",
+      "archiveName": "DraculasCastleFix-{version}.zip",
+      "description": "docs/nexus/file-description.txt"
+    }
+  }
+}
