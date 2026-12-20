@@ -1,5 +1,7 @@
 # Fixes
 
+**English** | [Français](FIXES.fr.md)
+
 Every fix of Dracula's Castle Fix, for Dracula's Castle **v2b** (Nexus 53976). Each entry gives the symptom, the root
 cause and its evidence, what the patch changes, a status, and how to test it in game.
 
@@ -20,7 +22,7 @@ reference start with `prid xx<ref>`.
 | [5](#5-enemies-keep-coming-back-in-the-player-home) | Enemies keep coming back in the player home | ESP | Confirmed |
 | [6](#6-followers-fight-the-castle-residents) | Followers fight the castle residents | ESP + script | Partly hypothesis |
 | [7](#7-castle-music-in-every-dungeon-or-no-music-at-all) | Castle music in every dungeon, or no music at all | script | Confirmed |
-| [8](#8-leo-belmont-cannot-be-dismissed-when-not-following) | Leo Belmont: dismiss on an empty follower slot | script | Confirmed |
+| [8](#8-leo-belmont-dismiss-on-an-empty-follower-slot) | Leo Belmont: dismiss on an empty follower slot | script | Confirmed |
 | [9](#9-smaller-script-fixes) | Skull menu, Ichi loot, zombies | scripts | Confirmed |
 | [10](#10-two-references-for-the-skeleton-dog) | "Two references" for the skeleton dog | ESP + docs | Explained |
 

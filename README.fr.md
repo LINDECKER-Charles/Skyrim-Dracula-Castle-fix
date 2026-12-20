@@ -19,7 +19,7 @@ publiée : elle attend les tests en jeu.
 
 ## Fonctionnalités
 
-- Dix correctifs documentés, chacun avec sa cause, sa preuve et son test en jeu : voir [docs/FIXES.md](docs/FIXES.md).
+- Dix correctifs documentés, chacun avec sa cause, sa preuve et son test en jeu : voir [docs/FIXES.fr.md](docs/FIXES.fr.md).
 - Fonctionne sur une sauvegarde en cours : une quête de maintenance répare à chaque chargement l'état que les scripts
   d'origine ont laissé.
 - SKSE inutile.
@@ -34,26 +34,26 @@ publiée : elle attend les tests en jeu.
 « Confirmé » signifie que la cause est établie à partir des données du plugin ou des scripts. « Hypothèse » désigne un
 contributeur plausible qu'on n'a pas pu reproduire hors du jeu.
 
-- [Un familier ne part pas quand on le renvoie](docs/FIXES.md#1-a-familiar-will-not-leave-when-dismissed) : le renvoi
+- [Un familier ne part pas quand on le renvoie](docs/FIXES.fr.md#1-un-familier-ne-part-pas-quand-on-le-renvoie) : le renvoi
   agissait sur un alias partagé, pas sur l'animal à qui on parle. Confirmé.
-- [Bruit de portail permanent autour d'un familier](docs/FIXES.md#2-constant-portal-noise-around-a-familiar) : le
+- [Bruit de portail permanent autour d'un familier](docs/FIXES.fr.md#2-bruit-de-portail-permanent-autour-dun-familier) : le
   package de retour téléportait à chaque redémarrage. Cause confirmée ; que ce soit le bruit entendu en jeu est probable.
-- [Un deuxième familier remplace le premier sans rien dire](docs/FIXES.md#3-a-second-familiar-silently-replaces-the-first).
+- [Un deuxième familier remplace le premier sans rien dire](docs/FIXES.fr.md#3-un-deuxième-familier-remplace-le-premier-sans-rien-dire).
   Confirmé.
-- [Les gardes du château ne peuvent pas attendre et ne rentrent jamais](docs/FIXES.md#4-castle-guards-cannot-wait-and-never-go-home) :
+- [Les gardes du château ne peuvent pas attendre et ne rentrent jamais](docs/FIXES.fr.md#4-les-gardes-du-château-ne-peuvent-pas-attendre-et-ne-rentrent-jamais) :
   une condition de dialogue teste la mauvaise race, et le script propre aux gardes ne tournait jamais. Confirmé.
-- [Les ennemis reviennent dans la demeure du joueur](docs/FIXES.md#5-enemies-keep-coming-back-in-the-player-home) :
+- [Les ennemis reviennent dans la demeure du joueur](docs/FIXES.fr.md#5-les-ennemis-reviennent-dans-la-demeure-du-joueur) :
   cinq références hostiles n'avaient pas le parent d'activation lié à la mort du Comte. Confirmé.
-- [Les compagnons se battent contre les résidents du château](docs/FIXES.md#6-followers-fight-the-castle-residents) :
+- [Les compagnons se battent contre les résidents du château](docs/FIXES.fr.md#6-les-compagnons-se-battent-contre-les-résidents-du-château) :
   factions, Norman et invocation du Bone Guard. **En partie une hypothèse** : les causes prises une à une sont
   confirmées, mais qu'elles expliquent ensemble ce qui a été vu n'a pas pu être reproduit hors du jeu.
-- [Musique du château dans tous les donjons, ou plus de musique du tout](docs/FIXES.md#7-castle-music-in-every-dungeon-or-no-music-at-all) :
+- [Musique du château dans tous les donjons, ou plus de musique du tout](docs/FIXES.fr.md#7-musique-du-château-dans-tous-les-donjons-ou-plus-de-musique-du-tout) :
   le script de l'orgue ne retirait jamais ses pushs de musique. Confirmé.
-- [Leo Belmont : renvoi sur un emplacement de compagnon vide](docs/FIXES.md#8-leo-belmont-cannot-be-dismissed-when-not-following).
+- [Leo Belmont : renvoi sur un emplacement de compagnon vide](docs/FIXES.fr.md#8-leo-belmont--renvoi-sur-un-emplacement-de-compagnon-vide).
   Confirmé.
-- [Petits correctifs de scripts](docs/FIXES.md#9-smaller-script-fixes) : menu du crâne de voyage, butin d'Ichi, zombies.
+- [Petits correctifs de scripts](docs/FIXES.fr.md#9-petits-correctifs-de-scripts) : menu du crâne de voyage, butin d'Ichi, zombies.
   Confirmé.
-- [Les « deux références » du chien squelette](docs/FIXES.md#10-two-references-for-the-skeleton-dog) : expliqué, ce
+- [Les « deux références » du chien squelette](docs/FIXES.fr.md#10-les-deux-références-du-chien-squelette) : expliqué, ce
   n'est pas un bug (voir [Sauvegardes existantes](#sauvegardes-existantes)).
 
 ## Installation
@@ -89,10 +89,10 @@ Pour une sauvegarde où Scourge était bloqué, ou désactivé depuis la console
    et choisissez « Wait for me at the castle ».
 
 `2B85C2` est son NPC de base, la « référence voisine » qu'affiche `help scourge` et que `prid` refuse. Il n'y a qu'un
-seul Scourge dans le jeu, `2B85C3` : voir la [section 10 de FIXES.md](docs/FIXES.md#10-two-references-for-the-skeleton-dog).
+seul Scourge dans le jeu, `2B85C3` : voir la [section 10 de FIXES.fr.md](docs/FIXES.fr.md#10-les-deux-références-du-chien-squelette).
 
 Si un ennemi reste dans le château après la mort du Comte : `prid xx<ref>`, puis `disable`. Les références sont listées
-dans la [section 5 de FIXES.md](docs/FIXES.md#5-enemies-keep-coming-back-in-the-player-home).
+dans la [section 5 de FIXES.fr.md](docs/FIXES.fr.md#5-les-ennemis-reviennent-dans-la-demeure-du-joueur).
 
 ## Tests
 
@@ -100,7 +100,7 @@ Vérifiez d'abord que le patch est chargé : dans l'onglet *Conflicts* de MO2, �
 fichiers `HO20_*.pex` de Dracula's Castle ; en jeu, `sqv DCF_MaintenanceQuest` montre la quête en cours avec son alias
 `Player` rempli. Sans cela, un test raté ne dit rien des correctifs.
 
-Rien n'a encore été testé en jeu : la release 1.0.0 attend ces tests. Chaque correctif de [docs/FIXES.md](docs/FIXES.md) se termine par un protocole **Test** à suivre en jeu (correctifs 1
+Rien n'a encore été testé en jeu : la release 1.0.0 attend ces tests. Chaque correctif de [docs/FIXES.fr.md](docs/FIXES.fr.md) se termine par un protocole **Test** à suivre en jeu (correctifs 1
 à 8).
 
 Signalez un problème avec le
@@ -155,7 +155,7 @@ Pour vérifier un téléchargement, voir [SECURITY.md](SECURITY.md#verify-a-rele
 | `src/Papyrus/` | sources des scripts livrés |
 | `tests/DraculasCastleFix.Tests/` | tests unitaires, sur des plugins synthétiques (sans données du jeu) |
 | `dist/Dracula's Castle Fix/` | le dossier de mod : `DraculasCastleFix.esp`, `Scripts/*.pex`, `Scripts/Source/` |
-| `docs/FIXES.md` | chaque correctif : cause, preuve, changement, statut et test en jeu (en anglais) |
+| `docs/FIXES.fr.md` | chaque correctif : cause, preuve, changement, statut et test en jeu (version anglaise : `docs/FIXES.md`) |
 | `release/` | script des notes de release |
 | `.github/` | CI, CodeQL, gabarits d'issue et de pull request, [guide de contribution](.github/CONTRIBUTING.md), [changelog](.github/CHANGELOG.md) |
 
