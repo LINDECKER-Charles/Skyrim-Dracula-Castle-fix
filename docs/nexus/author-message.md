@@ -1,5 +1,5 @@
 > **BROUILLON, à relire et à envoyer toi-même si tu le souhaites. Personne ne l'envoie automatiquement.**
-> Message privé (Nexus PM) à ayrasci, en anglais. Adapter le ton, et l'envoyer **avant** de créer la page du patch : les images montrent le mod, et l'auteur demande à être contacté d'abord (« PM me First »).
+> Message privé (Nexus PM) à ayrasci, en anglais. Adapter le ton, et l'envoyer **avant** de publier la page du patch : les images montrent le mod, et l'auteur demande à être contacté d'abord (« PM me First »).
 
 ---
 
