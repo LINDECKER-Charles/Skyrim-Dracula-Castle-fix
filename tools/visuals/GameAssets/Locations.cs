@@ -18,6 +18,9 @@ internal sealed class Locations(Options options)
     public string OriginalPlugin => Existing(options.Plugin
         ?? (File.Exists(_workspace.Value.OriginalPluginPath) ? _workspace.Value.OriginalPluginPath : _environment.Value.Dracula.PluginPath));
 
+    /// <summary>Folder of the original mod: its loose meshes and textures.</summary>
+    public string ModFolder => Path.GetDirectoryName(_environment.Value.Dracula.PluginPath)!;
+
     public string Patch => Existing(options.Patch ?? _workspace.Value.PatchPath);
 
     private static ResolvedEnvironment Detect()
