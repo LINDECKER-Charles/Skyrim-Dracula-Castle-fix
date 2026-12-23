@@ -7,6 +7,9 @@
 | Dracula's Castle (ayrasci) | 53976 | Required, version 2b. The patch has it as master. |
 | Nether's Follower Framework | 55653 | Optional. Detected softly at runtime: no master, works without it. |
 
+The form's *File-to-file requirements* take exact files and no note: declare the main file of Dracula's Castle there,
+minimum and maximum version `2b`. NFF is optional, so it is not declared; the description and the credits name it.
+
 ## Other
 
 - Off-site requirements: none.

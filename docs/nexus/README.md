@@ -1,9 +1,9 @@
 # Publication sur Nexus Mods
 
-**Brouillon : la page n'est PAS créée.** Elle sera créée par le mainteneur une fois la check-list suivie
-(`publication-checklist.md`) et la section `1.0.0` de `.github/CHANGELOG.md` **datée** : dater la section fait publier
-la release GitHub `v1.0.0` par la CI, et c'est de cette release que part le fichier envoyé sur Nexus. Ce dossier garde ce
-qui va dans chaque champ du formulaire. Tout le texte destiné aux joueurs est en anglais.
+**La page existe en brouillon, non publiée.** Le mainteneur la publie une fois la check-list suivie
+(`publication-checklist.md`). Le fichier envoyé sur Nexus part toujours de la release GitHub, que la CI publie quand la
+section de la version est **datée** dans `.github/CHANGELOG.md`. Ce dossier garde ce qui va dans chaque champ du
+formulaire. Tout le texte destiné aux joueurs est en anglais.
 
 > Les noms de champs, catégories et tags du formulaire sont indicatifs : reprendre ceux que propose le formulaire, et
 > prévisualiser la description dans l'éditeur Nexus avant de publier (balises BBCode `[line]`, `[spoiler]`, `[size]`).
@@ -38,6 +38,7 @@ Formulaire « Add a mod » sur la page du jeu (<https://www.nexusmods.com/skyrim
 | `permissions.md` | *Permissions & credits*, Donation Points désactivés |
 | `changelog.md` / `../../.github/CHANGELOG.md` | *Changelogs* (section de la version) |
 | `sticky-post.bbcode` | post épinglé de l'onglet *Posts* |
+| `../images/nexus-header.jpg` | *Header* (1300 × 372) |
 | `screenshots.md`, `../images/*.jpg` | *Images* (1920 × 1080, 16:9) : ordre, légendes et liste de captures en jeu |
 | `author-message.md` | brouillon de message à ayrasci (à envoyer soi-même, jamais automatique) |
 | `publication-checklist.md` | étapes dans l'ordre |
@@ -74,7 +75,7 @@ n'est pas le rendu de Nexus : l'éditeur du site reste le dernier contrôle. Ces
 ## Ce qui reste manuel
 
 - Captures en jeu, si elles remplacent des images de la galerie.
-- Création de la page, envoi du fichier, report de `page`, `modId` et `fileId` dans `release/nexus.json`.
+- Publication de la page, report de `page`, `modId` et `fileId` dans `release/nexus.json`.
 - Réponse « Third-party content » et Donation Points : `permissions.md`.
-- Message à ayrasci avant de créer la page (`author-message.md`).
+- Message à ayrasci avant de publier la page (`author-message.md`).
 - Post épinglé, suivi des onglets *Bugs* et *Posts*.
