@@ -11,13 +11,13 @@ La page Nexus n'est **pas créée**. Détail des champs : `README.md`.
 ## 2. Textes
 
 - [ ] Retirer de `description.bbcode` l'avertissement sur les images si des captures les remplacent.
-- [ ] Mettre à jour `.github/CHANGELOG.md` et `changelog.md` si un correctif a changé ; retirer « Version 1.0.0 is not released yet » des README.
+- [ ] Mettre à jour `.github/CHANGELOG.md` et `changelog.md` si un correctif a changé.
 - [ ] `python -m release.nexus check --version 1.0.0` puis `python -m release.nexus preview --version 1.0.0` : relire l'aperçu.
 
 ## 3. Release GitHub
 
 - [ ] `dotnet run --project src/DraculasCastleFix -- build` puis `verify`, `dotnet test`, recommiter `dist/` s'il a changé.
-- [ ] **Dater** la section `1.0.0` de `.github/CHANGELOG.md` (remplacer `Unreleased`) et pousser sur `main` : la CI publie la release `v1.0.0` (`DraculasCastleFix-1.0.0.zip`, `SHA256SUMS.txt`, attestation).
+- [x] **Dater** la section `1.0.0` de `.github/CHANGELOG.md` (remplacer `Unreleased`) et pousser sur `main` : la CI publie la release `v1.0.0` (`DraculasCastleFix-1.0.0.zip`, `SHA256SUMS.txt`).
 - [ ] Télécharger la release : `gh release download v1.0.0 --dir work/nexus-upload` (jamais une reconstruction locale), vérifier le SHA-256 et le contenu de l'archive.
 
 ## 4. Page Nexus

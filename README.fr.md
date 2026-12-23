@@ -16,8 +16,7 @@ donjons, et quelques bugs de scripts. Il livre un `DraculasCastleFix.esp` flagg�
 plus des scripts Papyrus recompilés. Aucun asset du mod d'origine n'est redistribué.
 
 Téléchargez `DraculasCastleFix-<version>.zip` (et `SHA256SUMS.txt`) dans les
-[releases](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases). La version 1.0.0 n'est pas encore
-publiée.
+[releases](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases).
 
 ## Fonctionnalités
 
