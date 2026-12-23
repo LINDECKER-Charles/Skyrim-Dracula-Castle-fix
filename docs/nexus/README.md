@@ -38,7 +38,7 @@ Formulaire « Add a mod » sur la page du jeu (<https://www.nexusmods.com/skyrim
 | `permissions.md` | *Permissions & credits*, Donation Points désactivés |
 | `changelog.md` / `../../.github/CHANGELOG.md` | *Changelogs* (section de la version) |
 | `sticky-post.bbcode` | post épinglé de l'onglet *Posts* |
-| `screenshots.md`, `../images/*.png` | *Images* (1920 × 1080, 16:9) : ordre, légendes et liste de captures en jeu |
+| `screenshots.md`, `../images/*.jpg` | *Images* (1920 × 1080, 16:9) : ordre, légendes et liste de captures en jeu |
 | `author-message.md` | brouillon de message à ayrasci (à envoyer soi-même, jamais automatique) |
 | `publication-checklist.md` | étapes dans l'ordre |
 
@@ -53,12 +53,12 @@ Formulaire « Add a mod » sur la page du jeu (<https://www.nexusmods.com/skyrim
 
 ## Images
 
-Couverture en premier (`nexus-cover.png`), puis l'ordre et les légendes de `screenshots.md`. Dans la description, les
-images sont appelées par `https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/<nom>.png` :
-le dépôt doit être public et les PNG poussés sur `main` avant l'aperçu. `banner.png` ne sert qu'au README GitHub.
+Couverture en premier (`nexus-cover.jpg`), puis l'ordre et les légendes de `screenshots.md`. Dans la description, les
+images sont appelées par `https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/<nom>.jpg` :
+le dépôt doit être public et les images poussées sur `main` avant l'aperçu. `banner.jpg` ne sert qu'au README GitHub.
 
-La page utilise les illustrations, dont chaque légende commence par
-« Illustration: ». Leurs sources et crédits : `../images/CREDITS.md`.
+La page utilise des rendus du château (`tools/visuals/`), dont chaque
+légende commence par « Illustration: ». Leurs sources et crédits : `../images/CREDITS.md`.
 
 ## Contrôles hors ligne
 
@@ -76,5 +76,5 @@ n'est pas le rendu de Nexus : l'éditeur du site reste le dernier contrôle. Ces
 - Captures en jeu, si elles remplacent des images de la galerie.
 - Création de la page, envoi du fichier, report de `page`, `modId` et `fileId` dans `release/nexus.json`.
 - Réponse « Third-party content » et Donation Points : `permissions.md`.
-- Message de courtoisie à ayrasci une fois la page créée.
+- Message à ayrasci avant de créer la page (`author-message.md`).
 - Post épinglé, suivi des onglets *Bugs* et *Posts*.
