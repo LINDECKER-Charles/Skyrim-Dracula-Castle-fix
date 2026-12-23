@@ -6,8 +6,8 @@ Every fix of Dracula's Castle Fix, for Dracula's Castle **v2b** (Nexus 53976). E
 cause and its evidence, what the patch changes, a status, and how to test it in game.
 
 - **Confirmed**: the cause is established from the plugin data or the scripts, and the change removes it.
-- **Hypothesis**: a plausible contributor that could not be reproduced outside the game; the change is harmless if the
-  cause lies elsewhere.
+- **Hypothesis**: a plausible contributor that the data alone does not establish; the change is harmless if the cause
+  lies elsewhere.
 
 FormIDs are written without their load-order prefix: `xx2B85C3` means `2B85C3` with the two-digit index of
 `DraculasCastle.esp` (MO2 shows it in the *Mod Index* column of the Plugins tab). Console commands that change a
@@ -191,7 +191,7 @@ in the cave; spiders still there.
 - Confirmed: residents conjure a Bone Guard (`HO20_BoneGuardSummon` [065BBB]) that belongs to no faction.
 - Confirmed: stale teammates left by [1](#1-a-familiar-will-not-leave-when-dismissed) and the hostiles of
   [5](#5-enemies-keep-coming-back-in-the-player-home) start fights inside the castle.
-- Hypothesis: that these together are what the user saw. No single root cause could be reproduced outside the game.
+- Hypothesis: that these together are what the user saw. The data alone does not establish a single root cause.
 
 **Changes (ESP).**
 - `resident-allies`: `HO20_CastleWorkerFaction` becomes Ally with itself, `PlayerFaction`, `PlayerFollowerFaction` and

@@ -6,7 +6,7 @@ Tous les correctifs de Dracula's Castle Fix, pour Dracula's Castle **v2b** (Nexu
 symptôme, la cause racine et sa preuve, ce que le patch modifie, un statut, et comment le tester en jeu.
 
 - **Confirmé** : la cause est établie à partir des données du plugin ou des scripts, et la modification la supprime.
-- **Hypothèse** : un contributeur plausible qu'on n'a pas pu reproduire hors du jeu ; la modification est sans danger si
+- **Hypothèse** : un contributeur plausible que les données seules n'établissent pas ; la modification est sans danger si
   la cause est ailleurs.
 
 Les FormIDs sont écrits sans leur préfixe d'ordre de chargement : `xx2B85C3` désigne `2B85C3` avec l'index à deux
@@ -201,8 +201,8 @@ tours, ni géant dans la grotte ; les araignées sont toujours là.
 - Confirmé : les résidents invoquent un Bone Guard (`HO20_BoneGuardSummon` [065BBB]) qui n'appartient à aucune faction.
 - Confirmé : les coéquipiers résiduels laissés par [1](#1-un-familier-ne-part-pas-quand-on-le-renvoie) et les hostiles
   de [5](#5-les-ennemis-reviennent-dans-la-demeure-du-joueur) déclenchent des combats dans le château.
-- Hypothèse : que l'ensemble explique ce que l'utilisateur a vu. Aucune cause racine unique n'a pu être reproduite hors
-  du jeu.
+- Hypothèse : que l'ensemble explique ce que l'utilisateur a vu. Les données seules n'établissent pas de
+  cause racine unique.
 
 **Modifications (ESP).**
 - `resident-allies` : `HO20_CastleWorkerFaction` devient Ally avec elle-même, `PlayerFaction`, `PlayerFollowerFaction`

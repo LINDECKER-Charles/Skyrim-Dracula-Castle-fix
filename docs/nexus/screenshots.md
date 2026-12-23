@@ -2,7 +2,7 @@
 
 ## 1. Gallery order and captions
 
-Images 1920x1080 (16:9). Until the in-game shots are taken, the gallery is made of the images below, in this order. `banner.png` is for the GitHub README only, not for Nexus.
+Images 1920x1080 (16:9). The gallery is made of the images below, in this order. `banner.png` is for the GitHub README only, not for Nexus.
 
 | # | File (`docs/images/`) | Caption |
 |---|---|---|
@@ -21,11 +21,11 @@ Images 1920x1080 (16:9). Until the in-game shots are taken, the gallery is made 
 
 ## 2. Illustration rule
 
-Until the in-game shots exist, the illustrations are used, and **every illustration caption starts with "Illustration:"**: the files named `illustration-*.png`, and `small-fixes.png`, whose travel-skull row draws the game's message box. They are drawn from the game's own files and from the plugin's data, not in-game screenshots, and are never presented as tests: a fix is only tested by the protocol of `../FIXES.md`. Sources: `docs/images/CREDITS.md`.
+The illustrations are used, and **every illustration caption starts with "Illustration:"**: the files named `illustration-*.png`, and `small-fixes.png`, whose travel-skull row draws the game's message box. They are drawn from the game's own files and from the plugin's data, not in-game screenshots. Sources: `docs/images/CREDITS.md`.
 
 An in-game shot replaces the illustration of the same subject in the gallery (and in the description's image URL), and its caption loses the "Illustration:" prefix. The diagrams that are not illustrations (`fixes-overview`, `familiar-alias`, `portal-loop`, `castle-enemies-map`, `residents-factions`, `music-leak-map`, `existing-saves`) stay: shots go before or next to them.
 
-## 3. Shot list (in game, to do during the playthrough)
+## 3. Shot list (in game)
 
 General settings: 1920x1080 or higher, same weather and time of day within a series. `tm` hides the HUD and menus for world shots (type it again to restore); `tfc` gives a free camera for framing (again to leave it). Keep the HUD for notification shots. Replace `xx` with the index of `DraculasCastle.esp`. Each shot follows the **Test** of the matching fix in `../FIXES.md`.
 

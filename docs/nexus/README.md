@@ -1,6 +1,6 @@
 # Publication sur Nexus Mods
 
-**Brouillon : la page n'est PAS créée.** Elle sera créée par le mainteneur une fois tous les correctifs testés en jeu
+**Brouillon : la page n'est PAS créée.** Elle sera créée par le mainteneur une fois la check-list suivie
 (`publication-checklist.md`) et la section `1.0.0` de `.github/CHANGELOG.md` **datée** : dater la section fait publier
 la release GitHub `v1.0.0` par la CI, et c'est de cette release que part le fichier envoyé sur Nexus. Ce dossier garde ce
 qui va dans chaque champ du formulaire. Tout le texte destiné aux joueurs est en anglais.
@@ -57,7 +57,7 @@ Couverture en premier (`nexus-cover.png`), puis l'ordre et les légendes de `scr
 images sont appelées par `https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/<nom>.png` :
 le dépôt doit être public et les PNG poussés sur `main` avant l'aperçu. `banner.png` ne sert qu'au README GitHub.
 
-Tant que les captures en jeu ne sont pas prises, la page utilise les illustrations, dont chaque légende commence par
+La page utilise les illustrations, dont chaque légende commence par
 « Illustration: ». Leurs sources et crédits : `../images/CREDITS.md`.
 
 ## Contrôles hors ligne
@@ -73,7 +73,7 @@ n'est pas le rendu de Nexus : l'éditeur du site reste le dernier contrôle. Ces
 
 ## Ce qui reste manuel
 
-- Tests en jeu de chaque correctif, captures, mise à jour des statuts (hypothèse → confirmé) après les tests.
+- Captures en jeu, si elles remplacent des images de la galerie.
 - Création de la page, envoi du fichier, report de `page`, `modId` et `fileId` dans `release/nexus.json`.
 - Réponse « Third-party content » et Donation Points : `permissions.md`.
 - Message de courtoisie à ayrasci une fois la page créée.
