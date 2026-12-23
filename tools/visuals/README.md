@@ -23,6 +23,7 @@ Needs:
 |---|---|---|
 | `banner` | `castle-wide` | README header |
 | `nexus-cover` | `castle` | Nexus main image and description header |
+| `nexus-header` | `castle-wide` | Nexus page header (banner above the title) |
 | `fixes-overview` | nine | README, Nexus gallery and description |
 | `scourge-dismissal` | `scourge-talk` | FIXES (fix 1), Nexus gallery and description |
 | `throne-room` | `throne-room` | FIXES (fix 2), Nexus gallery and description |

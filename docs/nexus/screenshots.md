@@ -2,7 +2,7 @@
 
 ## 1. Gallery order and captions
 
-Images 1920x1080 (16:9). The gallery is made of the images below, in this order. `banner.jpg` is for the GitHub README only, not for Nexus.
+Images 1920x1080 (16:9). The gallery is made of the images below, in this order. `banner.jpg` is for the GitHub README only, not for Nexus. `nexus-header.jpg` (1300x372) goes in the *Header* field, not in the gallery.
 
 | # | File (`docs/images/`) | Caption |
 |---|---|---|

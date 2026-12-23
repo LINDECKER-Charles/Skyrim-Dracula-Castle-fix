@@ -1,6 +1,6 @@
 # Publication checklist
 
-La page Nexus n'est **pas créée**. Détail des champs : `README.md`.
+La page Nexus est **en brouillon, non publiée**. Détail des champs : `README.md`.
 
 ## 1. Captures
 
@@ -18,15 +18,15 @@ La page Nexus n'est **pas créée**. Détail des champs : `README.md`.
 
 - [ ] `dotnet run --project src/DraculasCastleFix -- build` puis `verify`, `dotnet test`, recommiter `dist/` s'il a changé.
 - [x] **Dater** la section `1.0.0` de `.github/CHANGELOG.md` (remplacer `Unreleased`) et pousser sur `main` : la CI publie la release `v1.0.0` (`DraculasCastleFix-1.0.0.zip`, `SHA256SUMS.txt`).
-- [ ] Télécharger la release : `gh release download v1.0.0 --dir work/nexus-upload` (jamais une reconstruction locale), vérifier le SHA-256 et le contenu de l'archive.
+- [x] Télécharger la release : `gh release download v1.0.0 --dir work/nexus-upload` (jamais une reconstruction locale), vérifier le SHA-256 et le contenu de l'archive.
 
 ## 4. Page Nexus
 
-- [ ] **D'abord** écrire à ayrasci (`author-message.md`, brouillon à envoyer soi-même) : les images montrent son mod. Remplacer les images si la réponse est non.
-- [ ] Créer la page (Skyrim Special Edition, catégorie *Patches*, contenu adulte non), champs de `README.md`.
-- [ ] Résumé, description (éditeur en BBCode), requirements, permissions et crédits, tags, changelog.
-- [ ] Images : couverture en premier, ordre et légendes de `screenshots.md`.
-- [ ] Envoyer `DraculasCastleFix-1.0.0.zip` en fichier principal ; description de `file-description.txt`.
+- [ ] **Avant de publier**, écrire à ayrasci (`author-message.md`, brouillon à envoyer soi-même) : les images montrent son mod. Remplacer les images si la réponse est non.
+- [x] Créer la page (Skyrim Special Edition, catégorie *Patches*, contenu adulte non), champs de `README.md`.
+- [x] Résumé, description (éditeur en BBCode), requirements, permissions et crédits, tags, changelog.
+- [x] Images : en-tête `nexus-header.jpg`, couverture en premier, ordre et légendes de `screenshots.md`.
+- [x] Envoyer `DraculasCastleFix-1.0.0.zip` en fichier principal ; description de `file-description.txt`.
 - [ ] Donation Points désactivés pour ce mod ; réponse « Third-party content » (`permissions.md`).
 - [ ] Créer le post épinglé (`sticky-post.bbcode`).
 - [ ] Publier depuis un onglet de navigateur ordinaire, relire la page en ligne : liens, spoilers, images, `{{` oubliés.
