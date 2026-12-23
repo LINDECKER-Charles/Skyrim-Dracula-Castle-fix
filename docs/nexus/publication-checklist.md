@@ -1,6 +1,6 @@
 # Publication checklist
 
-La page Nexus est **en brouillon, non publiée**. Détail des champs : `README.md`.
+Première publication, faite le 2026-12-23. Détail des champs et versions suivantes : `README.md`.
 
 ## 1. Captures
 
@@ -27,12 +27,13 @@ La page Nexus est **en brouillon, non publiée**. Détail des champs : `README.m
 - [x] Images : en-tête `nexus-header.jpg`, couverture en premier, ordre et légendes de `screenshots.md`.
 - [x] Envoyer `DraculasCastleFix-1.0.0.zip` en fichier principal ; description de `file-description.txt`.
 - [x] Donation Points désactivés pour ce mod ; réponse « Third-party content » (`permissions.md`).
-- [ ] Publier depuis un onglet de navigateur ordinaire, relire la page en ligne : liens, spoilers, images, `{{` oubliés.
+- [x] Publier depuis un onglet de navigateur ordinaire, relire la page en ligne : liens, spoilers, images, `{{` oubliés.
 - [x] Reporter `page`, `modId` et `fileId` dans `release/nexus.json`, puis relancer `check`.
-- [ ] Ajouter le lien de la page Nexus aux README du dépôt.
+- [x] Ajouter le lien de la page Nexus aux README du dépôt.
 
 ## 5. Après publication
 
-- [ ] Créer le post épinglé (`sticky-post.bbcode`) : Nexus verrouille les commentaires d'une page non publiée.
+- [ ] Relier la CI : environnement `nexus-mods` restreint à `main`, son secret `NEXUS_API_KEY`, puis la variable de dépôt `NEXUS_PUBLISH=true` (`README.md`, « Configuration GitHub »).
+- [x] Créer le post épinglé (`sticky-post.bbcode`) : Nexus verrouille les commentaires d'une page non publiée.
 - [ ] Surveiller les onglets *Bugs* et *Posts* les premiers jours, répondre en renvoyant au post épinglé.
 - [ ] Noter les problèmes récurrents pour une 1.0.1.

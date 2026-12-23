@@ -1,4 +1,4 @@
-"""Versions as `PatchVersion.Current` declares them."""
+"""Versions as `PatchVersion.Current` declares them, and the order of the X.Y.Z ones."""
 
 import re
 
@@ -10,3 +10,9 @@ def release_version(text):
     if not isinstance(text, str) or not RELEASE_VERSION.fullmatch(text):
         raise ValueError(f"Expected a version shaped X.Y.Z, got {text!r}.")
     return text
+
+
+def version_key(text):
+    """`1.2.3` -> `(1, 2, 3)`; `None` for anything that is not a plain X.Y.Z version (pre-releases included)."""
+    match = RELEASE_VERSION.fullmatch(text) if isinstance(text, str) else None
+    return tuple(int(part) for part in match.groups()[:3]) if match and match.group(4) is None else None

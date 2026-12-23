@@ -48,7 +48,9 @@ sha256sum -c SHA256SUMS.txt
 - **Dependencies**: Dependabot weekly updates for NuGet packages and GitHub Actions (`.github/dependabot.yml`).
 - **Code**: CodeQL analyses the C# code and the workflows, weekly and on changes.
 - **Pipeline**: workflows run with a read-only token; only the `release` job holds a write token, and it runs no code
-  of the repository (no checkout, only the archive the build job produced). Actions are pinned by commit. The tool
-  needs no secret and the repository holds none.
+  of the repository (no checkout, only the archive the build job produced). Actions are pinned by commit.
+- **Secrets**: the Nexus Mods API key is a secret of the `nexus-mods` environment, restricted to `main`. Only the Nexus
+  workflow reads it, with a read-only token and no third-party package; it goes to the Nexus Mods API alone, never to
+  the storage that receives the archive. The tool needs no secret.
 - **Reproducible archive**: the archive is built from the committed `dist/` with sorted entries and fixed timestamps,
   so the same files give the same archive.
