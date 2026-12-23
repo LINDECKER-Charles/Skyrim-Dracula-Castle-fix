@@ -40,7 +40,6 @@ Formulaire « Add a mod » sur la page du jeu (<https://www.nexusmods.com/skyrim
 | `sticky-post.bbcode` | post épinglé de l'onglet *Posts* |
 | `../images/nexus-header.jpg` | *Header* (1300 × 372) |
 | `screenshots.md`, `../images/*.jpg` | *Images* (1920 × 1080, 16:9) : ordre, légendes et liste de captures en jeu |
-| `author-message.md` | brouillon de message à ayrasci (à envoyer soi-même, jamais automatique) |
 | `publication-checklist.md` | étapes dans l'ordre |
 
 | Champ | Valeur |
@@ -77,5 +76,4 @@ n'est pas le rendu de Nexus : l'éditeur du site reste le dernier contrôle. Ces
 - Captures en jeu, si elles remplacent des images de la galerie.
 - Publication de la page, report de `page`, `modId` et `fileId` dans `release/nexus.json`.
 - Réponse « Third-party content » et Donation Points : `permissions.md`.
-- Message à ayrasci avant de publier la page (`author-message.md`).
 - Post épinglé, suivi des onglets *Bugs* et *Posts*.

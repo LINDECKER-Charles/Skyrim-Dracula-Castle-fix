@@ -22,7 +22,6 @@ La page Nexus est **en brouillon, non publiée**. Détail des champs : `README.m
 
 ## 4. Page Nexus
 
-- [ ] **Avant de publier**, écrire à ayrasci (`author-message.md`, brouillon à envoyer soi-même) : les images montrent son mod. Remplacer les images si la réponse est non.
 - [x] Créer la page (Skyrim Special Edition, catégorie *Patches*, contenu adulte non), champs de `README.md`.
 - [x] Résumé, description (éditeur en BBCode), requirements, permissions et crédits, tags, changelog.
 - [x] Images : en-tête `nexus-header.jpg`, couverture en premier, ordre et légendes de `screenshots.md`.
@@ -35,6 +34,5 @@ La page Nexus est **en brouillon, non publiée**. Détail des champs : `README.m
 
 ## 5. Après publication
 
-- [ ] Envoyer à ayrasci le lien de la page Nexus.
 - [ ] Surveiller les onglets *Bugs* et *Posts* les premiers jours, répondre en renvoyant au post épinglé.
 - [ ] Noter les problèmes récurrents pour une 1.0.1.

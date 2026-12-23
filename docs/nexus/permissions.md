@@ -10,7 +10,7 @@
 - It redistributes **no asset** of the original mod (no mesh, texture, sound, music, plugin or unmodified script).
 - It ships only the scripts it modifies (`HO20_*` sources and `.pex`), credited to ayrasci in each file header, and redistributed only as part of this patch, which requires the original mod. Some of those scripts derive from Bethesda's vanilla follower scripts.
 - It is not a port and does not target another platform or console.
-- The images of the page (`docs/images/`) are renders that **show the mod's castle**: its meshes and textures, some of them third-party resources credited on the original page, read on the maintainer's machine and never redistributed as files. The author's statement covers patches, not pictures: ask ayrasci before the page goes up (`author-message.md`), and take the images down if they object. See `docs/images/CREDITS.md`. No screenshot of the original mod page is used.
+- The images of the page (`docs/images/`) are renders that **show the mod's castle**: its meshes and textures, some of them third-party resources credited on the original page, read on the maintainer's machine and never redistributed as files. The author's statement covers patches, not pictures: the images are changed or removed if ayrasci asks for it. See `docs/images/CREDITS.md`. No screenshot of the original mod page is used.
 - The patcher and the new `DCF_*` scripts are GPL-3.0-or-later.
 
 This is the maintainer's reading of the author's statement, not legal advice.
