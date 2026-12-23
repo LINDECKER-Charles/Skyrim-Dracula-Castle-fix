@@ -16,4 +16,4 @@
 - Ichigato's loot no longer resets its quest stage on every activation.
 - Paired zombies only join a real fight.
 - Stray copies of the castle guards and two spiders in the author's test cell are disabled.
-- New `DCF_MaintenanceQuest`: on every game load, repairs the state the original scripts left in existing saves (castle music, organ silence, familiars' teammate flags and recruit factions, test-cell guards).
+- New DCF_MaintenanceQuest: on every game load, repairs the state the original scripts left in existing saves (castle music, organ silence, familiars' teammate flags and recruit factions, test-cell guards).
