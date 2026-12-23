@@ -14,7 +14,8 @@ castle guards that cannot wait, enemies respawning in the player home, followers
 leaking into every dungeon, and a few script bugs. It ships an ESL-flagged `DraculasCastleFix.esp` that requires
 `DraculasCastle.esp`, plus recompiled Papyrus scripts. No asset of the original mod is redistributed.
 
-Download `DraculasCastleFix-<version>.zip` (and `SHA256SUMS.txt`) from the
+Download it from [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/204680), or take
+`DraculasCastleFix-<version>.zip` (and `SHA256SUMS.txt`) from the
 [releases](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases).
 
 ## Features
@@ -129,8 +130,8 @@ bEnableLogging=1
 ## Images
 
 The pictures of this repository are renders, not in-game screenshots: the castle and its residents, assembled in Blender from the files of the game and of Dracula's Castle and the positions the plugins set.
-Sources and credits: [docs/images/CREDITS.md](docs/images/CREDITS.md). The draft of the Nexus page (description,
-captions, shot list) is in [docs/nexus/](docs/nexus/).
+Sources and credits: [docs/images/CREDITS.md](docs/images/CREDITS.md). The texts of the Nexus page (description,
+captions, shot list) are in [docs/nexus/](docs/nexus/).
 
 ## Building from source
 

@@ -15,7 +15,8 @@ demeure du joueur, les compagnons qui se battent contre les résidents, la musiq
 donjons, et quelques bugs de scripts. Il livre un `DraculasCastleFix.esp` flaggé ESL qui exige `DraculasCastle.esp`,
 plus des scripts Papyrus recompilés. Aucun asset du mod d'origine n'est redistribué.
 
-Téléchargez `DraculasCastleFix-<version>.zip` (et `SHA256SUMS.txt`) dans les
+Téléchargez-le sur [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/204680), ou prenez
+`DraculasCastleFix-<version>.zip` (et `SHA256SUMS.txt`) dans les
 [releases](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases).
 
 ## Fonctionnalités
@@ -135,8 +136,8 @@ bEnableLogging=1
 ## Images
 
 Les images de ce dépôt sont des rendus, pas des captures en jeu : le château et ses habitants, assemblés dans Blender à partir des fichiers du jeu et de Dracula's Castle, aux positions que fixent les
-plugins. Sources et crédits : [docs/images/CREDITS.md](docs/images/CREDITS.md). Le brouillon de la page Nexus
-(description, légendes, liste de captures) est dans [docs/nexus/](docs/nexus/).
+plugins. Sources et crédits : [docs/images/CREDITS.md](docs/images/CREDITS.md). Les textes de la page Nexus
+(description, légendes, liste de captures) sont dans [docs/nexus/](docs/nexus/).
 
 ## Compiler depuis les sources
 
