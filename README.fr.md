@@ -174,7 +174,7 @@ Pour vérifier un téléchargement, voir [SECURITY.md](SECURITY.md#verify-a-rele
 | `tests/DraculasCastleFix.Tests/` | tests unitaires, sur des plugins synthétiques (sans données du jeu) |
 | `dist/Dracula's Castle Fix/` | le dossier de mod : `DraculasCastleFix.esp`, `Scripts/*.pex`, `Scripts/Source/` |
 | `docs/FIXES.fr.md` | chaque correctif : cause, preuve, changement, statut et test en jeu (version anglaise : `docs/FIXES.md`) |
-| `release/` | script des notes de release |
+| `release/` | script des notes de release, contrôles de la page Nexus Mods et publieur |
 | `.github/` | CI, CodeQL, gabarits d'issue et de pull request, [guide de contribution](.github/CONTRIBUTING.md), [changelog](.github/CHANGELOG.md) |
 
 ## Crédits et licence

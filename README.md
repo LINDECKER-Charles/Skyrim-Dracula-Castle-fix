@@ -167,7 +167,7 @@ To check a download, see [SECURITY.md](SECURITY.md#verify-a-release).
 | `tests/DraculasCastleFix.Tests/` | unit tests, on synthetic plugins (no game data needed) |
 | `dist/Dracula's Castle Fix/` | the mod folder: `DraculasCastleFix.esp`, `Scripts/*.pex`, `Scripts/Source/` |
 | `docs/FIXES.md` | every fix: cause, evidence, change, status and in-game test |
-| `release/` | release notes script |
+| `release/` | release notes script, Nexus Mods page checks and publisher |
 | `.github/` | CI, CodeQL, issue and pull request templates, [contributing guide](.github/CONTRIBUTING.md), [changelog](.github/CHANGELOG.md) |
 
 ## Credits and license
