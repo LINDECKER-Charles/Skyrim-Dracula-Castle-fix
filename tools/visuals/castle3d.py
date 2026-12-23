@@ -706,7 +706,7 @@ def shoot(assets, blend, shots, output, draft):
         w, h = shot.get("size", [1920, 1080])
         scale = 0.4 if draft else 1.0
         scene.render.resolution_x, scene.render.resolution_y = round(w * scale), round(h * scale)
-        scene.cycles.samples = 48 if draft else shot.get("samples", 512)
+        scene.cycles.samples = 48 if draft else shot.get("samples", 256)
         eye, look = Vector(shot["camera"]) * UNIT, Vector(shot["target"]) * UNIT
         camera.location = eye
         camera.rotation_euler = (look - eye).to_track_quat("-Z", "Y").to_euler()
@@ -732,7 +732,7 @@ def shoot(assets, blend, shots, output, draft):
             scene.world.light_settings.ao_factor = shot.get("ambient", 1.0)
         scene.view_settings.exposure = shot.get("exposure", 0.0)
         scene.view_settings.look = shot.get("look", "AgX - Medium High Contrast")
-        scene.render.filepath = str((Path(output) / shot["name"]).resolve())
+        scene.render.filepath = str((Path(output) / f"{shot['name']}.png").resolve())
         bpy.ops.render.render(write_still=True)
         print(f"rendered {shot['name']}")
 

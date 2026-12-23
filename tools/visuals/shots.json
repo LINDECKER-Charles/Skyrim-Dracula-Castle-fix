@@ -1,0 +1,47 @@
+{
+  "outside": {
+    "cell": "Tamriel",
+    "area": "-15,21,2",
+    "enabled": ["4FE88B", "299D46", "58856D"],
+    "shots": [
+      {"name": "castle", "camera": [-74500, 82500, -13200], "target": [-60500, 93500, -13200], "lens": 18, "shift": [0, 0.275], "lights": 0.3, "sky": {"moon": [80, 31], "moonSize": 6, "moonStrength": 4, "moonColour": [1.0, 0.86, 0.76], "horizon": [0.05, 0.06, 0.13], "zenith": [0.004, 0.006, 0.02], "cloud": [0.16, 0.17, 0.3], "ambient": [0.12, 0.15, 0.28], "lights": [[225, 30, 6, [0.62, 0.74, 1.0]], [62, 24, 4.0, [1.0, 0.8, 0.7]]], "mist": [0.0007, 12]}},
+      {"name": "castle-wide", "size": [1920, 600], "camera": [-74500, 82500, -13200], "target": [-60500, 93500, -13200], "lens": 10.2, "shift": [-0.12, 0.155], "lights": 0.3, "sky": {"moon": [80, 31], "moonSize": 6, "moonStrength": 4, "moonColour": [1.0, 0.86, 0.76], "horizon": [0.05, 0.06, 0.13], "zenith": [0.004, 0.006, 0.02], "cloud": [0.16, 0.17, 0.3], "ambient": [0.12, 0.15, 0.28], "lights": [[225, 30, 6, [0.62, 0.74, 1.0]], [62, 24, 4.0, [1.0, 0.8, 0.7]]], "mist": [0.0007, 12]}},
+      {"name": "guards", "camera": [-61470, 85800, -13805], "target": [-60850, 86650, -13720], "lens": 26, "lights": 0.4, "sky": {"moon": [80, 31], "moonSize": 6, "moonStrength": 4, "moonColour": [1.0, 0.86, 0.76], "horizon": [0.05, 0.06, 0.13], "zenith": [0.004, 0.006, 0.02], "cloud": [0.16, 0.17, 0.3], "ambient": [0.12, 0.15, 0.28], "lights": [[225, 30, 6, [0.62, 0.74, 1.0]], [62, 24, 4.0, [1.0, 0.8, 0.7]]], "mist": null}, "fill": [[[-61650, 85650, -13400], 6000, [1, 0.72, 0.45]]], "exposure": 0.45}
+    ]
+  },
+  "hall": {
+    "cell": "aaaHO20CastleEntranceNew",
+    "enabled": ["319443", "299D46"],
+    "shots": [
+      {"name": "scourge", "camera": [110, -4290, 95], "target": [-40, -4500, 80], "lens": 26, "ambient": 1.5, "fill": [[[150, -4350, 220], 90, [1, 0.72, 0.45]]], "exposure": 0.55},
+      {"name": "scourge-talk", "camera": [70, -4330, 88], "target": [-145, -4447, 74], "lens": 25, "ambient": 1.5, "fill": [[[80, -4400, 200], 70, [1, 0.72, 0.45]]], "exposure": 0.55},
+      {"name": "scourge-close", "camera": [-10, -4335, 70], "target": [-105, -4500, 58], "lens": 28, "ambient": 1.5, "fill": [[[20, -4330, 200], 60, [1, 0.72, 0.45]]], "exposure": 0.55},
+      {"name": "throne-room", "camera": [64, -3930, 165], "target": [64, -4700, 215], "lens": 22, "ambient": 1.5, "fill": [[[64, -4350, 330], 120, [1, 0.72, 0.45]]], "exposure": 0.55},
+      {"name": "pazuzu", "camera": [-1330, -640, 1350], "target": [-1405, -869, 1322], "lens": 28, "ambient": 1.5, "fill": [[[-1200, -650, 1480], 70, [1, 0.72, 0.45]]], "exposure": 0.55},
+      {"name": "organ", "camera": [-300, -3100, 150], "target": [-592, -3130, 196], "lens": 21, "ambient": 1.4, "fill": [[[-330, -3080, 330], 90, [1, 0.72, 0.45]]], "exposure": 0.7},
+      {"name": "great-hall", "camera": [250, -2850, 210], "target": [40, -4650, 200], "lens": 20, "ambient": 1.4, "exposure": 0.55},
+      {"name": "entrance", "camera": [64, -350, 230], "target": [64, -2700, 300], "lens": 20, "ambient": 1.5, "exposure": 0.55},
+      {"name": "travel-skull", "camera": [-35, -1530, 120], "target": [85, -1640, 86], "lens": 26, "ambient": 1.5, "fill": [[[-20, -1500, 220], 60, [1, 0.72, 0.45]]], "exposure": 0.55}
+    ]
+  },
+  "quarters": {
+    "cell": "aaaHO20CastleTopTower",
+    "shots": [
+      {"name": "count", "camera": [80, -975, 130], "target": [8, -1130, 122], "lens": 24, "ambient": 1.8, "lights": 1.5, "fill": [[[120, -960, 240], 70, [1, 0.72, 0.45]], [[-300, -1300, 300], 80, [1, 0.35, 0.2]]], "exposure": 0.8}
+    ]
+  },
+  "cave": {
+    "cell": "aaaHO20CastleSpiderCave",
+    "enabled": ["299D46", "18858A", "18858B"],
+    "shots": [
+      {"name": "cave-before", "camera": [11750, -10880, -950], "target": [11750, -11450, -985], "lens": 22, "ambient": 1.3, "fill": [[[11750, -11050, -800], 160, [1, 0.72, 0.45]]], "exposure": 0.55}
+    ]
+  },
+  "cave-patched": {
+    "cell": "aaaHO20CastleSpiderCave",
+    "enabled": ["299D46"],
+    "shots": [
+      {"name": "cave-after", "camera": [11750, -10880, -950], "target": [11750, -11450, -985], "lens": 22, "ambient": 1.3, "fill": [[[11750, -11050, -800], 160, [1, 0.72, 0.45]]], "exposure": 0.55}
+    ]
+  }
+}
