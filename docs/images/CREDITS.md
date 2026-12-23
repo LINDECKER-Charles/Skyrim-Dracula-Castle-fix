@@ -1,80 +1,89 @@
 # Image credits
 
-The images of this folder are rendered by [`tools/visuals/`](../../tools/visuals/README.md) from the files of an
-installed copy of **The Elder Scrolls V: Skyrim Special Edition**, read on the maintainer's machine, from the **data**
-of `DraculasCastle.esp` (Dracula's Castle by ayrasci) and of this patch's `DraculasCastleFix.esp`, and from this
-repository (the Papyrus sources of `src/Papyrus/`, `docs/FIXES.md`).
+The images of this folder are **renders, not in-game screenshots**. [`tools/visuals/`](../../tools/visuals/README.md)
+reads an installed copy of **The Elder Scrolls V: Skyrim Special Edition** and of **Dracula's Castle** by ayrasci on the
+maintainer's machine, assembles places of the castle in Blender at the positions `DraculasCastle.esp` and this patch's
+`DraculasCastleFix.esp` set, and lays the captions over them. Each image says so in a corner. They show where a fix applies.
 
-**Images that imitate the game's interface are illustrations, not screenshots.** Each one says so in a corner
-("Illustration rendered from the game files — not an in-game screenshot"). They lay out the game's interface pieces by
-hand around the patch's data.
-
-No file of the game or of Dracula's Castle is in this repository, not even in extracted or converted form: the
-generator copies what it needs into the gitignored `work/game-assets/`, and only the rendered PNGs are versioned. The
-mod archive contains none of these images.
+No file of the game or of Dracula's Castle is in this repository, not even in extracted or converted form: the tools
+copy what they need into the gitignored `work/` folder, and only the rendered images are versioned. The mod archive
+contains none of these images.
 
 | File | Size | Content |
 |---|---|---|
-| `banner.png` | 1280x400 | relief map of the Haafingar coast (terrain LOD, heightmap), the castle's map marker drawn with the vanilla Castle Karstaag glyph of `map.swf`, the Solitude emblem, title in the HUD typeface, HUD glow line |
-| `nexus-cover.png` | 1920x1080 | relief map of the Haafingar coast (terrain LOD, heightmap), the castle's map marker drawn with the vanilla Castle Karstaag glyph of `map.swf`, the Solitude emblem, title in the HUD typeface, HUD glow line, drawn ✓ badges |
-| `music-leak-map.png` | 1920x1080 | relief map of Tamriel, twice; the 116 enabled cave, Nordic-ruin and Dwemer-ruin map markers of the vanilla load order with their `map.swf` glyphs; the castle's marker; music-type EditorIDs and FormIDs from the plugin data; drawn ♪, rings and panels |
-| `castle-enemies-map.png` | 1920x1080 | floor plans of the Underground Cavern and Castle Tower (Tower3) and side view of Castle Tower (Tower5), drawn from the positions, rotations, scales and object bounds of the statics placed by `DraculasCastle.esp`; positions, names and enable parents (`HO20_CountDeathMarker` [299D46]) of the actors, before and with `DraculasCastleFix.esp`; HUD typefaces and glow line |
-| `fixes-overview.png` | 1920x1080 | the ten fixes as cards; statuses from `docs/FIXES.md`; dialogue lines from the plugin; HUD typefaces, glow line |
-| `residents-factions.png` | 1600x900 | faction relations and memberships of the residents, Norman and the Bone Guard, before and with the patch; drawn tokens and links; HUD typefaces and glow line |
-| `existing-saves.png` | 1600x900 | the maintenance quest and what it repairs, on the note parchment (`largenote01.dds`); F9 and tilde key icons of `interface/exported/`; Cave and Nordic-ruin glyphs of `map.swf`; Gaelic book face, Futura, Consolas |
-| `familiar-alias.png` | 1600x900 | parchment diagram: the four familiars and the single `Animal` alias, before and with fixes 1 and 3; the castle's Castle Karstaag glyph; names, FormIDs, dialogue line and reply from the plugin; notification text from the patched script |
-| `portal-loop.png` | 1600x900 | parchment timeline of the home-package restarts, before and with fix 2; drawn ♪ and portal marks; status from `docs/FIXES.md` |
-| `small-fixes.png` | 1600x900 | **illustration** (stamped): four rows for fixes 8 and 9; the message box of `messagebox.swf` (background, divider, selection arrows) with the plugin's message text and buttons; the keyboard E icon (`interface/exported/e.png.dds`); quest objective and NPC names from the plugin |
-| `illustration-guard-dialogue.png` | 1920x1080 | **illustration**: the dialogue menu's topic list (`dialoguemenu.swf` ListPanel and entry fields), the castle guards' topics from the dialogue data of `DraculasCastle.esp` |
-| `illustration-familiar-dismiss.png` | 1920x1080 | **illustration**: the dialogue menu's topic list and subtitle (`dialoguemenu.swf`), the console history (`console.swf`, Consolas), a HUD notification (`hudmenu.swf` MessageText); Scourge's topics and reply, the notification string of `HO20_CastleFollowerScript` |
-| `illustration-console-scourge.png` | 1920x1080 | **illustration**: the console's background, history and command line (`console.swf`, Consolas of `fonts_console.swf`), the commands of the README's Scourge repair |
+| `banner.jpg` | 1280x400 | the castle by night across from the docks of Solitude, title |
+| `nexus-cover.jpg` | 1920x1080 | the same place, title |
+| `fixes-overview.jpg` | 1920x1080 | one view of the castle per fix |
+| `scourge-dismissal.jpg` | 1920x1080 | Scourge in the throne room, behind the game's dialogue menu with the topics the patched plugin offers |
+| `throne-room.jpg` | 1920x1080 | the throne room, Scourge at home |
+| `pazuzu.jpg` | 1920x1080 | Pazuzu in the alchemy and enchanting room |
+| `castle-guards.jpg` | 1920x1080 | the two friendly guards at the castle's gate, behind the dialogue menu of one who follows you |
+| `count.jpg` | 1920x1080 | the Count in his quarters |
+| `spider-cave.jpg` | 1920x1080 | the spider cave after the Count's death, as the original plugin places it and as the patched one does |
+| `great-hall.jpg` | 1920x1080 | the great hall |
+| `organ.jpg` | 1920x1080 | the organ of the great hall |
+| `travel-skull.jpg` | 1920x1080 | the travel skull, between the entrance and the great hall |
+| `scourge.jpg` | 1920x1080 | Scourge, with his two IDs |
+| `entrance.jpg` | 1920x1080 | the entrance of the castle |
+
+State of the story shown: the Count is dead and the castle stands near Solitude, except in `count.jpg`. The castle
+workers are switched off, as the switch by the front door does: `great-hall.jpg` shows the residents' hall without them.
+In `spider-cave.jpg` the "before" half is the placement of the original plugin; the cave's spiders, which the patch
+keeps, are out of frame.
+
+**What differs from the game.** The renderer is Blender's Cycles, not the game's engine: light bounces, materials are
+approximated, and there are no particles, animated effects or weather. The night sky, the mist, the far relief and some
+fill lights are added; the lights the castle's author placed are kept, at an adjusted strength. Actors hold the first
+frame of their idle animation.
+
+## Dracula's Castle (ayrasci and thedarkone1047)
+
+[Dracula's Castle](https://www.nexusmods.com/skyrimspecialedition/mods/53976) v2b: the architecture, furniture,
+creatures and layout the images show are the mod's. Its author writes that most of its assets "belong to Bethesda,
+Konami or modders resources", many of them retextured or altered: the original page credits each resource, and that
+credit list applies to what these images show.
+
+The original page credits these authors for its visual resources. The images may show the work of any of them:
+
+- Konami, Zardalu and thedarkone1047 (Dark Lord's Fortress), Zardalu (Vampire Castle), OldSaltyCroc (Dawnguard Castle
+  Floor), badgremlin, InsanitySorrow, Mihail (Rustic Weapons Pack, Necromaster Robes, Enemy Bats, Foglings), LWatson95
+  (Liam's Clutter Resource), Oaristys (Modder's Resource Pack), Elianora (Extra Resources);
+- Prometheus (Beast Skeletons), bfadragon (Resource extra food), Blary, jet4571 (Jets Resources), Stoverjm (Open Books
+  Library), Runspect (Resources for modders), Ochinsama (Witch Hat), JadeRoyale (Pottery Recolor), BrettM (FPI Experiment
+  Pack 1), Leodoidao, mmccarthy4 (The DoomStryke);
+- Deserter X, dianka33, Hanaisse and docteure (DX Staff of Necromancy), cryptoporus (Kinoko Headgear), MyFirstPony
+  (Spriggan Mask), ARYANtheAG (Beast Masks of Skyrim), ghosu (Helmets Bone Shield and Staff), Vicn (Creature Pack),
+  dogtown1 (Skyrim Monster Mod), Skinnytecboy (Be a Skeleton Ghost Pirate), Misuzu (MSZ Goods), DeadMerc0610
+  (Darksiders 2 Death mask);
+- BurntBiscuit and Tyf-E (HD Jack of Blades Armour), MoicoM (Guy Fawkes Mask), Gendundrup (Nexus Creature Resource),
+  XvomTheMad (The Spider's Leg), Neighgoth (Draugr Cat Resource), Kelretu (Modders Resources), opusGlass (Cannibal
+  Draugrs), jerminator (Skeleton Textures), PraedythXVI (Unique Skulls HD), Aipex8 (Fangs and Eyes), patobek (Crimson
+  Ranger Armor).
+
+File names tell the origin of some subjects: the exterior is the mod's `castlevania` kit, the Count wears Mihail's
+Necromaster Robes, and the organ is `strotiorgan` (Stroti). Pazuzu is a recoloured creature of Dawnguard.
+
+The author allows patches that require the mod ("Feel free to make patches that require this file."). That sentence
+covers the patch, not pictures of the mod. The images are here to show where the fixes apply, on a page that requires
+and links the original; they will be changed or removed if ayrasci, or the author of a resource they show, asks for it.
 
 ## Skyrim Special Edition (ZeniMax Media / Bethesda Softworks)
 
-Rendered from the user's own game files, never redistributed as files:
-
-| Game file (archive path) | Used for |
+| Game file | Used for |
 |---|---|
-| `Skyrim.esm`: landscape heights (`LAND`/`VHGT`) and water levels of the Tamriel worldspace | relief shading, coastlines, rivers and lakes |
-| `Skyrim.esm`, `Update.esm`, `Dawnguard.esm`: map markers of Tamriel and the walled-city worldspaces | positions and names of the hold capitals; positions and types of the dungeon markers (`music-leak-map`) |
-| `HearthFires.esm`, `Dragonborn.esm` (masters of `DraculasCastle.esp`) | names of the vanilla records the castle's data refers to |
-| `textures/terrain/tamriel/tamriel.16.*.dds`, `tamriel.8.*.dds`, `tamriel.4.*.dds` (`Skyrim - Textures*.bsa`) | terrain colour (LOD textures) |
-| `interface/map.swf` (`Skyrim - Interface.bsa`): location glyphs (`<Type>Marker`, `DLC02CastleKarstaagMarker`), `<Capital>CapitolMarker`, `QuestTargetMarker` | map markers, drawn from their vector shapes |
-| `interface/exported/hudmenu_i2e2.dds` | glow line under the titles (quest notifications of the HUD) |
-| `textures/clutter/books/largenote01.dds` | parchment of the diagrams |
-| `interface/fonts_en.swf`: glyph outlines of Futura Condensed, Futura Condensed Light, SkyrimBooks_Gaelic, SkyrimBooks_Handwritten_Bold; `interface/fonts_console.swf`: Consolas | all the text |
-| `interface/fontconfig.txt`, `interface/translate_english.txt` | fonts of the interface text fields, menu labels |
-| `interface/dialoguemenu.swf`: topic list panel (`ListPanel`), entry and subtitle text fields | dialogue menus of the illustrations |
-| `interface/console.swf`: background, `CommandHistory` and `CommandEntry` fields | consoles of the illustrations |
-| `interface/hudmenu.swf`: `MessagesBlock`, `MessageText` | HUD notification of `illustration-familiar-dismiss` |
-| `interface/messagebox.swf`: background, divider, button selection arrows | message box of `small-fixes` |
-| `interface/*.swf` (journal and other menus): vector pieces and text-field layouts | extracted for the illustrations; drawn only where an image shows them |
-| `interface/exported/e.png.dds`, `f9.png.dds`, `tilde.png.dds` (keyboard icons) | the E key of `small-fixes`, the F9 and tilde keys of `existing-saves` |
-| `interface/exported/*.dds` (other keyboard and mouse icons) | extracted; drawn only where an image shows them |
+| `Skyrim - Meshes*.bsa`, `Skyrim - Textures*.bsa`, `Skyrim - Animations.bsa`, `Dawnguard.bsa`, `HearthFires.bsa`, `Dragonborn.bsa` | the vanilla meshes, textures, skeletons and idle animations the castle's cells place |
+| `Skyrim.esm` and the other masters of `DraculasCastle.esp` | placed references, landscape, heightmap of the far relief |
+| `textures/sky/masser_full.dds` | the moon |
+| `interface/fonts_en.swf`: Futura Condensed and Futura Condensed Light | all the text |
+| `interface/dialoguemenu.swf`, `interface/fontconfig.txt` | the dialogue menu of `scourge-dismissal` and `castle-guards` |
+| `interface/exported/hudmenu_i2e2.dds` | glow line under the titles |
 
 Skyrim, The Elder Scrolls and Bethesda are trademarks of ZeniMax Media Inc. and its affiliates. This project is not
-affiliated with them; no Skyrim, The Elder Scrolls or Bethesda logo appears in any image (`startmenu.swf` and
-`titles.swf` are never read).
+affiliated with them, nor with Konami; none of their logos appears in any image.
 
-**Typefaces.** Futura Condensed, Futura Condensed Light and Consolas are third-party typefaces embedded in the game's
-interface; the SkyrimBooks faces ship with the game. The text is rasterized from the glyph outlines found in the
-game's font movies; no font file, outline or glyph data is stored in this repository.
-
-**Drawn here, not taken from the game.** The symbols → ↔ ✓ ✗ ♪ (the game's typefaces have none), the boxes, arrows,
-badges, tags and legend chips, the dark backgrounds, panels, gradients, vignettes and tints, the BEFORE / WITH THE FIX
-colours, and the layout. In the illustrations: the placement of what the menus fill in at run time.
-
-## Dracula's Castle (ayrasci)
-
-[Dracula's Castle](https://www.nexusmods.com/skyrimspecialedition/mods/53976) by ayrasci (v2b). The author allows
-patches that require the mod: "Feel free to make patches that require this file."
-
-**Data only.** The images use data records of `DraculasCastle.esp`: names, dialogue lines and their conditions, cell
-and reference positions, object bounds, flags, enable parents, factions, FormIDs, message-box texts and buttons, quest
-stages and objectives, the names of the scripts attached to placed references, and the castle's map marker (name,
-type, position). **No asset of the mod** (mesh, texture, sound, music, interface file) is read, extracted or drawn:
-the mod credits many third-party resources, and none of them appears here. Where an image shows the castle on the
-map, it is the game's own map glyph for the marker type the plugin sets (Castle Karstaag).
+**Typefaces.** Futura Condensed and Futura Condensed Light are third-party typefaces embedded in the game's interface.
+The text is rasterized from the glyph outlines found in the game's font movies; no font file, outline or glyph data is
+stored in this repository.
 
 ## Colours
 
@@ -85,7 +94,6 @@ WITH THE FIX.
 ## License
 
 The generator (`tools/visuals/`) is under the repository's [GPL-3.0-or-later license](../../LICENSE), like the rest of
-it. The PNGs are **not** under GPL-3.0-or-later as a whole: they reproduce Skyrim Special Edition content, which
-belongs to ZeniMax Media / Bethesda Softworks and is shown here as mod-page material, and quote data of Dracula's
-Castle, which remains ayrasci's work. This repository's additions (layout, texts, drawn elements) are under
-GPL-3.0-or-later.
+it. The images are **not**: they show content of Skyrim Special Edition, which belongs to ZeniMax Media / Bethesda
+Softworks, and of Dracula's Castle, which belongs to ayrasci and to the authors of the resources the mod credits. Do not
+reuse them outside this patch's pages.

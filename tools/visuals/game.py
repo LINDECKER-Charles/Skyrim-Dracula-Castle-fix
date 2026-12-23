@@ -1,10 +1,9 @@
 """Files of the installed Skyrim Special Edition, as extracted by build.py into work/game-assets/.
 
 Everything here reads files of the game (never versioned) and turns them into in-memory objects: interface movies,
-fonts, menu labels, glyphs and textures. The terrain map is terrain.py; the castle data is data.py. The list of archive
-paths extracted is ARCHIVE_PATTERNS: extend it there (core file) when an image needs another vanilla file.
+fonts, the HUD's glow line. The castle data is data.py. The archive paths extracted are ARCHIVE_PATTERNS: extend it when
+an image needs another vanilla file.
 """
-import json
 import re
 from dataclasses import dataclass
 from functools import cached_property
@@ -17,35 +16,13 @@ import swf
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "work" / "game-assets"
 
-
-def _tiles(level, xs, ys):
-    """Regex of the terrain LOD tiles of one level whose south-west cell is in xs x ys."""
-    alt = lambda vs: "|".join(str(v) for v in vs)  # noqa: E731
-    return rf"^textures/terrain/tamriel/tamriel\.{level}\.({alt(xs)})\.({alt(ys)})\.dds$"
-
-
-# Haafingar and the Solitude coast (cells x -48..-1, y 8..43): the finest terrain LOD (4 cells per tile) is only
-# extracted there, where the castle stands.
-HAAFINGAR = (range(-48, 0, 4), range(8, 44, 4))
-
 # Archive paths used by the visuals (regexes for `GameAssets extract`, each must match at least one file).
 ARCHIVE_PATTERNS = [
-    r"^textures/terrain/tamriel/tamriel\.(16|8)\.-?\d+\.-?\d+\.dds$",  # terrain LOD colour of the province
-    _tiles(4, *HAAFINGAR),  # finest terrain LOD around the castle
     r"^interface/fonts_(en|console)\.swf$",  # interface and book typefaces; the console's (Consolas)
-    r"^interface/(map|hudmenu|quest_journal|dialoguemenu|messagebox|console|tweenmenu|inventorymenu|"
-    r"containermenu|sleepwaitmenu|bartermenu|statsmenu)\.swf$",  # interface movies (vector pieces, text fields)
-    r"^interface/(fontconfig|translate_english)\.txt$",  # font aliases ($EverywhereMediumFont...), menu labels
-    r"^interface/exported/(?!360_|ps[35]_|nx_)[^/]+\.dds$",  # HUD glow line (hudmenu_i2e2), keyboard and mouse icons
-    r"^textures/clutter/books/largenote01\.dds$",  # parchment of the notes
+    r"^interface/dialoguemenu\.swf$",  # the dialogue menu (vector pieces, text fields)
+    r"^interface/fontconfig\.txt$",  # font aliases ($EverywhereMediumFont...)
+    r"^interface/exported/hudmenu_i2e2\.dds$",  # HUD glow line
 ]
-
-# Hold capitals: map.swf emblem prefix, map-marker name in Skyrim.esm.
-CAPITALS = {
-    "Eastmarch": "Windhelm", "Falkreath": "Falkreath", "Haafingar": "Solitude", "Hjaalmarch": "Morthal",
-    "The Pale": "Dawnstar", "The Reach": "Markarth", "The Rift": "Riften", "Whiterun": "Whiterun",
-    "Winterhold": "Winterhold",
-}
 
 
 @dataclass(frozen=True)
@@ -106,23 +83,6 @@ class Game:
         return TextField(m.tx / swf.TWIPS + offset[0] + m.a * x0, m.ty / swf.TWIPS + offset[1] + m.a * y0, m.a,
                          x1 - x0, y1 - y0, self.font_for(face), size, colour, spacing, et.align, et.leading / swf.TWIPS)
 
-    @property
-    def map_swf(self):
-        return self.movie("map")
-
-    @property
-    def hud_swf(self):
-        return self.movie("hudmenu")
-
-    @cached_property
-    def translations(self):
-        """$KEY -> English text, as the interface movies resolve their labels."""
-        lines = self.path("interface/translate_english.txt").read_text(encoding="utf-16").splitlines()
-        return dict(ln.split("\t", 1) for ln in lines if ln.startswith("$") and "\t" in ln)
-
-    def tr(self, key):
-        return self.translations[key]
-
     @cached_property
     def font_aliases(self):
         """fontconfig.txt: alias used by the movies ($EverywhereMediumFont...) -> key of `fonts` (the bold face of a
@@ -149,38 +109,10 @@ class Game:
                 symbols.add(font)
         return fonts
 
-    def marker(self, height, tint=None, name="QuestTargetMarker"):
-        """A world-map glyph of map.swf (quest marker by default), optionally recoloured; returns (image, origin px)."""
-        cx = swf.CxForm()
-        if tint:
-            # Glyph bodies are a light grey (189) in a black outline: scale the body to the tint, keep the outline.
-            cx = swf.CxForm(tuple(c / 189 for c in tint[:3]) + (1.0,), (0, 0, 0, 0))
-        return swf.render(self.map_swf, self.map_swf.exports[name], height, 0, cx)
-
-    def emblem(self, capital, height):
-        """Hold-capital emblem of the world map (`<Capital>CapitolMarker`); returns the image (centred glyph)."""
-        return swf.render(self.map_swf, self.map_swf.exports[f"{capital}CapitolMarker"], height)[0]
-
     @cached_property
     def glow_line(self):
         """White glow line under the quest notifications of the HUD (256x64, alpha)."""
         return Image.open(self.path("interface/exported/hudmenu_i2e2.dds")).convert("RGBA")
-
-    def icon(self, name):
-        """A texture of interface/exported/ (key and button icons: "e.png", "esc.png"...), as RGBA."""
-        return Image.open(self.path(f"interface/exported/{name}.dds")).convert("RGBA")
-
-    @cached_property
-    def parchment(self):
-        """Folded note parchment, trimmed of its grey texture margin."""
-        im = Image.open(self.path("textures/clutter/books/largenote01.dds")).convert("RGB")
-        return im.crop((60, 12, 1012, 1010))
-
-    # ------------------------------------------------------------ world
-    @cached_property
-    def world(self):
-        """world.json of `GameAssets world` (grid, water levels, map markers with type and plugin)."""
-        return json.loads(self.path("world/world.json").read_text(encoding="utf-8"))
 
 
 def _html_attr(html, name):
