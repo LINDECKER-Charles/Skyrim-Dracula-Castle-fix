@@ -80,6 +80,8 @@ internal static class ScriptCompiler
         fs.CreateDirectory(workspace.ScriptSourcesDirectory);
         foreach (var source in sources)
         {
+            var pex = PexPath(workspace, source);
+            fs.WriteAllBytes(pex, PexHeader.Anonymize(File.ReadAllBytes(pex)));
             fs.CopyIfChanged(source, Path.Combine(workspace.ScriptSourcesDirectory, Path.GetFileName(source)));
         }
 
