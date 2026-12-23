@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/banner.png" alt="Dracula's Castle Fix: ten bug fixes for ayrasci's Dracula's Castle" width="100%"></p>
+<p align="center"><img src="docs/images/banner.jpg" alt="Dracula's Castle Fix: ten bug fixes for ayrasci's Dracula's Castle" width="100%"></p>
 
 # Dracula's Castle Fix
 
@@ -25,13 +25,13 @@ Download `DraculasCastleFix-<version>.zip` (and `SHA256SUMS.txt`) from the
 - Works with or without Nether's Follower Framework (NFF).
   It is detected softly at runtime: there is no master on it.
 - USSEP compatible: no vanilla faction or record is overridden.
-- ESL-flagged plugin with a 1.70 header: Skyrim SE 1.5.97 and 1.6.x / AE. Its only new record sits in the
+- ESL-flagged plugin with a 1.70 header: Skyrim SE 1.5.97, 1.6.x / AE and 1.7.x. Its only new record sits in the
   `0x800`-`0xFFF` range every runtime reads.
 
 ## What it fixes
 
-![The ten fixes at a glance.](docs/images/fixes-overview.png)
-*The ten fixes at a glance.*
+![Illustration: the ten fixes at a glance.](docs/images/fixes-overview.jpg)
+*Illustration: the ten fixes at a glance.*
 
 "Confirmed" means the cause is established from the plugin data or the scripts. "Hypothesis" is a plausible contributor
 that the data alone does not establish.
@@ -68,8 +68,8 @@ With Vortex, the fix must overwrite Dracula's Castle's scripts: add a "load afte
 
 ## Existing saves
 
-![Existing saves are repaired on every load.](docs/images/existing-saves.png)
-*Existing saves are repaired on every load.*
+![Illustration: the entrance of the castle. Existing saves are repaired on every load.](docs/images/entrance.jpg)
+*Illustration: the entrance of the castle. Existing saves are repaired on every load.*
 
 The patch can be added mid-game. On every load, a maintenance quest:
 
@@ -79,8 +79,8 @@ The patch can be added mid-game. On every load, a maintenance quest:
 
 ### Repairing the skeleton dog Scourge
 
-![Illustration: one Scourge, two IDs: base NPC 2B85C2, placed reference 2B85C3.](docs/images/illustration-console-scourge.png)
-*Illustration: one Scourge, two IDs — base NPC 2B85C2, placed reference 2B85C3.*
+![Illustration: one Scourge, two IDs: base NPC 2B85C2, placed reference 2B85C3.](docs/images/scourge.jpg)
+*Illustration: one Scourge, two IDs: base NPC 2B85C2, placed reference 2B85C3.*
 
 For a save where Scourge was stuck, or disabled from the console. Replace `xx` with `DraculasCastle.esp`'s index (MO2
 Plugins tab, *Mod Index* column).
@@ -106,6 +106,7 @@ First check that the patch is loaded: in MO2's *Conflicts* tab, "Dracula's Castl
 Dracula's Castle; in game, `sqv DCF_MaintenanceQuest` shows the quest running with its `Player` alias filled. Without
 that, a failed test says nothing about the fixes.
 
+On Skyrim SE 1.7.104 the patch loads, its maintenance quest runs and the Papyrus log shows no error from its scripts.
 Each fix in [docs/FIXES.md](docs/FIXES.md) ends with a **Test** protocol to follow in game (fixes 1 to 8).
 
 Report a problem with the
@@ -127,9 +128,9 @@ bEnableLogging=1
 
 ## Images
 
-The pictures of this repository are illustrations drawn from the game's own files and from the plugin's data, not in-game
-screenshots. Sources and credits: [docs/images/CREDITS.md](docs/images/CREDITS.md). The draft of
-the Nexus page (description, captions, shot list) is in [docs/nexus/](docs/nexus/).
+The pictures of this repository are renders, not in-game screenshots: the castle and its residents, assembled in Blender from the files of the game and of Dracula's Castle and the positions the plugins set.
+Sources and credits: [docs/images/CREDITS.md](docs/images/CREDITS.md). The draft of the Nexus page (description,
+captions, shot list) is in [docs/nexus/](docs/nexus/).
 
 ## Building from source
 
