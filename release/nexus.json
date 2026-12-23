@@ -1,9 +1,9 @@
 {
-  "page": null,
-  "modId": null,
+  "page": "https://www.nexusmods.com/skyrimspecialedition/mods/204680",
+  "modId": "7318624477064",
   "files": {
     "main": {
-      "fileId": null,
+      "fileId": "8678202",
       "displayName": "Dracula's Castle Fix",
       "archiveName": "DraculasCastleFix-{version}.zip",
       "description": "docs/nexus/file-description.txt"
