@@ -5,7 +5,7 @@ using Mutagen.Bethesda.Archives;
 namespace GameAssets;
 
 /// <summary>
-/// Vanilla archives ("Skyrim - *.bsa", then Dawnguard.bsa, the game's order: a later archive wins a path). Paths are
+/// Vanilla archives ("Skyrim - *.bsa", then the expansions, the game's order: a later archive wins a path). Paths are
 /// matched case-insensitively, lowercase with forward slashes.
 /// </summary>
 internal static partial class Archives
@@ -13,6 +13,12 @@ internal static partial class Archives
     // Logos of the game and its publisher: never extracted, whatever the patterns say.
     [GeneratedRegex(@"(^|/)(startmenu|titles)\.swf$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Forbidden();
+
+    private static readonly string[] Expansions = ["Dawnguard.bsa", "HearthFires.bsa", "Dragonborn.bsa"];
+
+    /// <summary>Reader of every vanilla file, by path.</summary>
+    public static Dictionary<string, Func<byte[]>> Files(string data) =>
+        Vanilla(data).ToDictionary(f => f.Path, f => (Func<byte[]>)f.File.GetBytes, StringComparer.Ordinal);
 
     public static int List(string data, IReadOnlyList<string> patterns)
     {
@@ -66,11 +72,7 @@ internal static partial class Archives
         {
             throw new UsageException($"no 'Skyrim - *.bsa' archive in {data}");
         }
-        var dawnguard = Path.Combine(data, "Dawnguard.bsa");
-        if (File.Exists(dawnguard))
-        {
-            archives.Add(dawnguard);
-        }
+        archives.AddRange(Expansions.Select(name => Path.Combine(data, name)).Where(File.Exists));
         var byPath = new SortedDictionary<string, Entry>(StringComparer.Ordinal);
         foreach (var archive in archives)
         {

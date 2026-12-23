@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""Render the images of docs/images/ from the installed Skyrim Special Edition and the castle's plugin data.
+"""Compose the images of docs/images/ from the views rendered by scenes.py and the castle's plugin data.
 
 Usage (from anywhere; -I because the scripts parse files read from the game):
-    python -I tools/visuals/build.py                          # extract, then render every image
-    python -I tools/visuals/build.py --skip-extract --only banner,fix-music
+    python -I tools/visuals/build.py                          # extract, then compose every image
+    python -I tools/visuals/build.py --skip-extract --only banner,organ
     python -I tools/visuals/build.py --game "F:\\SteamLibrary\\steamapps\\common\\Skyrim Special Edition"
 
 1. Unless --skip-extract, GameAssets (tools/visuals/GameAssets, C# + Mutagen) reads the game and the plugins, read-only,
-   into work/game-assets/ (gitignored): `extract` (archive files of game.ARCHIVE_PATTERNS), `world` (heightmap, water
-   levels, map markers) and `castle` (cells, dialogue, factions, quests, message boxes of DraculasCastle.esp, before
-   and after the patch). Files are only rewritten when they change, so a build reading them meanwhile is not disturbed.
-2. Each image module tools/visuals/images/<name>.py (names starting with "_" are helpers) renders one image:
-   NAME (file stem), SIZE (w, h), STAMP (bool: the illustration notice) and render(assets) -> PIL.Image. Only the
-   modules selected are imported. The image is checked, stamped if STAMP, and written to docs/images/<NAME>.png.
-Nothing read from the game or the mod is written to the repository: only the rendered PNGs are.
+   into work/game-assets/ (gitignored): `extract` (interface files of game.ARCHIVE_PATTERNS) and `castle` (cells,
+   dialogue, factions, quests, message boxes of DraculasCastle.esp, before and after the patch). Files are only
+   rewritten when they change, so a build reading them meanwhile is not disturbed.
+2. Each image module tools/visuals/images/<name>.py (names starting with "_" are helpers) composes one image:
+   NAME (file stem), SIZE (w, h), STAMP (bool: the "not an in-game screenshot" notice) and render(assets) -> PIL.Image.
+   Only the modules selected are imported. The image is checked, stamped if STAMP, and written to
+   docs/images/<NAME>.jpg.
+Nothing read from the game or the mod is written to the repository: only the composed images are.
 """
 import argparse
 import importlib
@@ -47,7 +48,6 @@ def game_assets(*args, game_dir=None):
 
 def extract(assets, game_dir):
     game_assets("extract", "--out", str(assets), *game.ARCHIVE_PATTERNS, game_dir=game_dir)
-    game_assets("world", "--out", str(assets / "world"), game_dir=game_dir)
     game_assets("castle", "--out", str(assets / "castle"), game_dir=game_dir)
 
 
@@ -56,7 +56,7 @@ def image_names():
 
 
 def render(name, assets):
-    """Import images/<name>.py, render it, check it against its declarations, write it. Returns the PNG path."""
+    """Import images/<name>.py, render it, check it against its declarations, write it. Returns the image path."""
     module = importlib.import_module(f"images.{name}")
     for attr in ("NAME", "SIZE", "STAMP", "render"):
         if not hasattr(module, attr):

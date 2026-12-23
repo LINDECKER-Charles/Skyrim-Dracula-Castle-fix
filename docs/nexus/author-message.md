@@ -1,5 +1,5 @@
 > **BROUILLON, à relire et à envoyer toi-même si tu le souhaites. Personne ne l'envoie automatiquement.**
-> Message privé (Nexus PM) à ayrasci, en anglais. Adapter le ton, et ne l'envoyer qu'une fois la page du patch créée (le lien Nexus remplace le lien GitHub si tu préfères).
+> Message privé (Nexus PM) à ayrasci, en anglais. Adapter le ton, et l'envoyer **avant** de créer la page du patch : les images montrent le mod, et l'auteur demande à être contacté d'abord (« PM me First »).
 
 ---
 
@@ -18,7 +18,7 @@ It fixes:
 
 It requires DraculasCastle.esp as a master and redistributes none of your assets: only the scripts it modifies, with credit to you in each file, and nothing is re-uploaded. Every fix is documented with its cause in the repository, and I will credit you and link your page everywhere.
 
-One question: the gallery of the patch uses illustrations drawn from the game files for now. May I use one or two screenshots from your mod page (for example the castle exterior or the throne room) to show where the fixes apply, with a clear credit and a link to your page? If you would rather I did not, I will keep my own in-game screenshots only.
+One question: the pictures of the patch's page are renders of your castle (exterior, throne room, great hall, the Count's quarters), made in Blender from the installed mod to show where each fix applies, with a clear credit and a link to your page. No file of yours is shared. Are you fine with that? If you would rather I did not, tell me and I will replace them.
 
 If you spot anything in the patch you would like changed or removed, tell me and I will do it.
 

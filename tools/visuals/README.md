@@ -1,82 +1,81 @@
 # Visuals
 
-One command renders the images of `docs/images/` from the installed Skyrim Special Edition and from the data of
-`DraculasCastle.esp` and of this patch:
+The images of `docs/images/` are renders of the castle: places assembled in Blender from the installed Skyrim Special
+Edition and Dracula's Castle, then captioned. Two commands, from anywhere:
 
-    python -I tools/visuals/build.py                          # extract from the game, then render every image
-    python -I tools/visuals/build.py --skip-extract --only banner,fix-music   # reuse work/game-assets/, two images
-    python -I tools/visuals/build.py --game "F:\SteamLibrary\steamapps\common\Skyrim Special Edition"
+    python -I tools/visuals/scenes.py                          # export the places, assemble them, render the views
+    python -I tools/visuals/build.py                           # read the plugins' data, compose docs/images/
 
-`-I` because the scripts parse files read from the game. Needs: the game (read-only), the .NET SDK of `global.json`,
-Python 3.13 with Pillow and numpy, `DraculasCastle.esp` (staged copy `work/original/`, from `dotnet run --project
-src/DraculasCastleFix -- stage`, or the MO2 mod folder) and the built patch `dist/Dracula's Castle Fix/`.
+`-I` because the scripts parse files read from the game. `--skip-extract` / `--skip-export` / `--skip-build` reuse what
+is in `work/`, `--only a,b` limits the run to some images or shots, `--draft` renders small and quick into
+`work/scenes/drafts/`, `--game DIR` names the game folder instead of detecting it.
 
-| Image | Size | Stamped | Used by |
-|---|---|---|---|
-| `banner` | 1280x400 | | README header |
-| `nexus-cover` | 1920x1080 | | Nexus main image and description header |
-| `fixes-overview` | 1920x1080 | | README, Nexus gallery and description |
-| `illustration-familiar-dismiss` | 1920x1080 | yes | FIXES (fix 1), Nexus gallery and description |
-| `familiar-alias` | 1600x900 | | FIXES (fixes 1 and 3), Nexus gallery and description |
-| `portal-loop` | 1600x900 | | FIXES (fix 2), Nexus gallery and description |
-| `illustration-guard-dialogue` | 1920x1080 | yes | FIXES (fix 4), Nexus gallery and description |
-| `castle-enemies-map` | 1920x1080 | | FIXES (fix 5), Nexus gallery and description |
-| `residents-factions` | 1600x900 | | FIXES (fix 6), Nexus gallery and description |
-| `music-leak-map` | 1920x1080 | | FIXES (fix 7), Nexus gallery and description |
-| `small-fixes` | 1600x900 | yes | FIXES (fixes 8 and 9), Nexus gallery and description |
-| `existing-saves` | 1600x900 | | README, Nexus gallery and description |
-| `illustration-console-scourge` | 1920x1080 | yes | README, FIXES (fix 10), Nexus gallery and description |
+Needs:
+
+- the game and Dracula's Castle v2b installed (both read-only), `DraculasCastle.esp` (staged copy `work/original/`, from
+  `dotnet run --project src/DraculasCastleFix -- stage`, or the MO2 mod folder) and the built patch
+  `dist/Dracula's Castle Fix/`;
+- the .NET SDK of `global.json`; Python 3.13 with Pillow and numpy;
+- Blender 5.1 (`BLENDER`: path of `blender.exe`) with an OptiX graphics card, and
+  [PyNifly](https://github.com/BadDogSkyrim/PyNifly) (`PYNIFLY`: folder that holds `io_scene_nifly`).
+
+| Image | Shots | Used by |
+|---|---|---|
+| `banner` | `castle-wide` | README header |
+| `nexus-cover` | `castle` | Nexus main image and description header |
+| `fixes-overview` | nine | README, Nexus gallery and description |
+| `scourge-dismissal` | `scourge-talk` | FIXES (fix 1), Nexus gallery and description |
+| `throne-room` | `throne-room` | FIXES (fix 2), Nexus gallery and description |
+| `pazuzu` | `pazuzu` | FIXES (fix 3), Nexus gallery and description |
+| `castle-guards` | `guards` | FIXES (fix 4), Nexus gallery and description |
+| `count` | `count` | FIXES (fix 5), Nexus gallery and description |
+| `spider-cave` | `cave-before`, `cave-after` | FIXES (fix 5), Nexus gallery and description |
+| `great-hall` | `great-hall` | FIXES (fix 6), Nexus gallery and description |
+| `organ` | `organ` | FIXES (fix 7), Nexus gallery and description |
+| `travel-skull` | `travel-skull` | FIXES (fix 9), Nexus gallery and description |
+| `scourge` | `scourge-close` | README, FIXES (fix 10), Nexus gallery and description |
+| `entrance` | `entrance` | README, Nexus gallery and description |
 
 FIXES means `docs/FIXES.md` and `docs/FIXES.fr.md`; the Nexus gallery order and captions are in
-`docs/nexus/screenshots.md`. A stamped image imitates the game's interface: its caption starts with "Illustration:"
-everywhere it appears.
+`docs/nexus/screenshots.md`. Every image is stamped as a render, and its caption starts with "Illustration:".
 
-## Steps
+## From the plugins to the views (`scenes.py`)
 
-1. **`GameAssets/`** (C# + Mutagen, in the solution; it compiles without the game, so CI builds it) reads the game
-   and the plugins, read-only, into the gitignored `work/game-assets/`. A file is rewritten only when its content
-   changes, through a temporary file: a build reading the folder meanwhile never sees half a file.
-   - `extract --out DIR REGEX...`: the vanilla archive files (`Skyrim - *.bsa`, then `Dawnguard.bsa`) matching the
-     patterns of `game.ARCHIVE_PATTERNS`, at their archive paths. A pattern matching nothing is an error.
-     `interface/startmenu.swf` and `interface/titles.swf` (the game's logos) are never extracted, whatever the patterns.
-   - `world --out DIR`: `heights.f32` (Tamriel heightmap of `Skyrim.esm`, float32, 32 samples per cell, north row
-     first) and `world.json` (grid, water levels, map markers of Tamriel and the walled cities over the load order up
-     to `DraculasCastle.esp`). It checks that neighbouring cells share their edge heights.
-   - `castle --out DIR`: `cells.json`, `dialogue.json`, `factions.json`, `quests.json`, `messages.json` (below), read
-     over the masters of `DraculasCastle.esp` from the game's `Data` folder, then again with `DraculasCastleFix.esp`
-     loaded after it.
-     It stops if a fact of `docs/FIXES.md` the images rely on does not hold (INFO `1A1B17` race before and after, the
-     five orphans gaining the Count's-death parent, the organ made persistent, one new record, 17 then 18 residents in
-     `PlayerFaction`).
-   - `list [REGEX]`: archive and path of the matching files, to explore.
-   - **Game folder**: `--game DIR`, else the one the patcher's `env` finds. GameAssets compiles the patcher's own
-     detection (`src/DraculasCastleFix/Setup`, `Mo2`, `Game`, `Workspace.cs`...) as linked sources, unchanged: the MO2
-     instance managing Skyrim SE with Dracula's Castle gives `gamePath`, and the mod folder is the fallback for
-     `DraculasCastle.esp`. Nothing is hardcoded, nothing is duplicated, and a change of the detection reaches both
-     tools. If the detection fails, the error says to pass `--game` (and `--plugin`). `--plugin FILE` and
-     `--patch FILE` override the two plugins.
-2. **`build.py`** runs the three commands (unless `--skip-extract`), then imports the image modules selected (all of
-   `images/*.py` not starting with `_`, or `--only`), renders each one, checks it and writes it. The first image that
-   fails stops the build with its traceback; nothing is written for it.
+`shots.json` lists the places and their shots. A place: `cell` (EditorID of an interior cell or of a worldspace), `area`
+("X,Y,RADIUS" in cells, worldspaces only), `enabled` (object IDs of `DraculasCastle.esp` counted as enabled: the story
+state). `cave` enables the two orphan giants of fix 5, which is what the original plugin does; `cave-patched` leaves
+them to the enable parent the patch gives them.
 
-## What comes from the game, what from the mod
+1. `GameAssets scene` (C# + Mutagen, in the solution; it compiles without the game, so CI builds it) resolves the place
+   over the load order and the patch: enabled references, texture swaps, lights, actors (template, outfit, body, head),
+   landscape. It writes `work/scenes/<place>/scenes/<cell>.json` and copies the meshes, textures, skeletons and idle
+   animations it names, the mod's loose files first, then the vanilla archives. What is missing is listed.
+2. `castle3d.py build`, run by Blender, turns that into `work/scenes/<place>.blend`: meshes through PyNifly, materials
+   from the shader properties (lit, effect, alpha, glow), actors posed on the first frame of their idle, landscape
+   layers, far relief from the heightmap. A shape whose texture belongs to a mod that is not read is left out and listed.
+3. `castle3d.py shoot` renders the shots with Cycles into `work/scenes/frames/<shot>.png`.
 
-- **Game** (vanilla `Skyrim.esm`, `Update.esm`, `Dawnguard.esm`, and `HearthFires.esm` / `Dragonborn.esm`, which
-  `DraculasCastle.esp` also lists as masters, read for record names only; the vanilla archives): terrain (LOD colour
-  `tamriel.16/8.*`, `tamriel.4.*` around Haafingar, relief from the heightmap, water), interface movies (`map`,
-  `hudmenu`, `quest_journal`, `dialoguemenu`, `messagebox`, `console`, `tweenmenu`, `inventorymenu`,
-  `containermenu`, `sleepwaitmenu`, `bartermenu`, `statsmenu`), `fonts_en.swf` and `fonts_console.swf`,
-  `fontconfig.txt`, `translate_english.txt`, `interface/exported/*.dds` (HUD glow line `hudmenu_i2e2`, key icons),
-  the note parchment `largenote01.dds`.
-- **`DraculasCastle.esp` by ayrasci, as data only**: names, dialogue text, conditions, positions, object bounds, flags,
-  factions, FormIDs, message-box texts and buttons, quest stages and objectives, the script names attached to placed
-  references, the castle's map marker (name, type, position). **No mesh, texture, sound or music of the mod is
-  read or drawn**: its author credits many third-party resources. The castle marker is drawn with the vanilla
-  `map.swf` glyph of its type.
-- **`DraculasCastleFix.esp`** (this patch): the patched values.
-- **Never**: any Skyrim, The Elder Scrolls, Bethesda or Konami logo.
+A shot: `name`, `camera` and `target` (game units), `lens` (mm, 36 mm sensor), `size` (default 1920x1080), `shift` (view
+camera shift: keeps verticals vertical), `exposure`, `samples`, `lights` (factor on the lights of the plugin), `fill`
+(`[position, watts, colour]` lamps added for the picture), `ambient` (interiors), `sky` (exteriors: moon, clouds,
+horizon and zenith colours, moonlights, mist).
 
-## Data files (`work/game-assets/castle/`, `world/`)
+## From the views to the images (`build.py`)
+
+1. `GameAssets extract` copies the interface files of `game.ARCHIVE_PATTERNS` (typefaces, dialogue menu, glow line) and
+   `GameAssets castle` writes the data of `DraculasCastle.esp`, before and with the patch, into `work/game-assets/`. A
+   file is rewritten only when its content changes. `castle` stops if a fact of `docs/FIXES.md` does not hold (INFO
+   `1A1B17` race before and after, the five orphans gaining the Count's-death parent, the organ made persistent, one new
+   record, 17 then 18 residents in `PlayerFaction`).
+2. Each `images/<name>.py` (names starting with `_` are helpers) renders one image; `build.py` checks it, stamps it and
+   writes `docs/images/<name>.jpg`. The first image that fails stops the build with its traceback.
+
+`GameAssets list [REGEX]` prints the archive and path of the matching files, to explore; `world` writes the Tamriel
+heightmap, water levels and map markers. **Game folder**: `--game DIR`, else the one the patcher's `env` finds:
+GameAssets compiles the patcher's own detection as linked sources. `--plugin FILE` and `--patch FILE` override the two
+plugins. `interface/startmenu.swf` and `interface/titles.swf` (the game's logos) are never extracted.
+
+## Data files (`work/game-assets/castle/`, `work/scenes/outside/world/`)
 
 A record reference everywhere is `{formKey, editorId, name, type}`: `formKey` "2B85C3:DraculasCastle.esp", `type` the
 Mutagen record class ("Npc", "PlacedObject", "Faction"...). `null` when absent.
@@ -119,169 +118,46 @@ Mutagen record class ("Npc", "PlacedObject", "Faction"...). `null` when absent.
 
 ## Image modules
 
-One file per image: `tools/visuals/images/<name>.py`, writing `docs/images/<name>.png`.
+One file per image: `tools/visuals/images/<name>.py`, writing `docs/images/<name>.jpg`.
 
 ```python
-"""What the image shows, in one or two sentences."""
-import kit
-from kit import AFTER, BEFORE, UI, WHITE
+"""Fix 7: the organ that leaked the castle music."""
+from images import _scene
 
-NAME = "fix-music"       # its file stem
-SIZE = (1600, 900)       # checked against the rendered image
-STAMP = True             # True for anything that imitates the game's interface: the illustration notice
+NAME = "organ"           # its file stem
+SIZE = (1920, 1080)      # checked against the rendered image
+STAMP = True             # the "not an in-game screenshot" notice, bottom right
+
 
 def render(assets):      # assets.game (game.Game), assets.data (data.Castle), assets.src (data.Sources)
-    c = kit.Canvas.on_dark(assets, SIZE)
-    c.title(70, "Castle music in every dungeon", 50, (92, 760, 22, 0.8))
-    left, right = kit.split(c, top=110)
-    ...
-    return c.finish()
+    assets.src.doc("never pops them")
+    return _scene.captioned(assets, "organ", SIZE, "The organ",
+                            "It no longer leaks the castle music into every dungeon")
 ```
 
-- `build.py` imports the module as `images.<name>` with `tools/visuals/` on `sys.path`: `import kit, terrain, data,
-  swf` work as is. A helper shared by several images is `images/_<role>.py`, named after what it draws, imported with
-  `from images import _interface`; it is never rendered. A piece only one image uses stays in that image's module,
-  unless it is a self-contained subsystem (the floor plans of `_floorplan.py`).
-- `STAMP = True` adds "Illustration rendered from the game files — not an in-game screenshot" bottom right (`kit.stamp`).
-  It is mandatory on every image that imitates the game's interface (dialogue menu, HUD, map, console, message box,
-  journal). Diagrams on parchment or dark backgrounds that do not imitate the interface use `STAMP = False`.
-- Never write a file yourself: `render` returns the image; `kit.save` (called by build.py) is the only writer.
+- `_scene.py`: the rendered views as backgrounds (`frame`, `canvas`), under a caption (`captioned`) or behind the
+  game's dialogue menu (`talking`).
+- `_interface.py`: the dialogue menu (`dialogue_topics`) and which topics a quest offers a given actor (`offered`: the
+  quest's dialogue conditions, then each INFO's).
+- `kit.py`: `Canvas` (text in the game's typefaces, shades, tags, tokens), `Screen` and `Window` (pieces of the interface
+  movies at their stage positions), `stamp`, `save`. `swf.py` renders the interface movies; `symbols.py` draws the
+  symbols the game's typefaces lack.
+- `data.py`: `Castle` (lookups in the JSON below), `Sources` (`docs/FIXES.md`, `README.md`, the shipped scripts) and the
+  `expect*` checks.
 
-### Helper modules
+Rules:
 
-| Module | Used by | What it holds |
-|---|---|---|
-| `_interface.py` | the three `illustration-*` images | the dialogue menu's topic list and subtitle, the console's history and command line, a HUD notification, all drawn in a `kit.Window`; which topics a quest offers a given actor (`offered`: the quest's dialogue conditions, then each INFO's) |
-| `_floorplan.py` | `castle-enemies-map` | floor plans and side views of interior cells from the placed statics' bounds (`pieces`, `Plan`, `Section`, `ground_layer`, `outlines`, `hull`) |
-| `_status.py` | `fixes-overview`, `residents-factions` | the status of a fix (`data.Sources.fix`) as an outlined chip |
-
-### Rules for image agents
-
-1. Add files under `tools/visuals/images/` only. Never modify a core file (`build.py`, `kit.py`, `game.py`,
-   `terrain.py`, `data.py`, `swf.py`, `symbols.py`, `GameAssets/`): ask for the change instead. Never reach into a
-   private name (`_layer`, `_load`...): if the kit or the data lack something, ask for a public API. Before writing a
-   helper, look for it in the kit and in the helpers above; a piece a second image needs moves to the core or to a
-   helper named by role, never copied.
-2. Always run `python -I tools/visuals/build.py --skip-extract --only <your images>`: the extraction runs once,
-   beforehand; concurrent `dotnet run` would fight over `obj/`.
-3. Assert what you show: every quoted line through `assets.data.line(...)` or a lookup, every FormID through a lookup
-   of the JSON, every script string through `assets.src.psc/literal`, every claim quoted from the docs through
-   `assets.src.doc` (`assets.src.readme` for README.md, `assets.src.fix(n)` for a fix's title and status), every count
-   through `data.expect_count`. Never type a FormID, name or line the data does not hold.
-4. No art of the original mod (see above), no logo of the game or its publisher. BEFORE / AFTER colours always with
-   ✗ / ✓ and the words (`kit.tag`, `kit.split`).
-5. Open your PNG and look at it before calling it done. Add its row to `docs/images/CREDITS.md`.
-
-## Kit API (`kit.py`)
-
-Backgrounds and masks
-- `dark(size, ss=1, top, bottom, vignette_strength)`: dark gothic gradient with a vignette (RGBA, size x ss).
-- `parchment(assets, size, ss=1, vignette_strength)`: the game's note parchment, edges darkened.
-- `terrain.render(game, x0, x1, y0, y1, width)`: relief map of a cell window, and its `Projection` (`proj(x, y)` ->
-  px, `proj.inverse`). Render at `width = W * ss` for a supersampled canvas. `terrain.moonlit(img)`: the banner's
-  night tone.
-- `darken(img, mask, colour)`, `ramp(size, stops, horizontal)`, `vignette(size, strength, inner)`,
-  `spot(size, centre, radius, strength)`: L masks and how to lay a colour through them.
-- `glow(im, colour, radius, strength)`: an RGBA glyph on a soft halo; returns (image, origin offset).
-- `tone(ok, ink=False)`: AFTER / BEFORE, or their parchment inks.
-
-`Canvas(assets, img, ss=1)`: every coordinate in output px; `finish()` returns the RGB output.
-`Canvas.on_dark(assets, size, ss=2)`, `Canvas.on_parchment(assets, size, ss=2)`: a canvas over either background.
-- `text(xy, s, size, fill, font=UI, anchor="ls", tracking, halo, upper)`: one line; returns its ink width.
-- `measure(s, size, font, tracking)`: advance width. `cap_height(size, font)`.
-- `fit(s, width, size, font, tracking, minimum)`: shrink-to-fit size (error below `minimum`).
-- `wrap(s, width, size, font, tracking)`: lines. `paragraph(xy, s, width, size, fill, font, leading, anchor, ...,
-  max_lines)`: wrapped text; returns the next baseline.
-- `runs(xy, [(text, colour[, font]), ...], size, font, ...)`: one line in several colours (e.g. a FormID in BEFORE).
-- `title(y, s, size, rule, tracking, halo, upper)`: centred white bold title over the HUD glow line (`rule` = y,
-  width, height, alpha of the line): the dark images' heading. `note_title(y, s, size, colour)`: centred title in the
-  books' face, the parchment diagrams' heading.
-- `glyph(im, origin, xy)`: paste a rendered piece (at canvas scale). `icon(marker_type, xy, height, tint, halo)`:
-  world-map glyph of a map-marker type (rendered once per type, height and tint). `key(name, xy, height, anchor)`: a
-  key icon of `interface/exported/` ("e.png", "f9.png"...), centred vertically on xy.
-- `glow_rule(cx, y, width, height, alpha)`: the HUD's notification glow line (titles).
-- `panel(box, alpha, radius, border, fill)`: translucent dark menu panel. `box(box, outline, fill, width, radius,
-  dashed)`. `line(points, colour, width, dashed)`. `arrow(points, colour, width, head, dashed)`: straight or along a
-  polyline. `elbow(a, b, colour, first="h"|"v", ...)`: one right-angle turn. `shade(mask, colour)`.
-- `ellipse(xy, r, fill, outline, width, ry)`: disc or ring. `arc(xy, r, start, end, colour, width)`.
-- `token(xy, r, fill, outline, letter, letter_colour, width, letter_size, tracking)`: round token with an initial
-  (an actor, the player).
-- `badge(xy, ok, size)`: round ✓ / ✗ badge. `verdict(xy, ok, text, size, font, colour, ink, badge, indent)`: a badge
-  then a line in AFTER / BEFORE (their inks with `ink`). `tag(xy, ok, size, anchor, text)`: pill "✗ BEFORE" /
-  "✓ WITH THE FIX". `chip(xy, colour, label, size, font, text_colour, swatch="square"|"dot"|"line")`: legend entry.
-
-Layout and interface
-- `split(canvas, top, bottom, gap, label_size, divider, before, after)`: the BEFORE / WITH THE FIX layout: tags at the
-  top of each half, a divider; returns the two content boxes.
-- `Screen(assets, img, k, origin, ss)`: a canvas in stage coordinates (1280x720) of the interface movies. `at(x, y)`,
-  `piece(movie, cid, x, y, frame, sx, sy, cx)` (a character with its origin at a stage point), `place(movie, path,
-  cid, frame)` (the character at an instance path, where the movie places it, with its colour transform),
-  `field(f, s, line, colour, alpha, x_shift)` (a line of a text field as the movie sets it: face, size, colour,
-  letter spacing, alignment, leading; returns its ink box), `line_height(f)`. Pieces are clipped to the image.
-- `Window(canvas, window, k, dest)`: the stage window (x0, y0, x1, y1) drawn on its own layer at k px per stage px
-  (its `screen`), laid on the canvas with its top-left at `dest` by `paste(border)`. `box`, `at`, `place`, `field`,
-  `line_height` work in the canvas's output px.
-- `stamp(img, assets)`, `save(img, name, stamp_assets)`: used by build.py.
-
-Other modules
-- `game.Game`: `movie(name)`, `text_field(movie, path, cid, offset)` (a `game.TextField`: position, scale, size,
-  face, font size, colour, spacing, alignment, leading of a movie's text field), `tr("$KEY")`, `font_for(alias)`,
-  `fonts`, `marker(height, tint, name)` (quest marker), `emblem(capital, height)`, `glow_line`, `icon(name)` (key icons
-  of `interface/exported/`), `parchment`, `world`.
-- `terrain`: `render`, `Projection`, `moonlit`, `markers`, `marker(game, name, formkey)`, `castle_marker(game)` (the
-  castle's own marker, checked: DraculasCastle.esp, "Castle Dracula", CastleKarstaag, Tamriel), `capitals`,
-  `map_icon(game, type, height, tint)`, `icon_export`, `height_at`, `lod_colour`, `CELL`.
-- `data.Castle`: `cells`, `count_death_marker`, `cell(edid)`, `refs(cell)`, `ref(id)`, `placed(base)`,
-  `unique_ref(base)`, `with_script(script)`, `patched(ref, field)`, `enable_parent(ref, patched)`, `topics`,
-  `topic(edid)`, `info(id)`, `infos(topic, prompt)`, `line(text)`, `player_line(topic, info)`, `npcs`, `npc(id)`,
-  `factions`, `faction(id)`, `faction_ids(npc, patched)`, `quests`, `quest(edid)`, `alias(quest, name)`,
-  `stages(quest)`, `objectives(quest)`, `messages`, `message(edid)`.
-  `data.Sources`: `papyrus(script)`, `psc(text, script)`, `literal(text, script)`, `doc(text)`, `readme(text)`,
-  `fix_table` / `fix(n)` (a `data.Fix`: `number`, `title` of its heading, `symptom`, `where`, `status` of its row in
-  the table of docs/FIXES.md).
-  `data.expect`, `expect_equal`, `expect_count`, `DataMismatch`, `fid(formkey)`, `formkey(id)`, `edid(record)`.
-- `swf`: `Movie` (`exports`, `get`, `kind`, `imports`, `ROOT`), `walk(movie, cid, frame)`, `find(movie, cid, path,
-  frame)`, `render(movie, cid, height, frame, cx)`, `render_at(movie, cid, px_per_px, frame, matrix, cx)`,
-  `text_mask`. Explore a movie: `python -I tools/visuals/swf.py work/game-assets/interface/dialoguemenu.swf root`
-  prints the stage tree with instance names, positions and text fields (font, size, colour, alignment).
-
-Fonts: `UI` (Futura Condensed: `$EverywhereMediumFont`, the menus' text), `BOLD` (its bold face:
-`$EverywhereBoldFont`, titles), `LIGHT` (Futura Condensed Light: `$EverywhereFont`, `$DialogueFont`), `BOOK`
-(SkyrimBooks_Gaelic), `HAND` (SkyrimBooks_Handwritten_Bold), `CONSOLE` (Consolas, the console). A text field's
-fontconfig alias gives its face: `game.font_for("$EverywhereBoldFont")`. The book faces have no `’ ” … — – •`: use `'`, `"`,
-`...`, `-` there. → ↔ ✓ ✗ ♪ are drawn shapes in every text face.
-
-## Palette
-
-| Name | RGB | Use |
-|---|---|---|
-| `BEFORE` | `#D55E00` (213, 94, 0) | what the bug does: Okabe-Ito vermillion, always with ✗ and "BEFORE" |
-| `AFTER` | `#009E73` (0, 158, 115) | what the patch does: Okabe-Ito bluish green, always with ✓ and "WITH THE FIX" |
-| `BEFORE_INK`, `AFTER_INK` | (168, 74, 0), (0, 116, 87) | the same, darker, for text on parchment |
-| `WHITE`, `GREY`, `DIM` | (236, 236, 232), (172, 174, 176), (118, 120, 122) | HUD text, secondary, disabled |
-| `DARK` | (8, 10, 12) | panels, halos, shades |
-| `FRAME` | (200, 200, 196) | thin borders, frames and dividers on dark backgrounds, with an alpha |
-| `INK`, `INK_DIM`, `RED_INK`, `BLUE_INK` | (40, 30, 22), (92, 76, 58), (128, 32, 20), (28, 62, 92) | inks of the game's notes (parchment diagrams) |
-| `PAPER` | (255, 248, 230) | light paper, with an alpha, for plates and boxes on the parchment |
-| `BLOOD` | (150, 26, 30) | gothic accent; never stands for BEFORE |
-| `CASTLE_GLOW` | (235, 70, 60, 200) | halo of the castle's map marker |
-
-## Checks
-
-- `GameAssets castle` stops on a contradiction with `docs/FIXES.md` (see Steps). `world` stops on seams in the heightmap.
-- `data.expect*`, `Castle` lookups (exactly one match, else `DataMismatch`), `Sources.psc/literal/doc/readme/fix`: an
-  image that shows a string, FormID or count the data does not hold stops the build.
-- A missing glyph is an error; an unknown map-marker type is an error (`terrain.MARKER_EXPORTS`).
-- `build.py` checks `NAME` (= file stem), `SIZE` (= rendered size) and `STAMP` (a bool) of every module.
-- `terrain.castle_marker` (every image showing the castle) checks that its map marker comes from `DraculasCastle.esp`,
-  is named "Castle Dracula", has the type CastleKarstaag and stands in Tamriel.
-- Map-marker glyphs (`terrain.map_icon`) are only the location icons of `map.swf`; console-controller button icons
-  (`360_`, `ps3_`, `ps5_`, `nx_`) are not extracted.
+1. Assert what an image shows: quoted lines, FormIDs and counts through a lookup of the data, claims through
+   `assets.src.doc`. A mismatch stops the build.
+2. A caption says what the place is and what the patch changes.
+3. `STAMP = True` on every image made from a render. No logo of the game, its publisher or Konami.
+4. BEFORE / WITH THE FIX always as `Canvas.tag`: colour (Okabe-Ito vermillion and bluish green), sign and words.
+5. Open the image before calling it done; add its row to `docs/images/CREDITS.md` and to the table above.
 
 ## Reproducibility
 
-Byte-deterministic: two runs on the same game files and plugins with the same Pillow and numpy produce identical
-PNGs (Python 3.13, Pillow 13.0.0, numpy 2.5.5, Skyrim SE 1.7.104, Dracula's Castle v2b). JSON is sorted by FormKey. build.py prints the
-SHA-256 of each PNG.
+`build.py` is byte-deterministic for given views and prints the SHA-256 of each image. The renders are not: Cycles and its
+denoiser depend on the graphics card and driver. Reference set-up: Blender 5.1.2, PyNifly 30.4.0, Python 3.13, Pillow
+13.0.0, numpy 2.5.5, Skyrim SE 1.7.104, Dracula's Castle v2b.
 
 Credits and licensing of the images: [`docs/images/CREDITS.md`](../../docs/images/CREDITS.md).

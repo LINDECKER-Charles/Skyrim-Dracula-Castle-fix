@@ -5,8 +5,8 @@ La page Nexus n'est **pas créée**. Détail des champs : `README.md`.
 ## 1. Captures
 
 - [ ] Prendre les captures de la liste de `screenshots.md` (1920x1080, `tm` pour le décor).
-- [ ] Remplacer les illustrations par les captures prises : fichiers de `docs/images/`, légendes sans le préfixe « Illustration: », mêmes noms ou description et galerie à jour.
-- [ ] Si le plugin, les scripts ou les visuels ont changé : regénérer les images (`tools/visuals/`), relire chaque PNG.
+- [ ] Remplacer les rendus par les captures prises : fichiers de `docs/images/`, légendes sans le préfixe « Illustration: », mêmes noms ou description et galerie à jour.
+- [ ] Si le plugin, les scripts ou les visuels ont changé : regénérer les images (`tools/visuals/`), relire chaque image.
 
 ## 2. Textes
 
@@ -22,6 +22,7 @@ La page Nexus n'est **pas créée**. Détail des champs : `README.md`.
 
 ## 4. Page Nexus
 
+- [ ] **D'abord** écrire à ayrasci (`author-message.md`, brouillon à envoyer soi-même) : les images montrent son mod. Remplacer les images si la réponse est non.
 - [ ] Créer la page (Skyrim Special Edition, catégorie *Patches*, contenu adulte non), champs de `README.md`.
 - [ ] Résumé, description (éditeur en BBCode), requirements, permissions et crédits, tags, changelog.
 - [ ] Images : couverture en premier, ordre et légendes de `screenshots.md`.
@@ -34,6 +35,6 @@ La page Nexus n'est **pas créée**. Détail des champs : `README.md`.
 
 ## 5. Après publication
 
-- [ ] Prévenir ayrasci par courtoisie, une fois la page créée (`author-message.md`, brouillon à envoyer soi-même).
+- [ ] Envoyer à ayrasci le lien de la page Nexus.
 - [ ] Surveiller les onglets *Bugs* et *Posts* les premiers jours, répondre en renvoyant au post épinglé.
 - [ ] Noter les problèmes récurrents pour une 1.0.1.

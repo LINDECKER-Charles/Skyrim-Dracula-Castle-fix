@@ -33,11 +33,8 @@ original scripts leaked into existing saves. It is described under the fixes it 
 
 ## 1. A familiar will not leave when dismissed
 
-![Illustration: “Wait for me at the castle” sends home the familiar you are talking to.](images/illustration-familiar-dismiss.png)
-*Illustration: “Wait for me at the castle” sends home the familiar you are talking to.*
-
-![One follower slot for four familiars: why Scourge would not leave, and what changed.](images/familiar-alias.png)
-*One follower slot for four familiars: why Scourge would not leave, and what changed.*
+![Illustration: “Wait for me at the castle” now sends home the familiar you are talking to.](images/scourge-dismissal.jpg)
+*Illustration: “Wait for me at the castle” now sends home the familiar you are talking to.*
 
 **Symptom.** "Wait for me at the castle" answers as if it worked, and the skeleton dog keeps following.
 
@@ -79,8 +76,8 @@ original scripts leaked into existing saves. It is described under the fixes it 
 
 ## 2. Constant portal noise around a familiar
 
-![The home script no longer replays the portal sound and teleport on every AI restart.](images/portal-loop.png)
-*The home script no longer replays the portal sound and teleport on every AI restart.*
+![Illustration: the throne room. Back home, a familiar no longer replays the portal on every AI restart.](images/throne-room.jpg)
+*Illustration: the throne room. Back home, a familiar no longer replays the portal on every AI restart.*
 
 **Symptom.** A familiar keeps playing the conjure-portal sound and snapping back into place.
 
@@ -105,8 +102,8 @@ five times: no portal sound.
 
 ## 3. A second familiar silently replaces the first
 
-![One follower slot for four familiars: why Scourge would not leave, and what changed.](images/familiar-alias.png)
-*One follower slot for four familiars: why Scourge would not leave, and what changed.*
+![Illustration: Pazuzu. Recruiting him while Scourge follows you now sends Scourge home first.](images/pazuzu.jpg)
+*Illustration: Pazuzu. Recruiting him while Scourge follows you now sends Scourge home first.*
 
 **Cause (confirmed).** The castle has one `Animal` alias for its four familiars. Recruiting a second one forces the
 alias onto it; the first keeps its teammate flag and follows with no castle dialogue to dismiss it.
@@ -120,8 +117,8 @@ alias onto it; the first keeps its teammate flag and follows with no castle dial
 
 ## 4. Castle guards cannot wait and never go home
 
-![Illustration: castle guards offer “Stay here for a bit.” again.](images/illustration-guard-dialogue.png)
-*Illustration: castle guards offer “Stay here for a bit.” again.*
+![Illustration: the castle guards offer “Stay here for a bit.” again.](images/castle-guards.jpg)
+*Illustration: the castle guards offer “Stay here for a bit.” again.*
 
 **Symptoms.** The friendly castle guards never offer "Stay here for a bit." (so "Let's go" never shows either); once
 dismissed they stand wherever they were left.
@@ -148,8 +145,11 @@ and come back: the guard is at its post (`prid xx299D48`, `getdistance xx20C429`
 
 ## 5. Enemies keep coming back in the player home
 
-![The five enemies that survived the Count's death now vanish with the others.](images/castle-enemies-map.png)
-*The five enemies that survived the Count's death now vanish with the others.*
+![Illustration: the Count in his quarters. His death clears the castle of its enemies.](images/count.jpg)
+*Illustration: the Count in his quarters. His death clears the castle of its enemies.*
+
+![Illustration: the spider cave after the Count's death, before and with the fix (its spiders, kept on purpose, are out of frame).](images/spider-cave.jpg)
+*Illustration: the spider cave after the Count's death, before and with the fix (its spiders, kept on purpose, are out of frame).*
 
 **Symptom.** After the Count is killed, enemies still respawn inside the castle, including giants named
 "Castle Guard" that fight the player's party.
@@ -178,8 +178,8 @@ in the cave; spiders still there.
 
 ## 6. Followers fight the castle residents
 
-![Residents and your followers are now allies (partly a hypothesis).](images/residents-factions.png)
-*Residents and your followers are now allies (partly a hypothesis).*
+![Illustration: the great hall. Its residents and your followers are now allies (partly a hypothesis).](images/great-hall.jpg)
+*Illustration: the great hall. Its residents and your followers are now allies (partly a hypothesis).*
 
 **Symptom.** Followers and residents start fighting; the whole hall joins in.
 
@@ -210,8 +210,8 @@ To stop a running brawl: `prid <resident>`, `stopcombat`, `stopcombatalarm`.
 
 ## 7. Castle music in every dungeon, or no music at all
 
-![The organ no longer leaks the castle music into every dungeon.](images/music-leak-map.png)
-*The organ no longer leaks the castle music into every dungeon.*
+![Illustration: the organ no longer leaks the castle music into every dungeon.](images/organ.jpg)
+*Illustration: the organ no longer leaks the castle music into every dungeon.*
 
 **Cause (confirmed).** `HO20_CastleOrganScript` pushes music types on the global music stack and never pops them:
 `_NONE` (silences all music) while the organ plays, then `HO20_CastleEntrance` (priority 50), which then plays in every
@@ -230,9 +230,6 @@ dungeon of the game.
 
 ## 8. Leo Belmont: dismiss on an empty follower slot
 
-![Illustration: Leo Belmont, the travel skull, Ichigato's loot and the paired zombies.](images/small-fixes.png)
-*Illustration: Leo Belmont, the travel skull, Ichigato's loot and the paired zombies.*
-
 **Cause (confirmed).** `HO20_KatsController.DismissFollower` has the same `None.IsDead() == False` flaw as
 [1](#1-a-familiar-will-not-leave-when-dismissed).
 
@@ -246,8 +243,8 @@ once, `getplayerteammate` on him is 0.
 
 ## 9. Smaller script fixes
 
-![Illustration: Leo Belmont, the travel skull, Ichigato's loot and the paired zombies.](images/small-fixes.png)
-*Illustration: Leo Belmont, the travel skull, Ichigato's loot and the paired zombies.*
+![Illustration: the travel skull, whose “Back” button reopens the travel menu.](images/travel-skull.jpg)
+*Illustration: the travel skull, whose “Back” button reopens the travel menu.*
 
 - `HO20_SkullScript`: the "Back" button of the travel skull's city menu showed the main menu without handling the
   choice, a dead end; it now reopens the travel menu.
@@ -261,8 +258,8 @@ once, `getplayerteammate` on him is 0.
 
 ## 10. "Two references" for the skeleton dog
 
-![Illustration: one Scourge, two IDs — base NPC 2B85C2, placed reference 2B85C3.](images/illustration-console-scourge.png)
-*Illustration: one Scourge, two IDs — base NPC 2B85C2, placed reference 2B85C3.*
+![Illustration: one Scourge, two IDs: base NPC 2B85C2, placed reference 2B85C3.](images/scourge.jpg)
+*Illustration: one Scourge, two IDs: base NPC 2B85C2, placed reference 2B85C3.*
 
 There is exactly one Scourge in the game, reference **[2B85C3]**. Its base NPC is **[2B85C2]**: the "neighbouring" ID
 the console shows with `help scourge`, which `prid` refuses. Clicking in the crowded throne room also lands on the

@@ -1,13 +1,9 @@
-"""Interface pieces of the illustrations of the dialogue menu, the console and the HUD (illustration-guard-dialogue,
-illustration-familiar-dismiss, illustration-console-scourge), drawn in a `kit.Window` of the stage.
+"""The game's dialogue menu, drawn in a `kit.Window` of the stage.
 
 - `dialogue_topics`: the topic list of dialoguemenu.swf (CenteredScrollingList, as its ActionScript lays it out on PC).
-- `console_history`, `console_entry`: the console's CommandHistory and CommandEntry fields (Consolas).
-- `hud_message`: one notification of the HUD (MessagesBlock > MessageText > tf1).
 - `offered`: the topics of a dialogue quest a subject is offered, from the conditions of dialogue.json and the quest's
   dialogue conditions (quests.json).
 """
-import math
 from dataclasses import dataclass, field
 
 import data
@@ -19,16 +15,10 @@ ROOT = swf.Movie.ROOT
 LIST = "DialogueMenu_mc.TopicListHolder"
 ENTRY = LIST + ".List_mc.Entry{}"
 PANEL = LIST + ".ListPanel"
-SUBTITLE = "DialogueMenu_mc.SubtitleText"
 # CenteredScrollingList.SetEntry (DoAction bytecode of dialoguemenu.swf): on PC (iPlatform 0) an entry's _alpha is
 # 100 when it is the selected entry, else 60. SetEntryText: textColor 0xFFFFFF for a new topic, 0x606060 once said.
 SELECTED_ALPHA, OTHER_ALPHA = 255, round(255 * 0.60)
 NEW_TOPIC = (255, 255, 255)
-
-# console.swf
-CONSOLE = "#1.#1"
-# hudmenu.swf
-MESSAGES = "HUDMovieBaseInstance.MessagesBlock"
 
 
 # ---------------------------------------------------------------- dialogue menu
@@ -65,47 +55,6 @@ def dialogue_topics(window, lines, selected, panel=True):
         boxes.append(window.field(f, s, colour=NEW_TOPIC, alpha=SELECTED_ALPHA if i == selected else OTHER_ALPHA))
         rows.append(f)
     return boxes, rows
-
-
-def entry_field(game, row):
-    """Text field of the row-th entry below the centre one (0: the centre row)."""
-    return game.text_field("dialoguemenu", ENTRY.format(centre_entry(game) + row) + ".textField")
-
-
-def subtitle(window, s):
-    """The speaker's line in the dialogue menu's SubtitleText."""
-    return window.field(window.game.text_field("dialoguemenu", SUBTITLE), s)
-
-
-# ---------------------------------------------------------------- console
-def console_background(window):
-    window.place("console", CONSOLE + ".Background")
-
-
-def console_history(window, lines, first_line=0):
-    """Lines of CommandHistory (grey Consolas 18, letter spacing 2), from line `first_line` of the field."""
-    f = window.game.text_field("console", CONSOLE + ".CommandHistory")
-    capacity = math.floor((f.height - 4) * f.scale * window.k / window.line_height(f) + 1e-6)
-    data.expect(first_line + len(lines) <= capacity, f"console history: {first_line + len(lines)} lines, "
-                                                     f"the field shows {capacity}")
-    return [window.field(f, s, first_line + i) for i, s in enumerate(lines)]
-
-
-def console_entry(window, s):
-    """The command being typed in CommandEntry (white Consolas 20, letter spacing 1)."""
-    return window.field(window.game.text_field("console", CONSOLE + ".CommandEntry"), s)
-
-
-# ---------------------------------------------------------------- HUD
-def hud_message(window, s):
-    """A notification as the HUD shows it: MessageText's tf1 (white, letter spacing 0.8) at the top of
-    MessagesBlock, where the first message of the block appears."""
-    game = window.game
-    hud = game.movie("hudmenu")
-    _, block = swf.find(hud, ROOT, MESSAGES)
-    f = game.text_field("hudmenu", "TextFieldClip.tf1", hud.exports["MessageText"],
-                        (block.tx / swf.TWIPS, block.ty / swf.TWIPS))
-    return window.field(f, s)
 
 
 # ---------------------------------------------------------------- dialogue conditions

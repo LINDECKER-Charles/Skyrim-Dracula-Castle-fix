@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/banner.png" alt="Dracula's Castle Fix : dix correctifs pour Dracula's Castle d'ayrasci" width="100%"></p>
+<p align="center"><img src="docs/images/banner.jpg" alt="Dracula's Castle Fix : dix correctifs pour Dracula's Castle d'ayrasci" width="100%"></p>
 
 # Dracula's Castle Fix
 
@@ -28,13 +28,13 @@ publiée.
 - Fonctionne avec ou sans Nether's Follower Framework (NFF). Il est détecté en douceur à l'exécution : aucun master
   dessus.
 - Compatible USSEP : aucune faction ni aucun record vanilla n'est surchargé.
-- Plugin ESL avec un en-tête 1.70 : Skyrim SE 1.5.97 et 1.6.x / AE. Son seul nouveau record est dans la plage
+- Plugin ESL avec un en-tête 1.70 : Skyrim SE 1.5.97, 1.6.x / AE et 1.7.x. Son seul nouveau record est dans la plage
   `0x800`-`0xFFF`, lue par toutes les versions du jeu.
 
 ## Ce qu'il corrige
 
-![Les dix correctifs en un coup d'œil.](docs/images/fixes-overview.png)
-*Les dix correctifs en un coup d'œil.*
+![Illustration : les dix correctifs en un coup d'œil.](docs/images/fixes-overview.jpg)
+*Illustration : les dix correctifs en un coup d'œil.*
 
 « Confirmé » signifie que la cause est établie à partir des données du plugin ou des scripts. « Hypothèse » désigne un
 contributeur plausible que les données seules n'établissent pas.
@@ -73,8 +73,8 @@ Dracula's Castle.
 
 ## Sauvegardes existantes
 
-![Les sauvegardes existantes sont réparées à chaque chargement.](docs/images/existing-saves.png)
-*Les sauvegardes existantes sont réparées à chaque chargement.*
+![Illustration : l'entrée du château. Les sauvegardes existantes sont réparées à chaque chargement.](docs/images/entrance.jpg)
+*Illustration : l'entrée du château. Les sauvegardes existantes sont réparées à chaque chargement.*
 
 Le patch peut être ajouté en cours de partie. À chaque chargement, une quête de maintenance :
 
@@ -84,8 +84,8 @@ Le patch peut être ajouté en cours de partie. À chaque chargement, une quête
 
 ### Réparer Scourge, le chien squelette
 
-![Illustration : un seul Scourge, deux ID : PNJ de base 2B85C2, référence placée 2B85C3.](docs/images/illustration-console-scourge.png)
-*Illustration : un seul Scourge, deux ID — PNJ de base 2B85C2, référence placée 2B85C3.*
+![Illustration : un seul Scourge, deux ID : PNJ de base 2B85C2, référence placée 2B85C3.](docs/images/scourge.jpg)
+*Illustration : un seul Scourge, deux ID : PNJ de base 2B85C2, référence placée 2B85C3.*
 
 Pour une sauvegarde où Scourge était bloqué, ou désactivé depuis la console. Remplacez `xx` par l'index de
 `DraculasCastle.esp` (onglet Plugins de MO2, colonne *Mod Index*).
@@ -111,8 +111,9 @@ Vérifiez d'abord que le patch est chargé : dans l'onglet *Conflicts* de MO2, �
 fichiers `HO20_*.pex` de Dracula's Castle ; en jeu, `sqv DCF_MaintenanceQuest` montre la quête en cours avec son alias
 `Player` rempli. Sans cela, un test raté ne dit rien des correctifs.
 
-Chaque correctif de [docs/FIXES.fr.md](docs/FIXES.fr.md) se termine par un protocole **Test** à suivre en jeu (correctifs
-1 à 8).
+Sur Skyrim SE 1.7.104, le patch se charge, sa quête de maintenance tourne et le journal Papyrus ne montre aucune erreur
+de ses scripts. Chaque correctif de [docs/FIXES.fr.md](docs/FIXES.fr.md) se termine par un protocole **Test** à suivre
+en jeu (correctifs 1 à 8).
 
 Signalez un problème avec le
 [gabarit d'issue](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/issues/new/choose), en joignant votre
@@ -134,9 +135,9 @@ bEnableLogging=1
 
 ## Images
 
-Les images de ce dépôt sont des illustrations tirées des fichiers du jeu et des données du plugin, pas des captures en
-jeu. Sources et crédits : [docs/images/CREDITS.md](docs/images/CREDITS.md). Le
-brouillon de la page Nexus (description, légendes, liste de captures) est dans [docs/nexus/](docs/nexus/).
+Les images de ce dépôt sont des rendus, pas des captures en jeu : le château et ses habitants, assemblés dans Blender à partir des fichiers du jeu et de Dracula's Castle, aux positions que fixent les
+plugins. Sources et crédits : [docs/images/CREDITS.md](docs/images/CREDITS.md). Le brouillon de la page Nexus
+(description, légendes, liste de captures) est dans [docs/nexus/](docs/nexus/).
 
 ## Compiler depuis les sources
 

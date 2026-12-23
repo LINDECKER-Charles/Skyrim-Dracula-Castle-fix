@@ -99,7 +99,7 @@ internal static class World
 
     // VHGT: an offset, then 33x33 signed deltas; the first delta of a row continues the previous row's first height.
     // Heights are in units of 8 game units. Index [x, y], y = 0 on the south edge.
-    private static float[,] Decode(ILandscapeVertexHeightMapGetter vhgt)
+    public static float[,] Decode(ILandscapeVertexHeightMapGetter vhgt)
     {
         var map = vhgt.HeightMap;
         var result = new float[33, 33];

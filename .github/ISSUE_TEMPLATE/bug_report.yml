@@ -46,6 +46,7 @@ body:
       options:
         - "1.5.97"
         - 1.6.x (AE)
+        - 1.7.x
         - Other
   - type: dropdown
     id: manager

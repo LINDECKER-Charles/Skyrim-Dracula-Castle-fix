@@ -34,11 +34,8 @@ correctifs qu'elle complète.
 
 ## 1. Un familier ne part pas quand on le renvoie
 
-![Illustration : « Wait for me at the castle » renvoie chez lui le familier à qui l'on parle.](images/illustration-familiar-dismiss.png)
-*Illustration : « Wait for me at the castle » renvoie chez lui le familier à qui l'on parle.*
-
-![Un seul emplacement de compagnon pour quatre familiers : pourquoi Scourge ne partait pas, et ce qui change.](images/familiar-alias.png)
-*Un seul emplacement de compagnon pour quatre familiers : pourquoi Scourge ne partait pas, et ce qui change.*
+![Illustration : « Wait for me at the castle » renvoie désormais chez lui le familier à qui l'on parle.](images/scourge-dismissal.jpg)
+*Illustration : « Wait for me at the castle » renvoie désormais chez lui le familier à qui l'on parle.*
 
 **Symptôme.** « Wait for me at the castle » répond comme si cela avait fonctionné, et le chien squelette continue de
 suivre.
@@ -83,8 +80,8 @@ suivre.
 
 ## 2. Bruit de portail permanent autour d'un familier
 
-![Le script de retour ne rejoue plus le son de portail ni la téléportation à chaque redémarrage de l'IA.](images/portal-loop.png)
-*Le script de retour ne rejoue plus le son de portail ni la téléportation à chaque redémarrage de l'IA.*
+![Illustration : la salle du trône. Rentré chez lui, un familier ne rejoue plus le portail à chaque redémarrage de l'IA.](images/throne-room.jpg)
+*Illustration : la salle du trône. Rentré chez lui, un familier ne rejoue plus le portail à chaque redémarrage de l'IA.*
 
 **Symptôme.** Un familier rejoue sans cesse le son du portail d'invocation et se replace d'un coup.
 
@@ -111,8 +108,8 @@ puis `evp` cinq fois : aucun son de portail.
 
 ## 3. Un deuxième familier remplace le premier sans rien dire
 
-![Un seul emplacement de compagnon pour quatre familiers : pourquoi Scourge ne partait pas, et ce qui change.](images/familiar-alias.png)
-*Un seul emplacement de compagnon pour quatre familiers : pourquoi Scourge ne partait pas, et ce qui change.*
+![Illustration : Pazuzu. Le recruter pendant que Scourge vous suit renvoie désormais d'abord Scourge chez lui.](images/pazuzu.jpg)
+*Illustration : Pazuzu. Le recruter pendant que Scourge vous suit renvoie désormais d'abord Scourge chez lui.*
 
 **Cause (confirmée).** Le château n'a qu'un alias `Animal` pour ses quatre familiers. Recruter un deuxième force l'alias
 sur lui ; le premier garde son drapeau de coéquipier et continue de suivre, sans dialogue du château pour le renvoyer.
@@ -127,7 +124,7 @@ sur lui ; le premier garde son drapeau de coéquipier et continue de suivre, san
 
 ## 4. Les gardes du château ne peuvent pas attendre et ne rentrent jamais
 
-![Illustration : les gardes du château proposent de nouveau « Stay here for a bit. ».](images/illustration-guard-dialogue.png)
+![Illustration : les gardes du château proposent de nouveau « Stay here for a bit. ».](images/castle-guards.jpg)
 *Illustration : les gardes du château proposent de nouveau « Stay here for a bit. ».*
 
 **Symptômes.** Les gardes amicaux du château ne proposent jamais « Stay here for a bit. » (donc « Let's go » non plus) ;
@@ -156,8 +153,11 @@ loin, partez et revenez : le garde est à son poste (`prid xx299D48`, `getdistan
 
 ## 5. Les ennemis reviennent dans la demeure du joueur
 
-![Les cinq ennemis qui survivaient à la mort du Comte disparaissent désormais avec les autres.](images/castle-enemies-map.png)
-*Les cinq ennemis qui survivaient à la mort du Comte disparaissent désormais avec les autres.*
+![Illustration : le Comte dans ses quartiers. Sa mort vide le château de ses ennemis.](images/count.jpg)
+*Illustration : le Comte dans ses quartiers. Sa mort vide le château de ses ennemis.*
+
+![Illustration : la grotte aux araignées après la mort du Comte, avant et avec le correctif (ses araignées, gardées exprès, sont hors champ).](images/spider-cave.jpg)
+*Illustration : la grotte aux araignées après la mort du Comte, avant et avec le correctif (ses araignées, gardées exprès, sont hors champ).*
 
 **Symptôme.** Après la mort du Comte, des ennemis réapparaissent encore dans le château, dont des géants nommés
 « Castle Guard » qui combattent le groupe du joueur.
@@ -188,8 +188,8 @@ tours, ni géant dans la grotte ; les araignées sont toujours là.
 
 ## 6. Les compagnons se battent contre les résidents du château
 
-![Les résidents et vos compagnons sont désormais alliés (en partie une hypothèse).](images/residents-factions.png)
-*Les résidents et vos compagnons sont désormais alliés (en partie une hypothèse).*
+![Illustration : la grande salle. Ses résidents et vos compagnons sont désormais alliés (en partie une hypothèse).](images/great-hall.jpg)
+*Illustration : la grande salle. Ses résidents et vos compagnons sont désormais alliés (en partie une hypothèse).*
 
 **Symptôme.** Les compagnons et les résidents se mettent à se battre ; toute la salle s'en mêle.
 
@@ -222,8 +222,8 @@ se retournent pas contre le groupe. Pour arrêter une bagarre en cours : `prid <
 
 ## 7. Musique du château dans tous les donjons, ou plus de musique du tout
 
-![L'orgue ne fait plus déborder la musique du château dans tous les donjons.](images/music-leak-map.png)
-*L'orgue ne fait plus déborder la musique du château dans tous les donjons.*
+![Illustration : l'orgue ne fait plus déborder la musique du château dans tous les donjons.](images/organ.jpg)
+*Illustration : l'orgue ne fait plus déborder la musique du château dans tous les donjons.*
 
 **Cause (confirmée).** `HO20_CastleOrganScript` empile des types de musique sur la pile de musique globale et ne les
 retire jamais : `_NONE` (coupe toute la musique) pendant que l'orgue joue, puis `HO20_CastleEntrance` (priorité 50),
@@ -243,9 +243,6 @@ donjon joue.
 
 ## 8. Leo Belmont : renvoi sur un emplacement de compagnon vide
 
-![Illustration : Leo Belmont, le crâne de voyage, le butin d'Ichigato et les zombies appariés.](images/small-fixes.png)
-*Illustration : Leo Belmont, le crâne de voyage, le butin d'Ichigato et les zombies appariés.*
-
 **Cause (confirmée).** `HO20_KatsController.DismissFollower` a le même défaut `None.IsDead() == False` que
 [1](#1-un-familier-ne-part-pas-quand-on-le-renvoie).
 
@@ -259,8 +256,8 @@ téléporte une fois, `getplayerteammate` sur lui vaut 0.
 
 ## 9. Petits correctifs de scripts
 
-![Illustration : Leo Belmont, le crâne de voyage, le butin d'Ichigato et les zombies appariés.](images/small-fixes.png)
-*Illustration : Leo Belmont, le crâne de voyage, le butin d'Ichigato et les zombies appariés.*
+![Illustration : le crâne de voyage, dont le bouton « Back » rouvre le menu de voyage.](images/travel-skull.jpg)
+*Illustration : le crâne de voyage, dont le bouton « Back » rouvre le menu de voyage.*
 
 - `HO20_SkullScript` : le bouton « Back » du menu des villes du crâne de voyage affichait le menu principal sans gérer
   le choix, une impasse ; il rouvre maintenant le menu de voyage.
@@ -274,8 +271,8 @@ téléporte une fois, `getplayerteammate` sur lui vaut 0.
 
 ## 10. Les "deux références" du chien squelette
 
-![Illustration : un seul Scourge, deux ID — PNJ de base 2B85C2, référence placée 2B85C3.](images/illustration-console-scourge.png)
-*Illustration : un seul Scourge, deux ID — PNJ de base 2B85C2, référence placée 2B85C3.*
+![Illustration : un seul Scourge, deux ID : PNJ de base 2B85C2, référence placée 2B85C3.](images/scourge.jpg)
+*Illustration : un seul Scourge, deux ID : PNJ de base 2B85C2, référence placée 2B85C3.*
 
 Il n'y a qu'un seul Scourge dans le jeu, la référence **[2B85C3]**. Son NPC de base est **[2B85C2]** : l'ID « voisin »
 que la console affiche avec `help scourge`, et que `prid` refuse. Cliquer dans la salle du trône bondée tombe aussi sur

@@ -8,6 +8,10 @@ using GameAssets;
 //                                             order up to DraculasCastle.esp
 //   castle  [--game DIR] --out DIR            cells, dialogue, factions, quests and messages of DraculasCastle.esp,
 //                                             before and after DraculasCastleFix.esp
+//   scene   [--game DIR] --out DIR --place EDITORID [--area X,Y,RADIUS] [MARKER...]
+//                                             a cell, or cells of a worldspace, as the engine assembles them: references,
+//                                             lights, actors, landscape, with their meshes and textures; the enable
+//                                             markers given (object IDs of DraculasCastle.esp) count as enabled
 // Without --game, the game folder is the one the patcher detects (its `env` command). --plugin FILE and --patch FILE
 // override DraculasCastle.esp (default: work/original/, else the MO2 mod folder) and DraculasCastleFix.esp (dist/).
 
@@ -25,6 +29,8 @@ try
         "extract" => Archives.Extract(at.Data, options.RequireOut("extract"), options.Patterns),
         "world" => World.Export(at.Data, at.OriginalPlugin, options.RequireOut("world")),
         "castle" => Castle.Export(at.Data, at.OriginalPlugin, at.Patch, options.RequireOut("castle")),
+        "scene" => Scene.Export(at.Data, at.OriginalPlugin, at.Patch, at.ModFolder, options.RequireOut("scene"),
+            options.RequirePlace(), options.ParseArea(), options.Patterns),
         _ => throw new UsageException($"unknown command: {args[0]}"),
     };
 }
@@ -32,6 +38,7 @@ catch (UsageException e)
 {
     Console.Error.WriteLine(e.Message);
     Console.Error.WriteLine("usage: GameAssets list [REGEX] | extract --out DIR REGEX... | world --out DIR | castle --out DIR"
+        + " | scene --out DIR --place EDITORID [--area X,Y,RADIUS] [MARKER...]"
         + "  [--game DIR] [--plugin DraculasCastle.esp] [--patch DraculasCastleFix.esp]");
     return 2;
 }
