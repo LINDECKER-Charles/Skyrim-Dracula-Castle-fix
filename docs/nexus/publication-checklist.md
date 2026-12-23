@@ -26,13 +26,13 @@ La page Nexus est **en brouillon, non publiée**. Détail des champs : `README.m
 - [x] Résumé, description (éditeur en BBCode), requirements, permissions et crédits, tags, changelog.
 - [x] Images : en-tête `nexus-header.jpg`, couverture en premier, ordre et légendes de `screenshots.md`.
 - [x] Envoyer `DraculasCastleFix-1.0.0.zip` en fichier principal ; description de `file-description.txt`.
-- [ ] Donation Points désactivés pour ce mod ; réponse « Third-party content » (`permissions.md`).
-- [ ] Créer le post épinglé (`sticky-post.bbcode`).
+- [x] Donation Points désactivés pour ce mod ; réponse « Third-party content » (`permissions.md`).
 - [ ] Publier depuis un onglet de navigateur ordinaire, relire la page en ligne : liens, spoilers, images, `{{` oubliés.
-- [ ] Reporter `page`, `modId` et `fileId` dans `release/nexus.json`, puis relancer `check`.
+- [x] Reporter `page`, `modId` et `fileId` dans `release/nexus.json`, puis relancer `check`.
 - [ ] Ajouter le lien de la page Nexus aux README du dépôt.
 
 ## 5. Après publication
 
+- [ ] Créer le post épinglé (`sticky-post.bbcode`) : Nexus verrouille les commentaires d'une page non publiée.
 - [ ] Surveiller les onglets *Bugs* et *Posts* les premiers jours, répondre en renvoyant au post épinglé.
 - [ ] Noter les problèmes récurrents pour une 1.0.1.
