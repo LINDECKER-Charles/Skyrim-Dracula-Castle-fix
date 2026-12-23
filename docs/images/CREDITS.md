@@ -7,7 +7,7 @@ repository (the Papyrus sources of `src/Papyrus/`, `docs/FIXES.md`).
 
 **Images that imitate the game's interface are illustrations, not screenshots.** Each one says so in a corner
 ("Illustration rendered from the game files — not an in-game screenshot"). They lay out the game's interface pieces by
-hand around the patch's data; they prove nothing about the patch's behaviour in game, which is tested separately.
+hand around the patch's data.
 
 No file of the game or of Dracula's Castle is in this repository, not even in extracted or converted form: the
 generator copies what it needs into the gitignored `work/game-assets/`, and only the rendered PNGs are versioned. The

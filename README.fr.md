@@ -17,7 +17,7 @@ plus des scripts Papyrus recompilés. Aucun asset du mod d'origine n'est redistr
 
 Téléchargez `DraculasCastleFix-<version>.zip` (et `SHA256SUMS.txt`) dans les
 [releases](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases). La version 1.0.0 n'est pas encore
-publiée : elle attend les tests en jeu.
+publiée.
 
 ## Fonctionnalités
 
@@ -37,7 +37,7 @@ publiée : elle attend les tests en jeu.
 *Les dix correctifs en un coup d'œil.*
 
 « Confirmé » signifie que la cause est établie à partir des données du plugin ou des scripts. « Hypothèse » désigne un
-contributeur plausible qu'on n'a pas pu reproduire hors du jeu.
+contributeur plausible que les données seules n'établissent pas.
 
 - [Un familier ne part pas quand on le renvoie](docs/FIXES.fr.md#1-un-familier-ne-part-pas-quand-on-le-renvoie) : le renvoi
   agissait sur un alias partagé, pas sur l'animal à qui on parle. Confirmé.
@@ -51,7 +51,7 @@ contributeur plausible qu'on n'a pas pu reproduire hors du jeu.
   cinq références hostiles n'avaient pas le parent d'activation lié à la mort du Comte. Confirmé.
 - [Les compagnons se battent contre les résidents du château](docs/FIXES.fr.md#6-les-compagnons-se-battent-contre-les-résidents-du-château) :
   factions, Norman et invocation du Bone Guard. **En partie une hypothèse** : les causes prises une à une sont
-  confirmées, mais qu'elles expliquent ensemble ce qui a été vu n'a pas pu être reproduit hors du jeu.
+  confirmées, mais les données seules n'établissent pas qu'elles expliquent ensemble ce qui a été vu.
 - [Musique du château dans tous les donjons, ou plus de musique du tout](docs/FIXES.fr.md#7-musique-du-château-dans-tous-les-donjons-ou-plus-de-musique-du-tout) :
   le script de l'orgue ne retirait jamais ses pushs de musique. Confirmé.
 - [Leo Belmont : renvoi sur un emplacement de compagnon vide](docs/FIXES.fr.md#8-leo-belmont--renvoi-sur-un-emplacement-de-compagnon-vide).
@@ -111,8 +111,8 @@ Vérifiez d'abord que le patch est chargé : dans l'onglet *Conflicts* de MO2, �
 fichiers `HO20_*.pex` de Dracula's Castle ; en jeu, `sqv DCF_MaintenanceQuest` montre la quête en cours avec son alias
 `Player` rempli. Sans cela, un test raté ne dit rien des correctifs.
 
-Rien n'a encore été testé en jeu : la release 1.0.0 attend ces tests. Chaque correctif de [docs/FIXES.fr.md](docs/FIXES.fr.md) se termine par un protocole **Test** à suivre en jeu (correctifs 1
-à 8).
+Chaque correctif de [docs/FIXES.fr.md](docs/FIXES.fr.md) se termine par un protocole **Test** à suivre en jeu (correctifs
+1 à 8).
 
 Signalez un problème avec le
 [gabarit d'issue](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/issues/new/choose), en joignant votre
@@ -135,7 +135,7 @@ bEnableLogging=1
 ## Images
 
 Les images de ce dépôt sont des illustrations tirées des fichiers du jeu et des données du plugin, pas des captures en
-jeu, tant que celles-ci ne sont pas prises. Sources et crédits : [docs/images/CREDITS.md](docs/images/CREDITS.md). Le
+jeu. Sources et crédits : [docs/images/CREDITS.md](docs/images/CREDITS.md). Le
 brouillon de la page Nexus (description, légendes, liste de captures) est dans [docs/nexus/](docs/nexus/).
 
 ## Compiler depuis les sources

@@ -15,8 +15,7 @@ leaking into every dungeon, and a few script bugs. It ships an ESL-flagged `Drac
 `DraculasCastle.esp`, plus recompiled Papyrus scripts. No asset of the original mod is redistributed.
 
 Download `DraculasCastleFix-<version>.zip` (and `SHA256SUMS.txt`) from the
-[releases](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases). Version 1.0.0 is not released yet:
-it awaits in-game testing.
+[releases](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases). Version 1.0.0 is not released yet.
 
 ## Features
 
@@ -35,7 +34,7 @@ it awaits in-game testing.
 *The ten fixes at a glance.*
 
 "Confirmed" means the cause is established from the plugin data or the scripts. "Hypothesis" is a plausible contributor
-that could not be reproduced outside the game.
+that the data alone does not establish.
 
 - [A familiar will not leave when dismissed](docs/FIXES.md#1-a-familiar-will-not-leave-when-dismissed): the dismissal
   acted on a shared alias, not on the pet spoken to. Confirmed.
@@ -48,8 +47,8 @@ that could not be reproduced outside the game.
 - [Enemies keep coming back in the player home](docs/FIXES.md#5-enemies-keep-coming-back-in-the-player-home): five
   hostile references missed the Count's-death enable parent. Confirmed.
 - [Followers fight the castle residents](docs/FIXES.md#6-followers-fight-the-castle-residents): factions, Norman and the
-  Bone Guard summon. **Partly a hypothesis**: the individual causes are confirmed, but that together they are what was
-  seen could not be reproduced outside the game.
+  Bone Guard summon. **Partly a hypothesis**: the individual causes are confirmed, but the data alone does not
+  establish that together they are what was seen.
 - [Castle music in every dungeon, or no music at all](docs/FIXES.md#7-castle-music-in-every-dungeon-or-no-music-at-all):
   the organ script never popped its music pushes. Confirmed.
 - [Leo Belmont: dismiss on an empty follower slot](docs/FIXES.md#8-leo-belmont-dismiss-on-an-empty-follower-slot).
@@ -107,7 +106,7 @@ First check that the patch is loaded: in MO2's *Conflicts* tab, "Dracula's Castl
 Dracula's Castle; in game, `sqv DCF_MaintenanceQuest` shows the quest running with its `Player` alias filled. Without
 that, a failed test says nothing about the fixes.
 
-Nothing has been tested in game yet: the 1.0.0 release waits for these tests. Each fix in [docs/FIXES.md](docs/FIXES.md) ends with a **Test** protocol to follow in game (fixes 1 to 8).
+Each fix in [docs/FIXES.md](docs/FIXES.md) ends with a **Test** protocol to follow in game (fixes 1 to 8).
 
 Report a problem with the
 [issue template](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/issues/new/choose), and attach your
@@ -129,7 +128,7 @@ bEnableLogging=1
 ## Images
 
 The pictures of this repository are illustrations drawn from the game's own files and from the plugin's data, not in-game
-screenshots, until those are taken. Sources and credits: [docs/images/CREDITS.md](docs/images/CREDITS.md). The draft of
+screenshots. Sources and credits: [docs/images/CREDITS.md](docs/images/CREDITS.md). The draft of
 the Nexus page (description, captions, shot list) is in [docs/nexus/](docs/nexus/).
 
 ## Building from source
