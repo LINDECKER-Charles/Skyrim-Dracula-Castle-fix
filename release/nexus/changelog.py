@@ -2,11 +2,14 @@
 
 CHANGELOG.md (Keep a Changelog) is the source, as for the notes of the GitHub release (`release/notes.ps1`). A version
 lists one line per bullet of its section. Headings, paragraphs and link definitions are left out; inline Markdown
-(links, code, bold) is reduced to its text. A section headed `## [x.y.z] - Unreleased` is accepted: nothing is
+(links, code, bold) is reduced to its text. The version sent to Nexus lists every version released since the highest one
+its file carries, newest first: a version that never reached Nexus is not lost. A section headed `## [x.y.z] - Unreleased` is accepted: nothing is
 released yet, and `unreleased_versions` lets the caller report it as a warning."""
 
 import re
 from pathlib import Path
+
+from .versions import version_key
 
 CHANGELOG = Path(__file__).resolve().parents[2] / ".github" / "CHANGELOG.md"
 SECTION = re.compile(r"## \[([^\]]+)\]")
@@ -63,3 +66,17 @@ def changes_of(changes, version):
     if not lines:
         raise ValueError(f"CHANGELOG.md lists no change under [{version}].")
     return lines
+
+
+def changelog_since(changes, previous, current):
+    """The lines of the versions in `(previous, current]`, newest first; those of `current` alone when either is not
+    an X.Y.Z version."""
+    changes_of(changes, current)
+    upper, lower = version_key(current), version_key(previous)
+    if upper is None or lower is None:
+        covered = [current]
+    else:
+        covered = sorted((version for version in changes
+                          if (key := version_key(version)) is not None and lower < key <= upper),
+                         key=version_key, reverse=True)
+    return "\n".join(line for version in covered for line in changes[version])
