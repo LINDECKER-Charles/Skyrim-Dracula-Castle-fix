@@ -5,11 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-23
 
 ### Fixed
 
-Details, evidence and in-game tests: [docs/FIXES.md](../docs/FIXES.md).
+Cause, evidence and test protocol of each fix:
+[docs/FIXES.md](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/blob/main/docs/FIXES.md).
 
 - "Wait for me at the castle" dismisses the familiar spoken to, even when the castle's follower slot is empty or held
   by another familiar; a familiar managed by another follower framework is left to it, with a notification.

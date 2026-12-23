@@ -15,7 +15,7 @@ leaking into every dungeon, and a few script bugs. It ships an ESL-flagged `Drac
 `DraculasCastle.esp`, plus recompiled Papyrus scripts. No asset of the original mod is redistributed.
 
 Download `DraculasCastleFix-<version>.zip` (and `SHA256SUMS.txt`) from the
-[releases](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases). Version 1.0.0 is not released yet.
+[releases](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases).
 
 ## Features
 
