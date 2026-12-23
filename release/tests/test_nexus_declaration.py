@@ -9,6 +9,8 @@ from release.tests.fixtures import DECLARATION as FIXTURE
 from release.tests.fixtures import CheckoutTestCase, write
 
 PAGE = "https://www.nexusmods.com/skyrimspecialedition/mods/1"
+# Nexus numbers a mod across games: the game id in the high 32 bits, the number of the page address in the low ones.
+SKYRIM_SE_GAME_ID = 1704
 
 
 class DeclarationTests(CheckoutTestCase):
@@ -21,15 +23,16 @@ class DeclarationTests(CheckoutTestCase):
         data["files"]["main"].update(changes)
         return data
 
-    def test_the_shipped_declaration_is_one_unpublished_file(self):
+    def test_the_shipped_declaration_is_one_file_of_the_mod_page(self):
         shipped = json.loads(DECLARATION.read_text(encoding="utf-8"))
-        self.assertEqual((shipped["page"], shipped["modId"]), (None, None))
+        number = int(shipped["page"].rsplit("/", 1)[1])
+        self.assertEqual(int(shipped["modId"]), (SKYRIM_SE_GAME_ID << 32) + number)
         self.assertEqual(list(shipped["files"]), ["main"])
-        self.assertIsNone(shipped["files"]["main"]["fileId"])
+        self.assertTrue(shipped["files"]["main"]["fileId"].isdecimal())
         self.assertEqual(shipped["files"]["main"]["displayName"], "Dracula's Castle Fix")
         self.assertEqual(shipped["files"]["main"]["archiveName"], "DraculasCastleFix-{version}.zip")
         self.assertEqual(shipped["files"]["main"]["description"], "docs/nexus/file-description.txt")
-        self.assertTrue(ROOT.joinpath("release/nexus.json").is_file())
+        self.assertEqual(read_declarations(DECLARATION, ROOT)["main"].page, shipped["page"])
 
     def test_names_the_archive_and_the_file(self):
         main = self.declare(FIXTURE)

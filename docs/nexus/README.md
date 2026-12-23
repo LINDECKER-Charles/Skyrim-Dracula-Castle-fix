@@ -74,6 +74,5 @@ n'est pas le rendu de Nexus : l'éditeur du site reste le dernier contrôle. Ces
 ## Ce qui reste manuel
 
 - Captures en jeu, si elles remplacent des images de la galerie.
-- Publication de la page, report de `page`, `modId` et `fileId` dans `release/nexus.json`.
-- Réponse « Third-party content » et Donation Points : `permissions.md`.
+- Publication de la page.
 - Post épinglé, suivi des onglets *Bugs* et *Posts*.
