@@ -25,6 +25,9 @@ console qui modifient une référence commencent par `prid xx<ref>`.
 | [8](#8-leo-belmont--renvoi-sur-un-emplacement-de-compagnon-vide) | Leo Belmont : renvoi sur un emplacement de compagnon vide | script | Confirmé |
 | [9](#9-petits-correctifs-de-scripts) | Menu du crâne, butin d'Ichi, zombies | scripts | Confirmé |
 | [10](#10-les-deux-références-du-chien-squelette) | « Deux références » pour le chien squelette | ESP + docs | Expliqué |
+| [11](#11-compagnons-coincés-sous-le-pont-de-lentrée) | Compagnons coincés sous le pont de l'entrée | ESP + script | Cause confirmée, la façon dont ils y arrivent est une hypothèse |
+| [12](#12-la-porte-dentrée-demande-une-clé) | La porte d'entrée demande une clé | ESP + scripts | Confirmé |
+| [13](#13-trouver-ichigato-ne-fait-pas-avancer-la-quête) | Trouver Ichigato ne fait pas avancer la quête | scripts | Confirmé |
 
 La quête de maintenance `DCF_MaintenanceQuest` (nouvel enregistrement, activée au démarrage) répare à chaque chargement
 de partie l'état que les scripts d'origine ont laissé dans les sauvegardes existantes. Elle est décrite avec les
@@ -261,8 +264,8 @@ téléporte une fois, `getplayerteammate` sur lui vaut 0.
 
 - `HO20_SkullScript` : le bouton « Back » du menu des villes du crâne de voyage affichait le menu principal sans gérer
   le choix, une impasse ; il rouvre maintenant le menu de voyage.
-- `HO20_IchiLootScript` : chaque activation d'Ichigato réinitialisait l'étape 15 de la quête et ses objectifs ; seule la
-  première activation du joueur fait désormais avancer la quête.
+- `HO20_IchiLootScript` : chaque activation d'Ichigato réinitialisait l'étape 15 de la quête et ses objectifs ; la quête
+  n'avance désormais qu'une fois (voir [13](#13-trouver-ichigato-ne-fait-pas-avancer-la-quête)).
 - `HO20_ZombiesAttackTogether` : `aeCombatState == 1 || 2` était toujours vrai, donc le partenaire attaquait le joueur à
   chaque changement d'état de combat, y compris en sortie de combat ; il ne se joint plus qu'à l'entrée en combat,
   contre la cible réelle, et seulement s'il est vivant et activé.
@@ -279,6 +282,97 @@ que la console affiche avec `help scourge`, et que `prid` refuse. Cliquer dans l
 les araignées d'ambiance ou sur le chien en pleine téléportation. Les seuls vrais doublons étaient les copies de gardes
 et d'araignées de la cellule de test, désormais désactivées
 ([4](#4-les-gardes-du-château-ne-peuvent-pas-attendre-et-ne-rentrent-jamais)).
+
+---
+
+## 11. Compagnons coincés sous le pont de l'entrée
+
+**Symptôme.** À l'entrée du château à Solitude, les compagnons se retrouvent sous le pont et y restent.
+
+**Cause.**
+- Confirmé : le navmesh du sol [5CB57F] passe sous le pont [1C4436], où il ne reste que 10 à 125 unités de hauteur sur
+  presque toute la longueur. Un acteur en demande environ 128. Pour le jeu, ce sol est praticable ; un compagnon qui s'y
+  engage ne peut plus avancer.
+- Confirmé : le marqueur où arrive le voyage rapide [23A0DA] est sur le pont, juste au-dessus de ce sol.
+- Hypothèse : les compagnons y arrivent quand le jeu les place autour du joueur, ou en prenant le chemin le plus court.
+
+**Modifications (ESP + script).**
+- `DCF_BridgeNavcut` : une boîte invisible coupe le navmesh sous la partie basse du pont. Le passage côté château, le
+  seul assez haut, reste ouvert : c'est la sortie du terrain au sud du pont.
+- `DCF_BridgeRescueTrigger` (script `DCF_BridgeRescue`) : un compagnon qui reste environ 5 secondes sous le pont pendant
+  que le joueur est dessus est ramené au bout du pont.
+- Les deux suivent le pont : ils sont inactifs quand le château est en Transylvanie. Le pont de Transylvanie n'a pas de
+  sol praticable sous lui.
+
+**Ordre de chargement.** Les deux références sont en Tamriel : le patch porte donc les records de ce monde et de sa
+cellule persistante, copiés sans changement depuis `DraculasCastle.esp`. Chargez le patch juste après
+`DraculasCastle.esp`, avant les mods qui modifient le monde lui-même.
+
+**Test.**
+1. Voyagez rapidement jusqu'au château avec un compagnon, puis marchez jusqu'à la porte : il traverse le pont.
+2. Au milieu du pont, `prid <compagnon>`, `moveto player`, puis `setpos z -13700` : le compagnon est de retour au bout
+   du pont en 10 secondes environ.
+
+---
+
+## 12. La porte d'entrée demande une clé
+
+**Symptôme.** La porte d'entrée du château est verrouillée et indique qu'il faut une clé. Il n'en faut pas : une chaîne,
+à droite de la porte, l'ouvre, et elle passe facilement inaperçue.
+
+**Cause (confirmée).**
+- `HO20_CastleFrontDoorRef` [0CDDA8] a un verrou de niveau 255 avec la clé `HO20_HalloweenKey` [057AAA] : le jeu affiche
+  donc son message de clé requise.
+- L'entrée prévue passe par la chaîne [187595] (`HO20_FrontDoorScript`) : elle déverrouille la porte, puis laisse sa
+  place à `HO20_DoorbellSol` [0A89CE], qui verrouille et déverrouille la porte ensuite.
+
+**Modifications.**
+- Nouvelle quête `DCF_FrontDoorQuest` (script `DCF_FrontDoor`) : met la porte dans l'état que laisse la première chaîne,
+  déverrouillée et avec la deuxième chaîne en place. Elle le fait une fois, puis seulement quand le réglage change : une
+  porte reverrouillée avec la chaîne reste verrouillée.
+- Le record de la porte n'est pas surchargé : son niveau de verrou et sa clé restent pour le comportement d'origine.
+- Sur une sauvegarde où vous aviez reverrouillé la porte, elle est déverrouillée une seule fois, au premier chargement
+  avec cette version.
+
+**Option.** *Lock the front door*, désactivée par défaut, dans la page *Dracula's Castle Fix* du menu SkyUI (MCM),
+verrouille la porte comme dans le mod d'origine : la chaîne l'ouvre. SkyUI est facultatif : sans lui, entrez
+`set DCF_FrontDoorLocked to 1` dans la console, puis sauvegardez et rechargez (`0` pour le réglage par défaut).
+
+**Test.**
+1. Sur une sauvegarde où la chaîne n'a jamais été tirée, activez la porte : elle s'ouvre, sans message de clé.
+2. Verrouillez-la avec la chaîne, sauvegardez et rechargez : elle est toujours verrouillée.
+3. Activez *Lock the front door* : la porte est verrouillée et la chaîne l'ouvre. Désactivez l'option : la porte est
+   déverrouillée.
+4. Envoyez le château en Transylvanie, changez l'option, puis ramenez-le : aucune chaîne ne flotte à Solitude, et la
+   porte suit l'option.
+
+---
+
+## 13. Trouver Ichigato ne fait pas avancer la quête
+
+**Symptôme.** L'ami de Leo est trouvé dans le château et son badge pris, mais « A Horrible Night to Have a Curse » reste
+sur « Find Leo's Friend ».
+
+**Cause (confirmée).** L'étape 15 n'est posée que par `HO20_IchiLootScript.OnActivate`, sur le corps [2955B4]. Un butin
+pris sans activer le corps laisse la quête à l'étape 10. Les menus de fouille comme QuickLoot IE prennent les objets de
+cette façon.
+
+**Modifications.**
+- `HO20_IchiLootScript` (propriétés inchangées) : la quête avance quand le joueur active le corps ou y prend le Soul
+  Reaper Badge [2955B3], selon ce qui arrive en premier, et une seule fois.
+- Si l'histoire a déjà dépassé l'étape 15 (tuer les nécromanciens de la salle pose l'étape 25), l'étape n'est pas
+  touchée : « Find Leo's Friend » est terminé, et « Talk to Leo » s'affiche tant qu'il a encore des répliques à ce sujet
+  (avant l'étape 35).
+- Quête de maintenance, au chargement : une sauvegarde où le joueur porte le badge sans que la quête ait avancé est
+  rattrapée.
+
+**Sauvegardes existantes.** Si le badge a été rangé ou utilisé pour fabriquer un objet, activez le corps une fois.
+
+**Test.**
+1. À l'étape 10, prenez le badge, avec ou sans menu de fouille : « Find Leo's Friend » se termine, « Talk to Leo »
+   apparaît, et `getstage xx118555` vaut 15.
+2. Activez de nouveau le corps : rien ne change.
+3. Chargez une sauvegarde où le badge a déjà été pris à l'étape 10 : la quête avance au chargement.
 
 ---
 

@@ -25,6 +25,9 @@ reference start with `prid xx<ref>`.
 | [8](#8-leo-belmont-dismiss-on-an-empty-follower-slot) | Leo Belmont: dismiss on an empty follower slot | script | Confirmed |
 | [9](#9-smaller-script-fixes) | Skull menu, Ichi loot, zombies | scripts | Confirmed |
 | [10](#10-two-references-for-the-skeleton-dog) | "Two references" for the skeleton dog | ESP + docs | Explained |
+| [11](#11-followers-stuck-under-the-entrance-bridge) | Followers stuck under the entrance bridge | ESP + script | Confirmed cause, how they get there is a hypothesis |
+| [12](#12-the-front-door-asks-for-a-key) | The front door asks for a key | ESP + scripts | Confirmed |
+| [13](#13-finding-ichigato-does-not-advance-the-quest) | Finding Ichigato does not advance the quest | scripts | Confirmed |
 
 The maintenance quest `DCF_MaintenanceQuest` (new record, start-game enabled) repairs on every game load the state the
 original scripts leaked into existing saves. It is described under the fixes it completes.
@@ -248,8 +251,8 @@ once, `getplayerteammate` on him is 0.
 
 - `HO20_SkullScript`: the "Back" button of the travel skull's city menu showed the main menu without handling the
   choice, a dead end; it now reopens the travel menu.
-- `HO20_IchiLootScript`: every activation of Ichigato re-set quest stage 15 and its objectives; only the player's first
-  activation advances the quest now.
+- `HO20_IchiLootScript`: every activation of Ichigato re-set quest stage 15 and its objectives; the quest
+  now advances once (see [13](#13-finding-ichigato-does-not-advance-the-quest)).
 - `HO20_ZombiesAttackTogether`: `aeCombatState == 1 || 2` was always true, so the partner attacked the player on every
   combat state change, leaving combat included; it now joins only when entering combat, against the actual target,
   and only if alive and enabled.
@@ -265,6 +268,92 @@ There is exactly one Scourge in the game, reference **[2B85C3]**. Its base NPC i
 the console shows with `help scourge`, which `prid` refuses. Clicking in the crowded throne room also lands on the
 ambient spiders or on the dog mid-teleport. The only real duplicates were the guard and spider copies of the test cell,
 now disabled ([4](#4-castle-guards-cannot-wait-and-never-go-home)).
+
+---
+
+## 11. Followers stuck under the entrance bridge
+
+**Symptom.** At the entrance of the castle in Solitude, followers end up under the bridge and stay there.
+
+**Cause.**
+- Confirmed: the navmesh of the ground [5CB57F] runs under the bridge [1C4436], where only 10 to 125 units are free over
+  most of its length. An actor needs about 128. For the game this ground is walkable; a follower who enters it cannot
+  move on.
+- Confirmed: the marker where fast travel arrives [23A0DA] is on the bridge, right above that ground.
+- Hypothesis: followers get there when the game places them around the player, or when they take the shortest path.
+
+**Changes (ESP + script).**
+- `DCF_BridgeNavcut`: an invisible box cuts the navmesh under the low part of the bridge. The passage on the castle side,
+  the only one that is high enough, stays open: it is the way out of the ground south of the bridge.
+- `DCF_BridgeRescueTrigger` (script `DCF_BridgeRescue`): a follower who stays under the bridge for about 5 seconds while
+  the player is up on it is put back at the end of the bridge.
+- Both follow the bridge: they are off while the castle is in Transylvania. The Transylvanian bridge has no walkable
+  ground under it.
+
+**Load order.** The two references are in Tamriel, so the patch carries the records of that worldspace and of its
+persistent cell, copied unchanged from `DraculasCastle.esp`. Load the patch right after `DraculasCastle.esp`, before the
+mods that change the worldspace itself.
+
+**Test.**
+1. Fast travel to the castle with a follower, then walk to the door: the follower crosses the bridge.
+2. Stand in the middle of the bridge, `prid <follower>`, `moveto player`, then `setpos z -13700`: the follower is
+   back at the end of the bridge within about 10 seconds.
+
+---
+
+## 12. The front door asks for a key
+
+**Symptom.** The front door of the castle is locked and says it requires a key. No key is needed: a chain to the right
+of the door opens it, and it is easy to miss.
+
+**Cause (confirmed).**
+- `HO20_CastleFrontDoorRef` [0CDDA8] has lock level 255 with the key `HO20_HalloweenKey` [057AAA], so the game shows
+  its "requires a key" message.
+- The intended way in is the chain [187595] (`HO20_FrontDoorScript`): it unlocks the door, then gives its place to
+  `HO20_DoorbellSol` [0A89CE], which locks and unlocks the door from then on.
+
+**Changes.**
+- New quest `DCF_FrontDoorQuest` (script `DCF_FrontDoor`): puts the door in the state the first chain leaves, unlocked
+  and with the second chain in place. It does so once, then only when the setting changes: a door you lock again with
+  the chain stays locked.
+- The door record is not overridden: its lock level and key are kept for the original behavior.
+- On a save where you had locked the door again, it is unlocked once, on the first load with this version.
+
+**Option.** *Lock the front door*, off by default, in the *Dracula's Castle Fix* page of the SkyUI menu (MCM), locks the
+door as in the original mod: the chain opens it. SkyUI is optional: without it, enter `set DCF_FrontDoorLocked to 1` in
+the console, then save and reload (`0` for the default).
+
+**Test.**
+1. On a save where the chain was never pulled, activate the front door: it opens, with no message about a key.
+2. Lock it with the chain, save and reload: it is still locked.
+3. Turn *Lock the front door* on: the door is locked and the chain opens it. Turn it off: the door is unlocked.
+4. Send the castle to Transylvania, change the option, and bring the castle back: no chain hangs in the air in
+   Solitude, and the door follows the option.
+
+---
+
+## 13. Finding Ichigato does not advance the quest
+
+**Symptom.** Leo's friend is found in the castle and his badge taken, but "A Horrible Night to Have a Curse" stays on
+"Find Leo's Friend".
+
+**Cause (confirmed).** Stage 15 is only set by `HO20_IchiLootScript.OnActivate`, on the body [2955B4]. Loot taken
+without activating the body leaves the quest at stage 10. Loot menus such as QuickLoot IE take items this way.
+
+**Changes.**
+- `HO20_IchiLootScript` (properties unchanged): the quest advances when the player activates the body or takes the Soul
+  Reaper Badge [2955B3] from it, whichever comes first, and only once.
+- If the story is already past stage 15 (killing the hall's necromancers sets stage 25), the stage is left alone: "Find
+  Leo's Friend" is completed, and "Talk to Leo" is shown while he still has lines about it (before stage 35).
+- Maintenance quest, on load: a save where the player carries the badge but the quest did not advance is caught up.
+
+**Existing saves.** If the badge was stored or used for crafting, activate the body once.
+
+**Test.**
+1. At stage 10, take the badge, with or without a loot menu: "Find Leo's Friend" completes, "Talk to Leo" appears, and
+   `getstage xx118555` is 15.
+2. Activate the body again: nothing changes.
+3. Load a save where the badge was already taken at stage 10: the quest advances on load.
 
 ---
 

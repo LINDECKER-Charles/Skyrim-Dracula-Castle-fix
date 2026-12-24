@@ -9,7 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Followers no longer stay stuck under the entrance bridge: its low part is closed to them, and a follower who still ends
+  up there is brought back to the end of the bridge.
+- The front door of the castle is unlocked by default: it asked for a key although a chain next to it opens it.
+- Leo's quest advances when Ichigato's badge is taken, including through loot menus such as QuickLoot; saves where the
+  player already carries the badge are caught up on load.
+
 ### Added
+
+- *Lock the front door*, in the SkyUI menu (MCM, optional) or with the global `DCF_FrontDoorLocked`: brings back the
+  original locked door.
 
 ## [1.0.0] - 2026-12-23
 
