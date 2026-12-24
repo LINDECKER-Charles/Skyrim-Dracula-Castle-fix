@@ -19,7 +19,8 @@ internal static class ReleasePackager
 
     /// <summary>
     /// Files of <c>dist/</c> as archive-relative, <c>/</c>-separated paths in ordinal order. Fails when the plugin or the
-    /// compiled script of a <c>src/Papyrus/*.psc</c> source is missing: dist/ is then stale or incomplete.
+    /// compiled script of a <c>src/Papyrus/*.psc</c> source is missing, or
+    /// when a script comes from none of them: dist/ is then stale, incomplete or unsafe to ship.
     /// </summary>
     public static IReadOnlyList<string> CommittedFiles(Workspace workspace)
     {
@@ -52,6 +53,8 @@ internal static class ReleasePackager
                 }
             }
         }
+
+        problems.AddRange(Papyrus.ScriptCompiler.Foreign(workspace).Select(f => $"Scripts/{f.Replace(Path.DirectorySeparatorChar, '/')} : script étranger au patch"));
 
         if (problems.Count > 0)
         {

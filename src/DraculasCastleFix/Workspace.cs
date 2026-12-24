@@ -25,6 +25,9 @@ internal sealed record Workspace(string RepoRoot)
     /// <summary>Sources of the scripts shipped with the patch.</summary>
     public string PapyrusSourceDirectory => Path.Combine(RepoRoot, "src", "Papyrus");
 
+    /// <summary>Declarations of scripts of other mods, for the compiler only: never compiled nor shipped.</summary>
+    public string PapyrusStubsDirectory => Path.Combine(PapyrusSourceDirectory, "Stubs");
+
     /// <summary>Built mod folder, installable as is in MO2.</summary>
     public string DistDirectory => Path.Combine(RepoRoot, "dist", ModName);
 
