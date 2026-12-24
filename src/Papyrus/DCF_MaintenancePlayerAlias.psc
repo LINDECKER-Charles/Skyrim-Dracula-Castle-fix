@@ -27,6 +27,7 @@ Function Maintain()
 	PurgeLeakedMusic()
 	ReleaseFamiliars()
 	DisableTestCellDuplicates()
+	CatchUpIchigatoQuest()
 EndFunction
 
 ; Removing the leaked global push does not affect the castle cells, which carry this music type themselves.
@@ -73,4 +74,12 @@ Function DisableTestCellDuplicates()
 			duplicate.Disable()
 		EndIf
 	EndWhile
+EndFunction
+
+; HO20_IchiRef: his badge may have been looted without the quest advancing. No property: saves already hold this script.
+Function CatchUpIchigatoQuest()
+	HO20_IchiLootScript ichigato = Game.GetFormFromFile(0x002955B4, "DraculasCastle.esp") as HO20_IchiLootScript
+	If ichigato
+		ichigato.CatchUp()
+	EndIf
 EndFunction
