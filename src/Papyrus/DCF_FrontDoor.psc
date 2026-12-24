@@ -30,28 +30,20 @@ Function ApplySetting()
 	EndIf
 	appliedSetting = setting
 	If setting == 1
-		RestoreFirstChain()
+		FrontDoor.Lock()
 	Else
 		UnlockAsFirstChain()
 	EndIf
 EndFunction
 
-; The state the original mod leaves once its first chain has been pulled. The NoWait calls do not hold up an open menu.
+; The state the original mod leaves once its first chain has been pulled. The second chain looks the same, hangs in the
+; same place, and the original mod hides it while the castle is away: it also serves the locked setting. The NoWait calls
+; do not hold up an open menu.
 Function UnlockAsFirstChain()
 	FrontDoor.Lock(False, True)
 	FirstChain.DisableNoWait()
 	If IsCastleHere()
 		SecondChain.EnableNoWait()
-	EndIf
-EndFunction
-
-; The state the original mod starts with. While the castle is away its chain stays hidden, since nothing else would hide
-; it; when the castle returns, the original mod brings back the second chain, which unlocks the door as well.
-Function RestoreFirstChain()
-	FrontDoor.Lock()
-	SecondChain.DisableNoWait()
-	If IsCastleHere()
-		FirstChain.EnableNoWait()
 	EndIf
 EndFunction
 
