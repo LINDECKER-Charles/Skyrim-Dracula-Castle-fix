@@ -1,0 +1,22 @@
+using DraculasCastleFix.Patching;
+using Mutagen.Bethesda.Plugins;
+
+namespace DraculasCastleFix.Fixes;
+
+/// <summary>
+/// The records the patch adds, with a fixed object ID. Saves refer to them by that ID: a published one never changes
+/// and is never given to another record. <c>verify</c> rejects a new record that is not listed in <see cref="All"/>.
+/// </summary>
+internal static class PatchForms
+{
+    // 1.0.0
+    public static readonly FormKey MaintenanceQuest = P(0x800);
+
+    /// <summary>EditorID of every new record.</summary>
+    public static IReadOnlyDictionary<FormKey, string> All { get; } = new Dictionary<FormKey, string>
+    {
+        [MaintenanceQuest] = MaintenanceQuestFix.QuestEditorId,
+    };
+
+    private static FormKey P(uint id) => new(PatchBuilder.PatchKey, id);
+}

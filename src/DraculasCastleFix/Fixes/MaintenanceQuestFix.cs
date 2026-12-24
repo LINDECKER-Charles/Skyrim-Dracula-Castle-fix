@@ -41,7 +41,8 @@ internal sealed class MaintenanceQuestFix : IFix
 
         MakeOrganPersistent(context);
 
-        var quest = context.Patch.Quests.AddNew(QuestEditorId);
+        var quest = new Quest(PatchForms.MaintenanceQuest, SkyrimRelease.SkyrimSE) { EditorID = QuestEditorId };
+        context.Patch.Quests.Add(quest);
         quest.Flags = Quest.Flag.StartGameEnabled;
         quest.Priority = 0;
         quest.Type = Quest.TypeEnum.Misc;
