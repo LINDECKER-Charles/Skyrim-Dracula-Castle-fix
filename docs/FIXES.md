@@ -28,6 +28,7 @@ reference start with `prid xx<ref>`.
 | [11](#11-followers-stuck-under-the-entrance-bridge) | Followers stuck under the entrance bridge | ESP + script | Confirmed cause, how they get there is a hypothesis |
 | [12](#12-the-front-door-asks-for-a-key) | The front door asks for a key | ESP + scripts | Confirmed |
 | [13](#13-finding-ichigato-does-not-advance-the-quest) | Finding Ichigato does not advance the quest | scripts | Confirmed |
+| [14](#14-the-statue-of-nocturnal-goes-through-the-ceiling-with-daedric-shrines) | The statue of Nocturnal goes through the ceiling with Daedric Shrines | ESP + script | Confirmed |
 
 The maintenance quest `DCF_MaintenanceQuest` (new record, start-game enabled) repairs on every game load the state the
 original scripts leaked into existing saves. It is described under the fixes it completes.
@@ -376,6 +377,26 @@ without activating the body leaves the quest at stage 10. Loot menus such as Qui
    `getstage xx118555` is 15.
 2. Activate the body again: nothing changes.
 3. Load a save where the badge was already taken at stage 10: the quest advances on load.
+
+---
+
+## 14. The statue of Nocturnal goes through the ceiling with Daedric Shrines
+
+**Symptom.** With *Daedric Shrines - All in One*, the statue of Nocturnal in the great hall goes through the ceiling and
+stands off its altar.
+
+**Cause (confirmed).** The reference [2393DE] uses the vanilla activator `ShrineOfNocturnal` [10E8B0:Skyrim.esm], placed
+and scaled (1.27) for the vanilla statue. The mod gives that activator a model about twice as large, with another
+origin.
+
+**Changes (ESP + script).**
+- `DCF_NocturnalReplacerShrine`: a second reference of the same activator, at scale 0.62 and centred on the altar. The
+  statue keeps the model of the mod, and the shrine its blessing.
+- `DCF_NocturnalReplacerMarker` swaps the two references: the maintenance quest enables it on load when
+  `man_DaedricShrines.esp` is there. Without the mod, the original statue stays where the author put it.
+
+**Test.** With the mod, in the great hall: the statue stands on the altar, well below the ceiling, and gives its
+blessing. Without it (new game, `coc aaaHO20CastleEntranceNew`): the vanilla statue is in its original place.
 
 ---
 

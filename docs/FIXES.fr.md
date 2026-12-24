@@ -28,6 +28,7 @@ console qui modifient une référence commencent par `prid xx<ref>`.
 | [11](#11-compagnons-coincés-sous-le-pont-de-lentrée) | Compagnons coincés sous le pont de l'entrée | ESP + script | Cause confirmée, la façon dont ils y arrivent est une hypothèse |
 | [12](#12-la-porte-dentrée-demande-une-clé) | La porte d'entrée demande une clé | ESP + scripts | Confirmé |
 | [13](#13-trouver-ichigato-ne-fait-pas-avancer-la-quête) | Trouver Ichigato ne fait pas avancer la quête | scripts | Confirmé |
+| [14](#14-la-statue-de-nocturne-traverse-le-plafond-avec-daedric-shrines) | La statue de Nocturne traverse le plafond avec Daedric Shrines | ESP + script | Confirmé |
 
 La quête de maintenance `DCF_MaintenanceQuest` (nouvel enregistrement, activée au démarrage) répare à chaque chargement
 de partie l'état que les scripts d'origine ont laissé dans les sauvegardes existantes. Elle est décrite avec les
@@ -399,6 +400,26 @@ cette façon.
    apparaît, et `getstage xx118555` vaut 15.
 2. Activez de nouveau le corps : rien ne change.
 3. Chargez une sauvegarde où le badge a déjà été pris à l'étape 10 : la quête avance au chargement.
+
+---
+
+## 14. La statue de Nocturne traverse le plafond avec Daedric Shrines
+
+**Symptôme.** Avec *Daedric Shrines - All in One*, la statue de Nocturne de la grande salle traverse le plafond et
+dépasse de son autel.
+
+**Cause (confirmée).** La référence [2393DE] utilise l'activateur vanilla `ShrineOfNocturnal` [10E8B0:Skyrim.esm], placé
+et mis à l'échelle (1,27) pour la statue vanilla. Le mod donne à cet activateur un modèle environ deux fois plus grand,
+avec une autre origine.
+
+**Modifications (ESP + script).**
+- `DCF_NocturnalReplacerShrine` : une deuxième référence du même activateur, à l'échelle 0,62 et centrée sur l'autel. La
+  statue garde le modèle du mod, et le sanctuaire sa bénédiction.
+- `DCF_NocturnalReplacerMarker` échange les deux références : la quête de maintenance l'active au chargement quand
+  `man_DaedricShrines.esp` est présent. Sans le mod, la statue d'origine reste où l'auteur l'a mise.
+
+**Test.** Avec le mod, dans la grande salle : la statue est sur l'autel, bien sous le plafond, et donne sa bénédiction.
+Sans lui (nouvelle partie, `coc aaaHO20CastleEntranceNew`) : la statue vanilla est à sa place d'origine.
 
 ---
 
