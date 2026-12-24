@@ -23,6 +23,12 @@ internal static class Forms
     public static readonly FormKey DefaultBlankTrigger = S(0x000F55);
     public static readonly FormKey TamrielPersistentCell = S(0x000D74);
 
+    public static readonly FormKey XMarker = S(0x00003B);
+    public static readonly FormKey ShrineOfNocturnal = S(0x10E8B0);
+
+    // Great hall: the shrine of Nocturnal on its altar
+    public static readonly FormKey CastleShrineRef = D(0x2393DE);
+
     // DraculasCastle.esp: markers and music
     public static readonly FormKey CountDeathMarker = D(0x299D46);
     public static readonly FormKey CastleEntranceMusic = D(0x0DD15E);

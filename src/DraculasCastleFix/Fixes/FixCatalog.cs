@@ -19,5 +19,6 @@ internal static class FixCatalog
         new MaintenanceQuestFix(),
         new FrontDoorFix(),
         new BridgeUndersideFix(),
+        new NocturnalReplacerFix(),
     ];
 }
