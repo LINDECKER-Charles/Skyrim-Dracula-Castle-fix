@@ -19,6 +19,9 @@ internal static class Forms
     public static readonly FormKey PlayerFollowerFaction = S(0x084D1B);
     public static readonly FormKey PlayerPotentialAnimalFaction = S(0x09A7B2);
     public static readonly FormKey NoMusic = S(0x01BA72);
+    public static readonly FormKey CollisionMarker = S(0x000021);
+    public static readonly FormKey DefaultBlankTrigger = S(0x000F55);
+    public static readonly FormKey TamrielPersistentCell = S(0x000D74);
 
     // DraculasCastle.esp: markers and music
     public static readonly FormKey CountDeathMarker = D(0x299D46);
@@ -56,4 +59,9 @@ internal static class Forms
     public static readonly FormKey TestGiant2 = D(0x48B702);
     public static readonly FormKey TestSpider1 = D(0x48B726);
     public static readonly FormKey TestSpider2 = D(0x48B6BE);
+
+    // Bridge of the castle entrance (Tamriel)
+    public static readonly FormKey CastleBridgeRef = D(0x1C4436);
+    public static readonly FormKey CastleTransportMarker = D(0x4FE88B);
+    public static readonly FormKey CastleArrivalMarker = D(0x23A0DA);
 }
