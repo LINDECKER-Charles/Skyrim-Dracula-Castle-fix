@@ -1,9 +1,10 @@
 ; Original script: Dracula's Castle by ayrasci.
 ; Modified by Dracula's Castle Fix. Declarations (properties) are unchanged.
 ; - Never Add() the castle MusicType: the global push leaked castle music into every dungeon (scripts 1).
-; - The organ's silence (_NONE) only applies while the organ's cell is attached; it was global and
-;   persistent, muting the whole game (scripts 1).
-; - OnCellAttach purges the castle music push leaked by the original script in existing saves (scripts 1).
+; - Never Remove() it either: MusicType.Remove() also drops the entry of the current cell, and the engine does not
+;   add it again between two castle cells, so the whole castle stayed silent.
+; - The organ's silence only applies while the organ's cell is attached; it was global and persistent, muting the
+;   whole game (scripts 1).
 ; - OrganMusic: 1 = normal cell music, 0 = muted in the organ's cell.
 Scriptname HO20_CastleOrganScript extends ObjectReference  
 
@@ -14,7 +15,6 @@ int Property OrganMusic = 1 Auto
 
 Event OnCellAttach()
 
-	HO20_CastleEntrance.Remove()
 	ApplyOrganMusic()
 
 EndEvent
@@ -40,14 +40,12 @@ Event OnActivate(ObjectReference akActionRef)
 
 EndEvent
 
-; Remove before Add keeps a single _NONE entry on the music stack whatever was pushed before.
+; Remove before Add keeps a single entry on the music stack whatever was pushed before.
 Function ApplyOrganMusic()
 
+	NoMusic.Remove()
 	if OrganMusic == 0
-		NoMusic.Remove()
 		NoMusic.Add()
-	else
-		NoMusic.Remove()
 	endif
 
 EndFunction
