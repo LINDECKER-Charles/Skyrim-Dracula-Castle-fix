@@ -33,6 +33,7 @@ Function Maintain()
 	ReleaseFamiliars()
 	DisableTestCellDuplicates()
 	CatchUpIchigatoQuest()
+	PoseNocturnalShrine()
 EndFunction
 
 ; MusicType.Remove() drops one entry of the type from the engine's queue, whoever added it: the leaked push, or the
@@ -106,5 +107,20 @@ Function CatchUpIchigatoQuest()
 	HO20_IchiLootScript ichigato = Game.GetFormFromFile(0x002955B4, "DraculasCastle.esp") as HO20_IchiLootScript
 	If ichigato
 		ichigato.CatchUp()
+	EndIf
+EndFunction
+
+; Daedric Shrines (man_ShrineOfNocturnal is a record of its own) makes the hall's statue too tall: the marker swaps
+; the shrine of Nocturnal for a smaller reference. No property: saves already hold this script.
+Function PoseNocturnalShrine()
+	ObjectReference marker = Game.GetFormFromFile(0x00000820, "DraculasCastleFix.esp") as ObjectReference
+	If !marker
+		Return
+	EndIf
+	Bool replaced = Game.GetFormFromFile(0x00005A98, "man_DaedricShrines.esp") != None
+	If replaced && marker.IsDisabled()
+		marker.Enable()
+	ElseIf !replaced && !marker.IsDisabled()
+		marker.Disable()
 	EndIf
 EndFunction
