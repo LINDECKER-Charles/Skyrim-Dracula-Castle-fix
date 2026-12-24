@@ -17,5 +17,6 @@ internal static class FixCatalog
         new GuardWaitDialogueFix(),
         new TestCellDuplicatesFix(),
         new MaintenanceQuestFix(),
+        new FrontDoorFix(),
     ];
 }

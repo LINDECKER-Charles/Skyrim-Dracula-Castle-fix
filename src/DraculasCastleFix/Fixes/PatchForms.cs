@@ -12,10 +12,18 @@ internal static class PatchForms
     // 1.0.0
     public static readonly FormKey MaintenanceQuest = P(0x800);
 
+    // 1.1.0
+    public static readonly FormKey FrontDoorLocked = P(0x801);
+    public static readonly FormKey FrontDoorQuest = P(0x802);
+    public static readonly FormKey MenuQuest = P(0x803);
+
     /// <summary>EditorID of every new record.</summary>
     public static IReadOnlyDictionary<FormKey, string> All { get; } = new Dictionary<FormKey, string>
     {
         [MaintenanceQuest] = MaintenanceQuestFix.QuestEditorId,
+        [FrontDoorLocked] = FrontDoorFix.SettingEditorId,
+        [FrontDoorQuest] = FrontDoorFix.QuestEditorId,
+        [MenuQuest] = FrontDoorFix.MenuEditorId,
     };
 
     private static FormKey P(uint id) => new(PatchBuilder.PatchKey, id);

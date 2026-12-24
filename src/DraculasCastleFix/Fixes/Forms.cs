@@ -25,6 +25,12 @@ internal static class Forms
     public static readonly FormKey CastleEntranceMusic = D(0x0DD15E);
     public static readonly FormKey CastleOrganRef = D(0x407C1C);
 
+    // Front door in Solitude: the first chain unlocks it once, the second replaces it and toggles the lock
+    public static readonly FormKey CastleFrontDoor = D(0x0CDDA8);
+    public static readonly FormKey FrontDoorFirstChain = D(0x187595);
+    public static readonly FormKey FrontDoorSecondChain = D(0x0A89CE);
+    public static readonly FormKey CastleTransportMarker = D(0x4FE88B);
+
     // Hostile actors left without enable parent inside the player home (hostility.md B1)
     public static readonly FormKey Tower5Skeleton = D(0x271D54);
     public static readonly FormKey Tower5Mummy = D(0x271D5C);
