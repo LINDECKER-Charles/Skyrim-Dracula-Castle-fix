@@ -9,3 +9,8 @@ bool Function IsCastleMusicArea(Actor akActor) global
 	WorldSpace transylvania = Game.GetFormFromFile(0x004B1A2E, "DraculasCastle.esp") as WorldSpace
 	Return (castle && akActor.IsInLocation(castle)) || (transylvania && akActor.GetWorldSpace() == transylvania)
 EndFunction
+
+; DCF_OrganSilence: a silent music type that takes priority over the castle music.
+MusicType Function OrganSilence() global
+	Return Game.GetFormFromFile(0x00000830, "DraculasCastleFix.esp") as MusicType
+EndFunction

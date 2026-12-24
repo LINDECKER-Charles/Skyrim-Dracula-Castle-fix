@@ -19,10 +19,12 @@ internal static class Forms
     public static readonly FormKey PlayerFollowerFaction = S(0x084D1B);
     public static readonly FormKey PlayerPotentialAnimalFaction = S(0x09A7B2);
     public static readonly FormKey NoMusic = S(0x01BA72);
+    public static readonly FormKey CombatMusic = S(0x03418E);
 
     // DraculasCastle.esp: markers and music
     public static readonly FormKey CountDeathMarker = D(0x299D46);
     public static readonly FormKey CastleEntranceMusic = D(0x0DD15E);
+    public static readonly FormKey CastleUndergroundMusic = D(0x3CAF89);
     public static readonly FormKey CastleOrganRef = D(0x407C1C);
 
     // Hostile actors left without enable parent inside the player home (hostility.md B1)

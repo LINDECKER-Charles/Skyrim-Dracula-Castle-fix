@@ -12,10 +12,14 @@ internal static class PatchForms
     // 1.0.0
     public static readonly FormKey MaintenanceQuest = P(0x800);
 
+    // 1.1.0
+    public static readonly FormKey OrganSilence = P(0x830);
+
     /// <summary>EditorID of every new record.</summary>
     public static IReadOnlyDictionary<FormKey, string> All { get; } = new Dictionary<FormKey, string>
     {
         [MaintenanceQuest] = MaintenanceQuestFix.QuestEditorId,
+        [OrganSilence] = CastleMusicFix.OrganSilenceEditorId,
     };
 
     private static FormKey P(uint id) => new(PatchBuilder.PatchKey, id);

@@ -29,7 +29,7 @@ EndEvent
 
 Function Maintain()
 	PurgeCastleMusic()
-	PurgeNoMusic()
+	PurgeOrganSilence()
 	ReleaseFamiliars()
 	DisableTestCellDuplicates()
 EndFunction
@@ -49,10 +49,18 @@ Function PurgeCastleMusic()
 	EndIf
 EndFunction
 
-; _NONE is also the music of Tamriel itself: removing that entry leaves silence, so it changes nothing there.
-Function PurgeNoMusic()
+; The organ's silence never outlives its cell. _NONE (older versions) is also the music of Tamriel itself: removing
+; that entry leaves silence, so it changes nothing there.
+Function PurgeOrganSilence()
+	If !CastleOrgan || Game.GetPlayer().GetParentCell() == CastleOrgan.GetParentCell()
+		Return
+	EndIf
+	MusicType silence = DCF_Music.OrganSilence()
+	If silence
+		silence.Remove()
+	EndIf
 	HO20_CastleOrganScript organ = CastleOrgan as HO20_CastleOrganScript
-	If NoMusic && organ && organ.OrganMusic == 0 && Game.GetPlayer().GetParentCell() != CastleOrgan.GetParentCell()
+	If NoMusic && organ && organ.OrganMusic == 0
 		NoMusic.Remove()
 	EndIf
 EndFunction
