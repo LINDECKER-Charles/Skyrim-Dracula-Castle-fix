@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Castle music plays again throughout the castle: version 1.0.0 muted it when entering the great hall and on every load.
+  It now also keeps playing during fights, and still never leaves the castle.
 - Followers no longer stay stuck under the entrance bridge: its low part is closed to them, and a follower who still ends
   up there is brought back to the end of the bridge.
 - The front door of the castle is unlocked by default: it asked for a key although a chain next to it opens it.
