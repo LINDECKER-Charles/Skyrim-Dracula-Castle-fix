@@ -18,9 +18,9 @@ internal static class PatchForms
     public static readonly FormKey MenuQuest = P(0x803);
     public static readonly FormKey BridgeNavcut = P(0x804);
     public static readonly FormKey BridgeRescueTrigger = P(0x805);
-
     public static readonly FormKey NocturnalReplacerMarker = P(0x820);
     public static readonly FormKey NocturnalReplacerShrine = P(0x821);
+    public static readonly FormKey OrganSilence = P(0x830);
 
     /// <summary>EditorID of every new record.</summary>
     public static IReadOnlyDictionary<FormKey, string> All { get; } = new Dictionary<FormKey, string>
@@ -31,6 +31,7 @@ internal static class PatchForms
         [MenuQuest] = FrontDoorFix.MenuEditorId,
         [BridgeNavcut] = BridgeUndersideFix.NavcutEditorId,
         [BridgeRescueTrigger] = BridgeUndersideFix.TriggerEditorId,
+        [OrganSilence] = CastleMusicFix.OrganSilenceEditorId,
         [NocturnalReplacerMarker] = NocturnalReplacerFix.MarkerEditorId,
         [NocturnalReplacerShrine] = NocturnalReplacerFix.ShrineEditorId,
     };

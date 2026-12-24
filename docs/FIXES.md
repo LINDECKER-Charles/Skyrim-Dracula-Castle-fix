@@ -21,7 +21,7 @@ reference start with `prid xx<ref>`.
 | [4](#4-castle-guards-cannot-wait-and-never-go-home) | Castle guards cannot wait and never go home | ESP + script | Confirmed |
 | [5](#5-enemies-keep-coming-back-in-the-player-home) | Enemies keep coming back in the player home | ESP | Confirmed |
 | [6](#6-followers-fight-the-castle-residents) | Followers fight the castle residents | ESP + script | Partly hypothesis |
-| [7](#7-castle-music-in-every-dungeon-or-no-music-at-all) | Castle music in every dungeon, or no music at all | script | Confirmed |
+| [7](#7-castle-music-in-every-dungeon-or-no-music-at-all) | Castle music in every dungeon, or no music at all | ESP + scripts | Confirmed |
 | [8](#8-leo-belmont-dismiss-on-an-empty-follower-slot) | Leo Belmont: dismiss on an empty follower slot | script | Confirmed |
 | [9](#9-smaller-script-fixes) | Skull menu, Ichi loot, zombies | scripts | Confirmed |
 | [10](#10-two-references-for-the-skeleton-dog) | "Two references" for the skeleton dog | ESP + docs | Explained |
@@ -216,18 +216,40 @@ To stop a running brawl: `prid <resident>`, `stopcombat`, `stopcombatalarm`.
 ![Illustration: the organ no longer leaks the castle music into every dungeon.](images/organ.jpg)
 *Illustration: the organ no longer leaks the castle music into every dungeon.*
 
-**Cause (confirmed).** `HO20_CastleOrganScript` pushes music types on the global music stack and never pops them:
-`_NONE` (silences all music) while the organ plays, then `HO20_CastleEntrance` (priority 50), which then plays in every
-dungeon of the game.
+**Symptoms.**
+- After playing the organ: castle music in every dungeon, or no music at all in the whole game.
+- With version 1.0.0 of this patch: no music inside the castle.
+- The castle music stops during fights.
+
+**Causes (confirmed).**
+- `HO20_CastleOrganScript` pushes music types on the global music stack and never pops them: `_NONE` (silences all
+  music) on one use of the organ, `HO20_CastleEntrance` on the next, which then plays in every dungeon of the game.
+- `MusicType.Remove()` drops one entry of the type from the engine's queue, whoever added it: a script, or the cell the
+  player is in. The engine adds a cell's entry only when the music type changes from one cell to the next, and the
+  castle's rooms share one type. Version 1.0.0 called `Remove()` each time the great hall was entered and on every load,
+  which muted the whole castle.
+- The engine plays the type with the lowest priority value: combat music (2) wins over the castle music (50).
 
 **Changes.**
-- `HO20_CastleOrganScript`: the silence lasts only while the organ's cell is loaded, and the castle music is no longer
-  pushed (the castle cells carry it themselves).
-- Maintenance quest, on load: removes the leaked `HO20_CastleEntrance` push, and the `_NONE` push left by an organ
-  still set to silence when the player is not in its cell. The organ reference [407C1C] is made persistent so the quest
-  can read its state from anywhere.
+- `HO20_CastleOrganScript`: neither adds nor removes the castle music, which the castle cells carry themselves; the
+  organ's silence lasts only while its cell is loaded.
+- Maintenance quest: removes the leaked `HO20_CastleEntrance` push only outside the castle and Transylvania, whose music
+  it is; when the save was loaded inside, as soon as the player leaves. On load, it also removes an organ silence left
+  outside the organ's cell. The organ reference [407C1C] is made persistent so the quest can read its state from
+  anywhere.
+- ESP `castle-music`: `HO20_CastleEntrance` [0DD15E] and `HO20_CastleUnderground` [3CAF89] go from priority 50 to 1, so
+  they keep playing during fights. The organ uses a new silent type, `DCF_OrganSilence` (priority 0), as `_NONE` (5) no
+  longer wins over them. No vanilla music type is changed.
 
-**Test.** Play the organ, stop it, leave the castle and enter any dungeon: the dungeon's own music plays.
+**Side effects.** Short vanilla cues (discovery, reward) triggered inside the castle may play once you leave it. The
+castle music also covers fights in Transylvania, and the muted organ silences combat music in the great hall.
+
+**Test.**
+1. Enter the castle, walk through several rooms, save inside and reload: the castle music keeps playing.
+2. Fight any enemy, up to the Count: it does not stop.
+3. Leave on foot, by fast travel and by the travel skull, then enter any dungeon: the dungeon's own music plays.
+4. After the Count's death, use the organ: the great hall falls silent, the other rooms do not. Use it again: the music
+   is back.
 
 ---
 
@@ -362,4 +384,3 @@ without activating the body leaves the quest at stage 10. Loot menus such as Qui
 - No "never resets" encounter zone: vendors restock and the spider cave refills, as designed.
 - Transylvania's enemies: the author keeps them on purpose.
 - Leo's `PotentialFollowerFaction`: no foreign recruit line was found for him.
-- Music priorities of the castle cells.

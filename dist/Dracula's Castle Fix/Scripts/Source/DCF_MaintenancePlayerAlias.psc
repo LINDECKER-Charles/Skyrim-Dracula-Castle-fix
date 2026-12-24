@@ -23,19 +23,45 @@ Event OnPlayerLoadGame()
 	Maintain()
 EndEvent
 
+Event OnUpdate()
+	PurgeCastleMusic()
+EndEvent
+
 Function Maintain()
-	PurgeLeakedMusic()
+	PurgeCastleMusic()
+	PurgeOrganSilence()
 	ReleaseFamiliars()
 	DisableTestCellDuplicates()
+	CatchUpIchigatoQuest()
 EndFunction
 
-; Removing the leaked global push does not affect the castle cells, which carry this music type themselves.
-Function PurgeLeakedMusic()
-	If CastleMusic
+; MusicType.Remove() drops one entry of the type from the engine's queue, whoever added it: the leaked push, or the
+; entry of the cell the player is in. The engine only adds a cell's entry again when the music type changes from one
+; cell to the next, so a Remove() inside the castle mutes all of it. Hence outside only; when the save was loaded
+; inside, wait until the player leaves.
+Function PurgeCastleMusic()
+	If !CastleMusic
+		Return
+	EndIf
+	If DCF_Music.IsCastleMusicArea(Game.GetPlayer())
+		RegisterForSingleUpdate(10.0)
+	Else
 		CastleMusic.Remove()
 	EndIf
+EndFunction
+
+; The organ's silence never outlives its cell. _NONE (older versions) is also the music of Tamriel itself: removing
+; that entry leaves silence, so it changes nothing there.
+Function PurgeOrganSilence()
+	If !CastleOrgan || Game.GetPlayer().GetParentCell() == CastleOrgan.GetParentCell()
+		Return
+	EndIf
+	MusicType silence = DCF_Music.OrganSilence()
+	If silence
+		silence.Remove()
+	EndIf
 	HO20_CastleOrganScript organ = CastleOrgan as HO20_CastleOrganScript
-	If NoMusic && organ && organ.OrganMusic == 0 && Game.GetPlayer().GetParentCell() != CastleOrgan.GetParentCell()
+	If NoMusic && organ && organ.OrganMusic == 0
 		NoMusic.Remove()
 	EndIf
 EndFunction
@@ -73,4 +99,12 @@ Function DisableTestCellDuplicates()
 			duplicate.Disable()
 		EndIf
 	EndWhile
+EndFunction
+
+; HO20_IchiRef: his badge may have been looted without the quest advancing. No property: saves already hold this script.
+Function CatchUpIchigatoQuest()
+	HO20_IchiLootScript ichigato = Game.GetFormFromFile(0x002955B4, "DraculasCastle.esp") as HO20_IchiLootScript
+	If ichigato
+		ichigato.CatchUp()
+	EndIf
 EndFunction

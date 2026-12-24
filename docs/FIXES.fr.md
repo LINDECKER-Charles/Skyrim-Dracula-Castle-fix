@@ -21,7 +21,7 @@ console qui modifient une référence commencent par `prid xx<ref>`.
 | [4](#4-les-gardes-du-château-ne-peuvent-pas-attendre-et-ne-rentrent-jamais) | Les gardes du château ne peuvent pas attendre et ne rentrent jamais | ESP + script | Confirmé |
 | [5](#5-les-ennemis-reviennent-dans-la-demeure-du-joueur) | Les ennemis reviennent dans la demeure du joueur | ESP | Confirmé |
 | [6](#6-les-compagnons-se-battent-contre-les-résidents-du-château) | Les compagnons se battent contre les résidents du château | ESP + script | En partie hypothèse |
-| [7](#7-musique-du-château-dans-tous-les-donjons-ou-plus-de-musique-du-tout) | Musique du château dans tous les donjons, ou plus de musique du tout | script | Confirmé |
+| [7](#7-musique-du-château-dans-tous-les-donjons-ou-plus-de-musique-du-tout) | Musique du château dans tous les donjons, ou plus de musique du tout | ESP + scripts | Confirmé |
 | [8](#8-leo-belmont--renvoi-sur-un-emplacement-de-compagnon-vide) | Leo Belmont : renvoi sur un emplacement de compagnon vide | script | Confirmé |
 | [9](#9-petits-correctifs-de-scripts) | Menu du crâne, butin d'Ichi, zombies | scripts | Confirmé |
 | [10](#10-les-deux-références-du-chien-squelette) | « Deux références » pour le chien squelette | ESP + docs | Expliqué |
@@ -228,19 +228,45 @@ se retournent pas contre le groupe. Pour arrêter une bagarre en cours : `prid <
 ![Illustration : l'orgue ne fait plus déborder la musique du château dans tous les donjons.](images/organ.jpg)
 *Illustration : l'orgue ne fait plus déborder la musique du château dans tous les donjons.*
 
-**Cause (confirmée).** `HO20_CastleOrganScript` empile des types de musique sur la pile de musique globale et ne les
-retire jamais : `_NONE` (coupe toute la musique) pendant que l'orgue joue, puis `HO20_CastleEntrance` (priorité 50),
-qui joue ensuite dans tous les donjons du jeu.
+**Symptômes.**
+- Après avoir joué de l'orgue : la musique du château dans tous les donjons, ou plus aucune musique dans tout le jeu.
+- Avec la version 1.0.0 de ce patch : pas de musique dans le château.
+- La musique du château s'arrête pendant les combats.
+
+**Causes (confirmées).**
+- `HO20_CastleOrganScript` empile des types de musique sur la pile de musique globale et ne les retire jamais : `_NONE`
+  (coupe toute la musique) à une utilisation de l'orgue, `HO20_CastleEntrance` à la suivante, qui joue ensuite dans tous
+  les donjons du jeu.
+- `MusicType.Remove()` retire une entrée du type dans la file du moteur, quel qu'en soit l'auteur : un script, ou la
+  cellule où se trouve le joueur. Le moteur n'ajoute l'entrée d'une cellule que lorsque le type de musique change d'une
+  cellule à l'autre, et les salles du château partagent le même. La version 1.0.0 appelait `Remove()` à chaque entrée
+  dans la grande salle et à chaque chargement, ce qui rendait tout le château muet.
+- Le moteur joue le type dont la valeur de priorité est la plus basse : la musique de combat (2) l'emporte sur celle du
+  château (50).
 
 **Modifications.**
-- `HO20_CastleOrganScript` : le silence ne dure que tant que la cellule de l'orgue est chargée, et la musique du château
-  n'est plus empilée (les cellules du château la portent d'elles-mêmes).
-- Quête de maintenance, au chargement : retire le push `HO20_CastleEntrance` qui a fuité, ainsi que le push `_NONE`
-  laissé par un orgue encore réglé sur le silence alors que le joueur n'est pas dans sa cellule. La référence de
-  l'orgue [407C1C] est rendue persistante pour que la quête puisse lire son état de n'importe où.
+- `HO20_CastleOrganScript` : n'ajoute ni ne retire la musique du château, que les cellules du château portent
+  d'elles-mêmes ; le silence de l'orgue ne dure que tant que sa cellule est chargée.
+- Quête de maintenance : retire le push `HO20_CastleEntrance` qui a fuité seulement hors du château et de la
+  Transylvanie, dont c'est la musique ; si la partie a été chargée à l'intérieur, dès que le joueur en sort. Au
+  chargement, elle retire aussi un silence de l'orgue resté hors de sa cellule. La référence de l'orgue [407C1C] est
+  rendue persistante pour que la quête puisse lire son état de n'importe où.
+- ESP `castle-music` : `HO20_CastleEntrance` [0DD15E] et `HO20_CastleUnderground` [3CAF89] passent de la priorité 50 à 1,
+  donc continuent pendant les combats. L'orgue utilise un nouveau type silencieux, `DCF_OrganSilence` (priorité 0), car
+  `_NONE` (5) ne l'emporte plus sur eux. Aucun type de musique vanilla n'est modifié.
 
-**Test.** Jouez de l'orgue, arrêtez, quittez le château et entrez dans n'importe quel donjon : la musique propre du
-donjon joue.
+**Effets de bord.** Les courts jingles vanilla (découverte, récompense) déclenchés dans le château peuvent jouer à la
+sortie. La musique du château couvre aussi les combats en Transylvanie, et l'orgue coupé fait taire la musique de combat
+dans la grande salle.
+
+**Test.**
+1. Entrez dans le château, traversez plusieurs salles, sauvegardez à l'intérieur et rechargez : la musique du château
+   continue.
+2. Combattez n'importe quel ennemi, jusqu'au Comte : elle ne s'arrête pas.
+3. Sortez à pied, par voyage rapide et par le crâne de voyage, puis entrez dans n'importe quel donjon : la musique propre
+   du donjon joue.
+4. Après la mort du Comte, utilisez l'orgue : la grande salle devient silencieuse, pas les autres salles. Utilisez-le de
+   nouveau : la musique revient.
 
 ---
 
@@ -382,4 +408,3 @@ cette façon.
   araignées se remplit de nouveau, comme prévu.
 - Les ennemis de la Transylvanie : l'auteur les garde volontairement.
 - Le `PotentialFollowerFaction` de Leo : aucune réplique de recrutement étrangère n'a été trouvée pour lui.
-- Les priorités de musique des cellules du château.
