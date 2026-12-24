@@ -22,10 +22,12 @@ internal static class Forms
     public static readonly FormKey CollisionMarker = S(0x000021);
     public static readonly FormKey DefaultBlankTrigger = S(0x000F55);
     public static readonly FormKey TamrielPersistentCell = S(0x000D74);
+    public static readonly FormKey CombatMusic = S(0x03418E);
 
     // DraculasCastle.esp: markers and music
     public static readonly FormKey CountDeathMarker = D(0x299D46);
     public static readonly FormKey CastleEntranceMusic = D(0x0DD15E);
+    public static readonly FormKey CastleUndergroundMusic = D(0x3CAF89);
     public static readonly FormKey CastleOrganRef = D(0x407C1C);
 
     // Front door in Solitude: the first chain unlocks it once, the second replaces it and toggles the lock
