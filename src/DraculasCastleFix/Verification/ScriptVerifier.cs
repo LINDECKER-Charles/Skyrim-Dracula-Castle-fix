@@ -5,7 +5,7 @@ internal static class ScriptVerifier
     /// <summary>
     /// Every source in <c>src/Papyrus</c> has a .pex in the mod folder, compiled from its current content. The build
     /// copies a source next to its .pex only once compiled, so a differing copy means a stale .pex. File dates prove
-    /// nothing: a git checkout rewrites them in any order.
+    /// nothing: a git checkout rewrites them in any order. The mod folder holds no script but those.
     /// </summary>
     public static IReadOnlyList<string> Verify(Workspace workspace)
     {
@@ -30,6 +30,7 @@ internal static class ScriptVerifier
             }
         }
 
+        problems.AddRange(Papyrus.ScriptCompiler.Foreign(workspace).Select(f => $"{f} : script étranger au patch, à ne pas livrer."));
         return problems;
     }
 

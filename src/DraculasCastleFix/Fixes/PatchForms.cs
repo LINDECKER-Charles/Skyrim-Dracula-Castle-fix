@@ -13,6 +13,9 @@ internal static class PatchForms
     public static readonly FormKey MaintenanceQuest = P(0x800);
 
     // 1.1.0
+    public static readonly FormKey FrontDoorLocked = P(0x801);
+    public static readonly FormKey FrontDoorQuest = P(0x802);
+    public static readonly FormKey MenuQuest = P(0x803);
     public static readonly FormKey BridgeNavcut = P(0x804);
     public static readonly FormKey BridgeRescueTrigger = P(0x805);
 
@@ -20,6 +23,9 @@ internal static class PatchForms
     public static IReadOnlyDictionary<FormKey, string> All { get; } = new Dictionary<FormKey, string>
     {
         [MaintenanceQuest] = MaintenanceQuestFix.QuestEditorId,
+        [FrontDoorLocked] = FrontDoorFix.SettingEditorId,
+        [FrontDoorQuest] = FrontDoorFix.QuestEditorId,
+        [MenuQuest] = FrontDoorFix.MenuEditorId,
         [BridgeNavcut] = BridgeUndersideFix.NavcutEditorId,
         [BridgeRescueTrigger] = BridgeUndersideFix.TriggerEditorId,
     };

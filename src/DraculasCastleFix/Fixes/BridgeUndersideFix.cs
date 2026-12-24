@@ -1,8 +1,8 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using Noggog;
+using static DraculasCastleFix.Fixes.ScriptEntries;
 
 namespace DraculasCastleFix.Fixes;
 
@@ -85,19 +85,7 @@ internal sealed class BridgeUndersideFix : IFix
 
     private static VirtualMachineAdapter RescueScript() => new()
     {
-        Scripts =
-        [
-            new ScriptEntry
-            {
-                Name = TriggerScript,
-                Flags = ScriptEntry.Flag.Local,
-                Properties =
-                [
-                    new ScriptObjectProperty { Name = "BridgeEnd", Flags = ScriptProperty.Flag.Edited, Object = new FormLink<ISkyrimMajorRecordGetter>(Forms.CastleArrivalMarker) },
-                    new ScriptFloatProperty { Name = "BridgeLevel", Flags = ScriptProperty.Flag.Edited, Data = BridgeLevel },
-                ],
-            },
-        ],
+        Scripts = [Script(TriggerScript, Object("BridgeEnd", Forms.CastleArrivalMarker), Float("BridgeLevel", BridgeLevel))],
     };
 
     /// <summary>A rectangle under the deck; the deck runs along the local Y axis of the bridge.</summary>
