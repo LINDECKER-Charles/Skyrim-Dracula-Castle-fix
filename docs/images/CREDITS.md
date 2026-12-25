@@ -26,6 +26,7 @@ contains none of these images.
 | `travel-skull.jpg` | 1920x1080 | the travel skull, between the entrance and the great hall |
 | `scourge.jpg` | 1920x1080 | Scourge, with his two IDs |
 | `entrance.jpg` | 1920x1080 | the entrance of the castle |
+| `emblem.png` | 900x900 | the emblem of the patch, transparent background |
 
 State of the story shown: the Count is dead and the castle stands near Solitude, except in `count.jpg`. The castle
 workers are switched off, as the switch by the front door does: `great-hall.jpg` shows the residents' hall without them.
@@ -85,6 +86,10 @@ affiliated with them, nor with Konami; none of their logos appears in any image.
 **Typefaces.** Futura Condensed and Futura Condensed Light are third-party typefaces embedded in the game's interface.
 The text is rasterized from the glyph outlines found in the game's font movies; no font file, outline or glyph data is
 stored in this repository.
+
+**Emblem.** The bat in a cogwheel is a render made by [`emblem.py`](../../tools/visuals/emblem.py): the bat is the one of
+Dracula's Castle, a resource by Mihail (Enemy Bats), read from the installed mod and recast in metal; the cogwheel and its
+foot were modelled for this patch. The mesh is not stored in this repository. It is not a logo of Dracula's Castle.
 
 ## Colours
 

@@ -14,7 +14,7 @@ words BEFORE / WITH THE FIX (`tag`), never as colour alone.
 """
 import hashlib
 import math
-from functools import cached_property
+from functools import cache, cached_property
 from pathlib import Path
 
 import numpy as np
@@ -27,6 +27,7 @@ import symbols
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "images"
+EMBLEM = OUT / "emblem.png"
 
 # Typefaces of fonts_en.swf: the menus' text ($EverywhereMediumFont), its bold ($EverywhereBoldFont: titles), the
 # light face ($EverywhereFont, $DialogueFont).
@@ -60,6 +61,16 @@ class Assets:
     @cached_property
     def src(self):
         return data.Sources()
+
+
+@cache
+def emblem(height):
+    """The emblem of the patch without its margins, reduced with premultiplied alpha: no dark edge."""
+    if not EMBLEM.exists():
+        raise FileNotFoundError(f"{EMBLEM} missing: render it (tools/visuals/emblem.py)")
+    with Image.open(EMBLEM) as image:
+        drawn = image.crop(image.getchannel("A").getbbox()).convert("RGBa")
+    return drawn.resize((round(drawn.width * height / drawn.height), height), Image.Resampling.LANCZOS).convert("RGBA")
 
 
 # ---------------------------------------------------------------- masks and backgrounds
@@ -177,6 +188,16 @@ class Canvas:
         return size
 
     # ------------------------------------------------------------ glyphs and game pieces
+    def emblem(self, left, middle, height):
+        """The emblem of the patch over a soft dark halo. Returns its width."""
+        drawn = emblem(height * self.ss)
+        at = round(left * self.ss), round((middle - height / 2) * self.ss)
+        halo = Image.new("L", self.img.size)
+        halo.paste(drawn.getchannel("A"), at)
+        self.shade(halo.filter(ImageFilter.GaussianBlur(height * self.ss / 11)))
+        self.img.alpha_composite(drawn, at)
+        return drawn.width / self.ss
+
     def glyph(self, im, origin, xy):
         """Paste an image (at canvas scale) so that its `origin` (canvas px) lands on xy (output px)."""
         self.img.alpha_composite(im, (round(xy[0] * self.ss - origin[0]), round(xy[1] * self.ss - origin[1])))
