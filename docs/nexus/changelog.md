@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+
+- An installer for MO2 and Vortex: the banner of the mod and a single "Thanks" option, ticked and locked. The installed files are unchanged.
+
 ## 1.2.0
 
 - Castle music: it starts at once in the rooms entered from outside, such as the Portal Tower, instead of waiting for the previous music to end, which could keep them silent for up to three and a half minutes.
