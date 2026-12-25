@@ -245,9 +245,9 @@ To stop a running brawl: `prid <resident>`, `stopcombat`, `stopcombatalarm`.
 - `HO20_CastleOrganScript`: neither adds nor removes the castle music, which the castle cells carry themselves; the
   organ's silence lasts only while its cell is loaded.
 - Maintenance quest: removes the leaked `HO20_CastleEntrance` push only outside the castle and Transylvania, whose music
-  it is; when the save was loaded inside or next to the castle, as soon as the player is away from it. On load, it also removes an organ silence left
-  outside the organ's cell. The organ reference [407C1C] is made persistent so the quest can read its state from
-  anywhere.
+  it is; when the save was loaded inside or next to the castle, as soon as the player is away from it. On load, it also
+  removes an organ silence left outside the organ's cell. The organ reference [407C1C] is made persistent so the quest
+  can read its state from anywhere.
 - ESP `castle-music`: `HO20_CastleEntrance` [0DD15E] and `HO20_CastleUnderground` [3CAF89] go from priority 50 to 1, so
   they keep playing during fights. The organ uses a new silent type, `DCF_OrganSilence` (priority 0), as `_NONE` (5) no
   longer wins over them. No vanilla music type is changed.
@@ -260,8 +260,8 @@ To stop a running brawl: `prid <resident>`, `stopcombat`, `stopcombatalarm`.
   or worldspace is changed.
 
 **Side effects.** Short vanilla cues (discovery, reward) triggered inside the castle may play once you leave it. The
-castle music also covers fights in Transylvania, and the muted organ silences combat music in the great hall. A new track starts at each door between a tower and a walkway. The bridge and the
-front door keep Skyrim's music.
+castle music also covers fights in Transylvania, and the muted organ silences combat music in the great hall. A new
+track starts at each door between a tower and a walkway. The bridge and the front door keep Skyrim's music.
 
 **Test.**
 1. Enter the castle, walk through several rooms, save inside and reload: the castle music keeps playing.
