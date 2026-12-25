@@ -1,4 +1,4 @@
-"""The ten fixes at a glance: one view of the castle per fix."""
+"""The first ten fixes at a glance (version 1.0.0): one view of the castle per fix."""
 import data
 import kit
 from images import _scene
@@ -24,7 +24,7 @@ TILES = (
 
 
 def render(assets):
-    data.expect_equal(sorted(n for fixes, *_ in TILES for n in fixes), sorted(assets.src.fix_table), "fixes shown")
+    data.expect_equal(sorted(n for fixes, *_ in TILES for n in fixes), sorted(assets.src.fix_table)[:10], "fixes shown")
     c = kit.Canvas.on_dark(assets, SIZE, ss=1)
     rows = -(-len(TILES) // COLUMNS)
     w, h = (SIZE[0] - GAP * (COLUMNS - 1)) // COLUMNS, (SIZE[1] - GAP * (rows - 1)) // rows

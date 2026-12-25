@@ -66,8 +66,8 @@ horizon and zenith colours, moonlights, mist).
 1. `GameAssets extract` copies the interface files of `game.ARCHIVE_PATTERNS` (typefaces, dialogue menu, glow line) and
    `GameAssets castle` writes the data of `DraculasCastle.esp`, before and with the patch, into `work/game-assets/`. A
    file is rewritten only when its content changes. `castle` stops if a fact of `docs/FIXES.md` does not hold (INFO
-   `1A1B17` race before and after, the five orphans gaining the Count's-death parent, the organ made persistent, one new
-   record, 17 then 18 residents in `PlayerFaction`).
+   `1A1B17` race before and after, the five orphans gaining the Count's-death parent, the organ made persistent, the
+   maintenance quest added, 17 then 18 residents in `PlayerFaction`).
 2. Each `images/<name>.py` (names starting with `_` are helpers) renders one image; `build.py` checks it, stamps it and
    writes `docs/images/<name>.jpg`. The first image that fails stops the build with its traceback.
 
