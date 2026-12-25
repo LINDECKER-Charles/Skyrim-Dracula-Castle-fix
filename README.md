@@ -82,6 +82,9 @@ that the data alone does not establish.
 3. Enable `DraculasCastleFix.esp` and load it right after `DraculasCastle.esp`, before the mods that change the Tamriel
    worldspace itself (water, landscape).
 
+MO2 and Vortex open a small installer with the banner of the mod and a single *Thanks* option, ticked and locked: there is
+nothing to choose, just confirm.
+
 With Vortex, the fix must overwrite Dracula's Castle's scripts: add a "load after" rule on Dracula's Castle.
 
 ## Existing saves

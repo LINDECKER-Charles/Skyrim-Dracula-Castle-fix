@@ -87,6 +87,9 @@ contributeur plausible que les données seules n'établissent pas.
 3. Activez `DraculasCastleFix.esp` et chargez-le juste après `DraculasCastle.esp`, avant les mods qui modifient le monde
    de Tamriel lui-même (eau, terrain).
 
+MO2 et Vortex ouvrent un petit installeur avec la bannière du mod et une seule option *Thanks*, cochée et verrouillée :
+rien à choisir, il suffit de valider.
+
 Avec Vortex, le correctif doit écraser les scripts de Dracula's Castle : ajoutez une règle « charger après » sur
 Dracula's Castle.
 
