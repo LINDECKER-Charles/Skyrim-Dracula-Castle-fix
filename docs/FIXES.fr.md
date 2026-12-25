@@ -29,6 +29,7 @@ console qui modifient une référence commencent par `prid xx<ref>`.
 | [12](#12-la-porte-dentrée-demande-une-clé) | La porte d'entrée demande une clé | ESP + scripts | Confirmé |
 | [13](#13-trouver-ichigato-ne-fait-pas-avancer-la-quête) | Trouver Ichigato ne fait pas avancer la quête | scripts | Confirmé |
 | [14](#14-la-statue-de-nocturne-traverse-le-plafond-avec-daedric-shrines) | La statue de Nocturne traverse le plafond avec Daedric Shrines | ESP + script | Confirmé |
+| [15](#15-les-résidentes-sadossent-dans-le-mur) | Les résidentes s'adossent dans le mur | ESP | Confirmé |
 | [16](#16-la-quête-de-leo-ne-quitte-jamais-les-quêtes-actives) | La quête de Leo ne quitte jamais les quêtes actives | ESP + scripts | Confirmé |
 
 La quête de maintenance `DCF_MaintenanceQuest` (nouvel enregistrement, activée au démarrage) répare à chaque chargement
@@ -421,6 +422,29 @@ avec une autre origine.
 
 **Test.** Avec le mod, dans la grande salle : la statue est sur l'autel, bien sous le plafond, et donne sa bénédiction.
 Sans lui (nouvelle partie, `coc aaaHO20CastleEntranceNew`) : la statue vanilla est à sa place d'origine.
+
+---
+
+## 15. Les résidentes s'adossent dans le mur
+
+**Symptôme.** Une fois le Comte mort, les résidentes adossées aux murs de l'entrée (dont Clarice et Buffy) sont en
+partie dans le mur.
+
+**Cause (confirmée).** Elles sont en « bac à sable » et utilisent les deux `WallLeanMarker` vanilla du château, [407C2A]
+et [407C2B], de part et d'autre de l'entrée. Tous deux sont à 6,5 unités devant le mur à cheminée [248906], [248902] à
+hauteur du corps, et leur origine est 9,5 unités à l'intérieur de sa plinthe. Sur les marqueurs d'appui de `Skyrim.esm`
+et `Dawnguard.esm`, le mur est à environ 20 unités derrière le marqueur (médiane de 47, et 21 contre un mur plat) : les
+actrices du château se tiennent environ 14 unités trop en arrière.
+
+**Modifications (ESP).**
+- [407C2A] et [407C2B] s'écartent du mur de 14,5 unités (Y de -4377,5 à -4363), ce qui place le mur 21 unités derrière
+  eux et leur origine 5 unités devant la plinthe. Rien d'autre ne change.
+
+Les marqueurs sont relus des plugins au chargement de l'entrée : une sauvegarde existante reçoit les nouvelles places.
+Une résidente déjà adossée au moment de la sauvegarde peut rester à l'ancienne jusqu'à ce qu'elle s'éloigne et revienne.
+
+**Test.** Après la mort du Comte, ou avec `coc aaaHO20CastleEntranceNew` puis `prid xx1D46CF`, `enable` : attendre près
+des deux cheminées qu'une résidente s'y adosse. Son dos touche le mur sans y entrer.
 
 ---
 
