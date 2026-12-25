@@ -136,7 +136,8 @@ The patch can be added mid-game. On every load, a maintenance quest:
 [center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/entrance.jpg[/img]
 [i]Illustration: the entrance of the castle. Existing saves are repaired on every load.[/i][/center]
 
-[spoiler=Repairing the skeleton dog Scourge (stuck or disabled saves)]
+[b]Repairing the skeleton dog Scourge (stuck or disabled saves)[/b]
+[spoiler]
 Replace xx with DraculasCastle.esp's index (MO2 Plugins tab, Mod Index column).
 [list=1]
 [*]Find out who holds him: [b]prid xx2B85C3[/b], then [b]getinfaction 5C84E[/b] (1: a framework treats him as a follower), [b]getplayerteammate[/b] (1: teammate flag still set) and [b]sqv HO20_CastleWorkerDialogue[/b] (the Animal alias: empty means the castle does not hold him). If NFF manages him, dismiss him in NFF (MCM or hotkey): the castle's "Wait for me at the castle" only shows a notification for a pet another framework manages, by design.
