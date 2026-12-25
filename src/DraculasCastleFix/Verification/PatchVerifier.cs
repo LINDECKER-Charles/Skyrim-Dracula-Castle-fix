@@ -14,7 +14,7 @@ internal sealed record VerificationReport(IReadOnlyList<string> Problems, int Re
 
 /// <summary>
 /// Reads the built plugin back and checks it against its contract: masters, ESL flag, header version, origin and
-/// FormID range of every record, no ITM override, and each override changes exactly the fields its fix declares
+/// FormID range of every record, new records declared under their fixed FormID, no ITM override, and each override changes exactly the fields its fix declares
 /// (container records carried by an override, CELL / WRLD / DIAL, must keep their own fields unchanged).
 /// </summary>
 internal static class PatchVerifier
@@ -26,7 +26,8 @@ internal static class PatchVerifier
         ILinkCache<ISkyrimMod, ISkyrimModGetter> masters,
         ModKey original,
         float expectedHeaderVersion,
-        IReadOnlyList<ExpectedChange> expected)
+        IReadOnlyList<ExpectedChange> expected,
+        IReadOnlyDictionary<FormKey, string> declaredNew)
     {
         var problems = new List<string>();
 
@@ -51,6 +52,8 @@ internal static class PatchVerifier
             problems.Add($"{Describe(record)} : nouvel objectID hors de la plage ESL 0x{EslRange.Min:X3}-0x{EslRange.Max:X3}.");
         }
 
+        CheckNewRecords(newRecords, declaredNew, problems);
+
         foreach (var record in overrides)
         {
             if (!loadOrder.Contains(record.FormKey.ModKey))
@@ -68,6 +71,20 @@ internal static class PatchVerifier
         CheckCarriers(overrides.Where(RecordDiff.IsCarrier), masters, problems);
         CheckDeclaredChanges(leaves, masters, expected, problems);
         return new VerificationReport(problems, records.Count, overrides.Count, newRecords.Count);
+    }
+
+    /// <summary>Saves hold the FormIDs of the new records: each keeps the ID it is declared with.</summary>
+    private static void CheckNewRecords(
+        List<IMajorRecordGetter> newRecords,
+        IReadOnlyDictionary<FormKey, string> declared,
+        List<string> problems)
+    {
+        problems.AddRange(newRecords
+            .Where(r => !declared.TryGetValue(r.FormKey, out var editorId) || editorId != r.EditorID)
+            .Select(r => $"{Describe(r)} : nouveau record non déclaré sous ce FormID et cet EditorID."));
+
+        var added = newRecords.Select(r => r.FormKey).ToHashSet();
+        problems.AddRange(declared.Where(d => !added.Contains(d.Key)).Select(d => $"{d.Value} [{d.Key}] : nouveau record déclaré mais absent du plugin."));
     }
 
     private static void CheckMasters(

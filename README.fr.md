@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/banner.jpg" alt="Dracula's Castle Fix : dix correctifs pour Dracula's Castle d'ayrasci" width="100%"></p>
+<p align="center"><img src="docs/images/banner.jpg" alt="Dracula's Castle Fix : des correctifs pour Dracula's Castle d'ayrasci" width="100%"></p>
 
 # Dracula's Castle Fix
 
@@ -11,9 +11,10 @@
 Un patch pour [Dracula's Castle](https://www.nexusmods.com/skyrimspecialedition/mods/53976) d'ayrasci (v2b), pour
 Skyrim Special Edition et Anniversary Edition. Il corrige les familiers qui ne partent pas quand on les renvoie, le
 bruit de portail permanent, les gardes du château qui ne peuvent pas attendre, les ennemis qui réapparaissent dans la
-demeure du joueur, les compagnons qui se battent contre les résidents, la musique du château qui déborde dans tous les
-donjons, et quelques bugs de scripts. Il livre un `DraculasCastleFix.esp` flaggé ESL qui exige `DraculasCastle.esp`,
-plus des scripts Papyrus recompilés. Aucun asset du mod d'origine n'est redistribué.
+demeure du joueur, les compagnons qui se battent contre les résidents ou restent coincés sous le pont de l'entrée, la
+musique du château qui déborde dans tous les donjons ou que les combats coupent, la porte d'entrée qui demande une clé,
+la quête de Leo qui n'avance pas, et quelques bugs de scripts. Il livre un `DraculasCastleFix.esp` flaggé ESL qui exige
+`DraculasCastle.esp`, plus des scripts Papyrus recompilés. Aucun asset du mod d'origine n'est redistribué.
 
 Téléchargez-le sur [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/204680), ou prenez
 `DraculasCastleFix-<version>.zip` (et `SHA256SUMS.txt`) dans les
@@ -21,20 +22,20 @@ Téléchargez-le sur [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition
 
 ## Fonctionnalités
 
-- Dix correctifs documentés, chacun avec sa cause, sa preuve et son test en jeu : voir [docs/FIXES.fr.md](docs/FIXES.fr.md).
+- Chaque correctif est documenté, avec sa cause, sa preuve et son test en jeu : voir [docs/FIXES.fr.md](docs/FIXES.fr.md).
 - Fonctionne sur une sauvegarde en cours : une quête de maintenance répare à chaque chargement l'état que les scripts
   d'origine ont laissé.
-- SKSE inutile.
+- SKSE inutile. Avec SkyUI, le menu *Dracula's Castle Fix* (MCM) a une option pour reverrouiller la porte d'entrée.
 - Fonctionne avec ou sans Nether's Follower Framework (NFF). Il est détecté en douceur à l'exécution : aucun master
   dessus.
-- Compatible USSEP : aucune faction ni aucun record vanilla n'est surchargé.
-- Plugin ESL avec un en-tête 1.70 : Skyrim SE 1.5.97, 1.6.x / AE et 1.7.x. Son seul nouveau record est dans la plage
+- Compatible USSEP : aucune faction ni aucun record vanilla n'est modifié.
+- Plugin ESL avec un en-tête 1.70 : Skyrim SE 1.5.97, 1.6.x / AE et 1.7.x. Ses nouveaux records sont dans la plage
   `0x800`-`0xFFF`, lue par toutes les versions du jeu.
 
 ## Ce qu'il corrige
 
-![Illustration : les dix correctifs en un coup d'œil.](docs/images/fixes-overview.jpg)
-*Illustration : les dix correctifs en un coup d'œil.*
+![Illustration : les dix premiers correctifs en un coup d'œil.](docs/images/fixes-overview.jpg)
+*Illustration : les dix premiers correctifs en un coup d'œil.*
 
 « Confirmé » signifie que la cause est établie à partir des données du plugin ou des scripts. « Hypothèse » désigne un
 contributeur plausible que les données seules n'établissent pas.
@@ -53,20 +54,30 @@ contributeur plausible que les données seules n'établissent pas.
   factions, Norman et invocation du Bone Guard. **En partie une hypothèse** : les causes prises une à une sont
   confirmées, mais les données seules n'établissent pas qu'elles expliquent ensemble ce qui a été vu.
 - [Musique du château dans tous les donjons, ou plus de musique du tout](docs/FIXES.fr.md#7-musique-du-château-dans-tous-les-donjons-ou-plus-de-musique-du-tout) :
-  le script de l'orgue ne retirait jamais ses pushs de musique. Confirmé.
+  le script de l'orgue ne retirait jamais ses pushs de musique, et les combats coupaient celle du château. Confirmé.
 - [Leo Belmont : renvoi sur un emplacement de compagnon vide](docs/FIXES.fr.md#8-leo-belmont--renvoi-sur-un-emplacement-de-compagnon-vide).
   Confirmé.
 - [Petits correctifs de scripts](docs/FIXES.fr.md#9-petits-correctifs-de-scripts) : menu du crâne de voyage, butin d'Ichi, zombies.
   Confirmé.
 - [Les « deux références » du chien squelette](docs/FIXES.fr.md#10-les-deux-références-du-chien-squelette) : expliqué, ce
   n'est pas un bug (voir [Sauvegardes existantes](#sauvegardes-existantes)).
+- [Compagnons coincés sous le pont de l'entrée](docs/FIXES.fr.md#11-compagnons-coincés-sous-le-pont-de-lentrée) : pour le
+  jeu, on peut marcher dessous, mais c'est trop bas pour s'y tenir. Cause confirmée ; la façon dont ils y arrivent est une
+  hypothèse.
+- [La porte d'entrée demande une clé](docs/FIXES.fr.md#12-la-porte-dentrée-demande-une-clé) : aucune clé n'est nécessaire,
+  une chaîne à côté l'ouvre. Elle est désormais déverrouillée par défaut. Confirmé.
+- [Trouver Ichigato ne fait pas avancer la quête](docs/FIXES.fr.md#13-trouver-ichigato-ne-fait-pas-avancer-la-quête) : les
+  menus de fouille prennent son badge sans activer le corps. Confirmé.
+- [La statue de Nocturne traverse le plafond avec Daedric Shrines](docs/FIXES.fr.md#14-la-statue-de-nocturne-traverse-le-plafond-avec-daedric-shrines).
+  Confirmé.
 
 ## Installation
 
 1. Installez l'archive comme un nouveau mod.
 2. Placez le mod **sous** « Dracula's Castle » dans le panneau de gauche, pour qu'il ait la priorité la plus haute et
    que ses scripts gagnent le conflit.
-3. Activez `DraculasCastleFix.esp` et chargez-le après `DraculasCastle.esp`. LOOT le trie ainsi.
+3. Activez `DraculasCastleFix.esp` et chargez-le juste après `DraculasCastle.esp`, avant les mods qui modifient le monde
+   de Tamriel lui-même (eau, terrain).
 
 Avec Vortex, le correctif doit écraser les scripts de Dracula's Castle : ajoutez une règle « charger après » sur
 Dracula's Castle.
@@ -78,9 +89,10 @@ Dracula's Castle.
 
 Le patch peut être ajouté en cours de partie. À chaque chargement, une quête de maintenance :
 
-- purge la musique du château restée sur la pile ;
+- purge la musique du château restée sur la pile, une fois que vous êtes hors du château ;
 - efface les drapeaux de compagnon périmés des familiers et les retire des factions de recrutement étrangères ;
-- désactive les copies des gardes du château oubliées dans la cellule de test de l'auteur.
+- désactive les copies des gardes du château oubliées dans la cellule de test de l'auteur ;
+- rattrape la quête de Leo quand vous portez déjà le badge d'Ichigato.
 
 ### Réparer Scourge, le chien squelette
 
@@ -112,8 +124,8 @@ fichiers `HO20_*.pex` de Dracula's Castle ; en jeu, `sqv DCF_MaintenanceQuest` m
 `Player` rempli. Sans cela, un test raté ne dit rien des correctifs.
 
 Sur Skyrim SE 1.7.104, le patch se charge, sa quête de maintenance tourne et le journal Papyrus ne montre aucune erreur
-de ses scripts. Chaque correctif de [docs/FIXES.fr.md](docs/FIXES.fr.md) se termine par un protocole **Test** à suivre
-en jeu (correctifs 1 à 8).
+de ses scripts. Presque tous les correctifs de [docs/FIXES.fr.md](docs/FIXES.fr.md) se terminent par un protocole
+**Test** à suivre en jeu.
 
 Signalez un problème avec le
 [gabarit d'issue](https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/issues/new/choose), en joignant votre
@@ -130,7 +142,8 @@ bEnableLogging=1
   araignées se repeuple, comme voulu.
 - Les ennemis de la Transylvanie ne sont pas touchés : l'auteur les garde volontairement.
 - Le `PotentialFollowerFaction` de Leo est inchangé : aucune réplique de recrutement étrangère trouvée pour lui.
-- Les priorités de musique des cellules du château sont inchangées.
+- La musique du château passe avant celle des combats : les courts jingles du jeu (découverte, récompense) déclenchés dans
+  le château peuvent jouer à la sortie.
 - Le patch ne vise que Dracula's Castle **v2b**. Le build échoue bruyamment si les données diffèrent.
 
 ## Images

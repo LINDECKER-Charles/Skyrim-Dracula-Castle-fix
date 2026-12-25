@@ -14,7 +14,7 @@ contains none of these images.
 | `banner.jpg` | 1280x400 | the castle by night across from the docks of Solitude, title |
 | `nexus-cover.jpg` | 1920x1080 | the same place, title |
 | `nexus-header.jpg` | 1300x372 | the same place, no title |
-| `fixes-overview.jpg` | 1920x1080 | one view of the castle per fix |
+| `fixes-overview.jpg` | 1920x1080 | one view of the castle for each of the first ten fixes |
 | `scourge-dismissal.jpg` | 1920x1080 | Scourge in the throne room, behind the game's dialogue menu with the topics the patched plugin offers |
 | `throne-room.jpg` | 1920x1080 | the throne room, Scourge at home |
 | `pazuzu.jpg` | 1920x1080 | Pazuzu in the alchemy and enchanting room |

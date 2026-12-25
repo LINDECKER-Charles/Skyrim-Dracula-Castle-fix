@@ -139,7 +139,7 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
         using var owned = opened is null ? LoadedMasters.Open(workspace, env) : null;
         var masters = opened ?? owned!;
         using var patch = SkyrimMod.CreateFromBinaryOverlay(new ModPath(workspace.PatchPath), SkyrimRelease.SkyrimSE);
-        var report = PatchVerifier.VerifyPlugin(patch, masters.ModKeys, masters.LinkCache, masters.Original.ModKey, HeaderVersion.Value, [.. FixCatalog.All.SelectMany(f => f.Expected)]);
+        var report = PatchVerifier.VerifyPlugin(patch, masters.ModKeys, masters.LinkCache, masters.Original.ModKey, HeaderVersion.Value, [.. FixCatalog.All.SelectMany(f => f.Expected)], PatchForms.All);
         var problems = report.Problems.Concat(ScriptVerifier.Verify(workspace)).ToList();
         foreach (var problem in problems)
         {

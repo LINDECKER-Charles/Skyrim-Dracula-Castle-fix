@@ -21,10 +21,14 @@ console qui modifient une référence commencent par `prid xx<ref>`.
 | [4](#4-les-gardes-du-château-ne-peuvent-pas-attendre-et-ne-rentrent-jamais) | Les gardes du château ne peuvent pas attendre et ne rentrent jamais | ESP + script | Confirmé |
 | [5](#5-les-ennemis-reviennent-dans-la-demeure-du-joueur) | Les ennemis reviennent dans la demeure du joueur | ESP | Confirmé |
 | [6](#6-les-compagnons-se-battent-contre-les-résidents-du-château) | Les compagnons se battent contre les résidents du château | ESP + script | En partie hypothèse |
-| [7](#7-musique-du-château-dans-tous-les-donjons-ou-plus-de-musique-du-tout) | Musique du château dans tous les donjons, ou plus de musique du tout | script | Confirmé |
+| [7](#7-musique-du-château-dans-tous-les-donjons-ou-plus-de-musique-du-tout) | Musique du château dans tous les donjons, ou plus de musique du tout | ESP + scripts | Confirmé |
 | [8](#8-leo-belmont--renvoi-sur-un-emplacement-de-compagnon-vide) | Leo Belmont : renvoi sur un emplacement de compagnon vide | script | Confirmé |
 | [9](#9-petits-correctifs-de-scripts) | Menu du crâne, butin d'Ichi, zombies | scripts | Confirmé |
 | [10](#10-les-deux-références-du-chien-squelette) | « Deux références » pour le chien squelette | ESP + docs | Expliqué |
+| [11](#11-compagnons-coincés-sous-le-pont-de-lentrée) | Compagnons coincés sous le pont de l'entrée | ESP + script | Cause confirmée, la façon dont ils y arrivent est une hypothèse |
+| [12](#12-la-porte-dentrée-demande-une-clé) | La porte d'entrée demande une clé | ESP + scripts | Confirmé |
+| [13](#13-trouver-ichigato-ne-fait-pas-avancer-la-quête) | Trouver Ichigato ne fait pas avancer la quête | scripts | Confirmé |
+| [14](#14-la-statue-de-nocturne-traverse-le-plafond-avec-daedric-shrines) | La statue de Nocturne traverse le plafond avec Daedric Shrines | ESP + script | Confirmé |
 
 La quête de maintenance `DCF_MaintenanceQuest` (nouvel enregistrement, activée au démarrage) répare à chaque chargement
 de partie l'état que les scripts d'origine ont laissé dans les sauvegardes existantes. Elle est décrite avec les
@@ -225,19 +229,45 @@ se retournent pas contre le groupe. Pour arrêter une bagarre en cours : `prid <
 ![Illustration : l'orgue ne fait plus déborder la musique du château dans tous les donjons.](images/organ.jpg)
 *Illustration : l'orgue ne fait plus déborder la musique du château dans tous les donjons.*
 
-**Cause (confirmée).** `HO20_CastleOrganScript` empile des types de musique sur la pile de musique globale et ne les
-retire jamais : `_NONE` (coupe toute la musique) pendant que l'orgue joue, puis `HO20_CastleEntrance` (priorité 50),
-qui joue ensuite dans tous les donjons du jeu.
+**Symptômes.**
+- Après avoir joué de l'orgue : la musique du château dans tous les donjons, ou plus aucune musique dans tout le jeu.
+- Avec la version 1.0.0 de ce patch : pas de musique dans le château.
+- La musique du château s'arrête pendant les combats.
+
+**Causes (confirmées).**
+- `HO20_CastleOrganScript` empile des types de musique sur la pile de musique globale et ne les retire jamais : `_NONE`
+  (coupe toute la musique) à une utilisation de l'orgue, `HO20_CastleEntrance` à la suivante, qui joue ensuite dans tous
+  les donjons du jeu.
+- `MusicType.Remove()` retire une entrée du type dans la file du moteur, quel qu'en soit l'auteur : un script, ou la
+  cellule où se trouve le joueur. Le moteur n'ajoute l'entrée d'une cellule que lorsque le type de musique change d'une
+  cellule à l'autre, et les salles du château partagent le même. La version 1.0.0 appelait `Remove()` à chaque entrée
+  dans la grande salle et à chaque chargement, ce qui rendait tout le château muet.
+- Le moteur joue le type dont la valeur de priorité est la plus basse : la musique de combat (2) l'emporte sur celle du
+  château (50).
 
 **Modifications.**
-- `HO20_CastleOrganScript` : le silence ne dure que tant que la cellule de l'orgue est chargée, et la musique du château
-  n'est plus empilée (les cellules du château la portent d'elles-mêmes).
-- Quête de maintenance, au chargement : retire le push `HO20_CastleEntrance` qui a fuité, ainsi que le push `_NONE`
-  laissé par un orgue encore réglé sur le silence alors que le joueur n'est pas dans sa cellule. La référence de
-  l'orgue [407C1C] est rendue persistante pour que la quête puisse lire son état de n'importe où.
+- `HO20_CastleOrganScript` : n'ajoute ni ne retire la musique du château, que les cellules du château portent
+  d'elles-mêmes ; le silence de l'orgue ne dure que tant que sa cellule est chargée.
+- Quête de maintenance : retire le push `HO20_CastleEntrance` qui a fuité seulement hors du château et de la
+  Transylvanie, dont c'est la musique ; si la partie a été chargée à l'intérieur, dès que le joueur en sort. Au
+  chargement, elle retire aussi un silence de l'orgue resté hors de sa cellule. La référence de l'orgue [407C1C] est
+  rendue persistante pour que la quête puisse lire son état de n'importe où.
+- ESP `castle-music` : `HO20_CastleEntrance` [0DD15E] et `HO20_CastleUnderground` [3CAF89] passent de la priorité 50 à 1,
+  donc continuent pendant les combats. L'orgue utilise un nouveau type silencieux, `DCF_OrganSilence` (priorité 0), car
+  `_NONE` (5) ne l'emporte plus sur eux. Aucun type de musique vanilla n'est modifié.
 
-**Test.** Jouez de l'orgue, arrêtez, quittez le château et entrez dans n'importe quel donjon : la musique propre du
-donjon joue.
+**Effets de bord.** Les courts jingles vanilla (découverte, récompense) déclenchés dans le château peuvent jouer à la
+sortie. La musique du château couvre aussi les combats en Transylvanie, et l'orgue coupé fait taire la musique de combat
+dans la grande salle.
+
+**Test.**
+1. Entrez dans le château, traversez plusieurs salles, sauvegardez à l'intérieur et rechargez : la musique du château
+   continue.
+2. Combattez n'importe quel ennemi, jusqu'au Comte : elle ne s'arrête pas.
+3. Sortez à pied, par voyage rapide et par le crâne de voyage, puis entrez dans n'importe quel donjon : la musique propre
+   du donjon joue.
+4. Après la mort du Comte, utilisez l'orgue : la grande salle devient silencieuse, pas les autres salles. Utilisez-le de
+   nouveau : la musique revient.
 
 ---
 
@@ -261,8 +291,8 @@ téléporte une fois, `getplayerteammate` sur lui vaut 0.
 
 - `HO20_SkullScript` : le bouton « Back » du menu des villes du crâne de voyage affichait le menu principal sans gérer
   le choix, une impasse ; il rouvre maintenant le menu de voyage.
-- `HO20_IchiLootScript` : chaque activation d'Ichigato réinitialisait l'étape 15 de la quête et ses objectifs ; seule la
-  première activation du joueur fait désormais avancer la quête.
+- `HO20_IchiLootScript` : chaque activation d'Ichigato réinitialisait l'étape 15 de la quête et ses objectifs ; la quête
+  n'avance désormais qu'une fois (voir [13](#13-trouver-ichigato-ne-fait-pas-avancer-la-quête)).
 - `HO20_ZombiesAttackTogether` : `aeCombatState == 1 || 2` était toujours vrai, donc le partenaire attaquait le joueur à
   chaque changement d'état de combat, y compris en sortie de combat ; il ne se joint plus qu'à l'entrée en combat,
   contre la cible réelle, et seulement s'il est vivant et activé.
@@ -282,10 +312,120 @@ et d'araignées de la cellule de test, désormais désactivées
 
 ---
 
+## 11. Compagnons coincés sous le pont de l'entrée
+
+**Symptôme.** À l'entrée du château à Solitude, les compagnons se retrouvent sous le pont et y restent.
+
+**Cause.**
+- Confirmé : le navmesh du sol [5CB57F] passe sous le pont [1C4436], où il ne reste que 10 à 125 unités de hauteur sur
+  presque toute la longueur. Un acteur en demande environ 128. Pour le jeu, ce sol est praticable ; un compagnon qui s'y
+  engage ne peut plus avancer.
+- Confirmé : le marqueur où arrive le voyage rapide [23A0DA] est sur le pont, juste au-dessus de ce sol.
+- Hypothèse : les compagnons y arrivent quand le jeu les place autour du joueur, ou en prenant le chemin le plus court.
+
+**Modifications (ESP + script).**
+- `DCF_BridgeNavcut` : une boîte invisible coupe le navmesh sous la partie basse du pont. Le passage côté château, le
+  seul assez haut, reste ouvert : c'est la sortie du terrain au sud du pont.
+- `DCF_BridgeRescueTrigger` (script `DCF_BridgeRescue`) : un compagnon qui reste environ 5 secondes sous le pont pendant
+  que le joueur est dessus est ramené au bout du pont.
+- Les deux suivent le pont : ils sont inactifs quand le château est en Transylvanie. Le pont de Transylvanie n'a pas de
+  sol praticable sous lui.
+
+**Ordre de chargement.** Les deux références sont en Tamriel : le patch porte donc les records de ce monde et de sa
+cellule persistante, copiés sans changement depuis `DraculasCastle.esp`. Chargez le patch juste après
+`DraculasCastle.esp`, avant les mods qui modifient le monde lui-même.
+
+**Test.**
+1. Voyagez rapidement jusqu'au château avec un compagnon, puis marchez jusqu'à la porte : il traverse le pont.
+2. Au milieu du pont, `prid <compagnon>`, `moveto player`, puis `setpos z -13700` : le compagnon est de retour au bout
+   du pont en 10 secondes environ.
+
+---
+
+## 12. La porte d'entrée demande une clé
+
+**Symptôme.** La porte d'entrée du château est verrouillée et indique qu'il faut une clé. Il n'en faut pas : une chaîne,
+à droite de la porte, l'ouvre, et elle passe facilement inaperçue.
+
+**Cause (confirmée).**
+- `HO20_CastleFrontDoorRef` [0CDDA8] a un verrou de niveau 255 avec la clé `HO20_HalloweenKey` [057AAA] : le jeu affiche
+  donc son message de clé requise.
+- L'entrée prévue passe par la chaîne [187595] (`HO20_FrontDoorScript`) : elle déverrouille la porte, puis laisse sa
+  place à `HO20_DoorbellSol` [0A89CE], qui verrouille et déverrouille la porte ensuite.
+
+**Modifications.**
+- Nouvelle quête `DCF_FrontDoorQuest` (script `DCF_FrontDoor`) : met la porte dans l'état que laisse la première chaîne,
+  déverrouillée et avec la deuxième chaîne en place. Elle le fait une fois, puis seulement quand le réglage change : une
+  porte reverrouillée avec la chaîne reste verrouillée.
+- Le record de la porte n'est pas surchargé : son niveau de verrou et sa clé restent pour le comportement d'origine.
+- Sur une sauvegarde où vous aviez reverrouillé la porte, elle est déverrouillée une seule fois, au premier chargement
+  avec cette version.
+
+**Option.** *Lock the front door*, désactivée par défaut, dans la page *Dracula's Castle Fix* du menu SkyUI (MCM),
+verrouille la porte comme dans le mod d'origine : la chaîne l'ouvre. SkyUI est facultatif : sans lui, entrez
+`set DCF_FrontDoorLocked to 1` dans la console, puis sauvegardez et rechargez (`0` pour le réglage par défaut).
+
+**Test.**
+1. Sur une sauvegarde où la chaîne n'a jamais été tirée, activez la porte : elle s'ouvre, sans message de clé.
+2. Verrouillez-la avec la chaîne, sauvegardez et rechargez : elle est toujours verrouillée.
+3. Activez *Lock the front door* : la porte est verrouillée et la chaîne l'ouvre. Désactivez l'option : la porte est
+   déverrouillée.
+4. Envoyez le château en Transylvanie, changez l'option, puis ramenez-le : aucune chaîne ne flotte à Solitude, et la
+   porte suit l'option.
+
+---
+
+## 13. Trouver Ichigato ne fait pas avancer la quête
+
+**Symptôme.** L'ami de Leo est trouvé dans le château et son badge pris, mais « A Horrible Night to Have a Curse » reste
+sur « Find Leo's Friend ».
+
+**Cause (confirmée).** L'étape 15 n'est posée que par `HO20_IchiLootScript.OnActivate`, sur le corps [2955B4]. Un butin
+pris sans activer le corps laisse la quête à l'étape 10. Les menus de fouille comme QuickLoot IE prennent les objets de
+cette façon.
+
+**Modifications.**
+- `HO20_IchiLootScript` (propriétés inchangées) : la quête avance quand le joueur active le corps ou y prend le Soul
+  Reaper Badge [2955B3], selon ce qui arrive en premier, et une seule fois.
+- Si l'histoire a déjà dépassé l'étape 15 (tuer les nécromanciens de la salle pose l'étape 25), l'étape n'est pas
+  touchée : « Find Leo's Friend » est terminé, et « Talk to Leo » s'affiche tant qu'il a encore des répliques à ce sujet
+  (avant l'étape 35).
+- Quête de maintenance, au chargement : une sauvegarde où le joueur porte le badge sans que la quête ait avancé est
+  rattrapée.
+
+**Sauvegardes existantes.** Si le badge a été rangé ou utilisé pour fabriquer un objet, activez le corps une fois.
+
+**Test.**
+1. À l'étape 10, prenez le badge, avec ou sans menu de fouille : « Find Leo's Friend » se termine, « Talk to Leo »
+   apparaît, et `getstage xx118555` vaut 15.
+2. Activez de nouveau le corps : rien ne change.
+3. Chargez une sauvegarde où le badge a déjà été pris à l'étape 10 : la quête avance au chargement.
+
+---
+
+## 14. La statue de Nocturne traverse le plafond avec Daedric Shrines
+
+**Symptôme.** Avec *Daedric Shrines - All in One*, la statue de Nocturne de la grande salle traverse le plafond et
+dépasse de son autel.
+
+**Cause (confirmée).** La référence [2393DE] utilise l'activateur vanilla `ShrineOfNocturnal` [10E8B0:Skyrim.esm], placé
+et mis à l'échelle (1,27) pour la statue vanilla. Le mod donne à cet activateur un modèle environ deux fois plus grand,
+avec une autre origine.
+
+**Modifications (ESP + script).**
+- `DCF_NocturnalReplacerShrine` : une deuxième référence du même activateur, à l'échelle 0,62 et centrée sur l'autel. La
+  statue garde le modèle du mod, et le sanctuaire sa bénédiction.
+- `DCF_NocturnalReplacerMarker` échange les deux références : la quête de maintenance l'active au chargement quand
+  `man_DaedricShrines.esp` est présent. Sans le mod, la statue d'origine reste où l'auteur l'a mise.
+
+**Test.** Avec le mod, dans la grande salle : la statue est sur l'autel, bien sous le plafond, et donne sa bénédiction.
+Sans lui (nouvelle partie, `coc aaaHO20CastleEntranceNew`) : la statue vanilla est à sa place d'origine.
+
+---
+
 ## Non modifié
 
 - Pas de zone de rencontre « ne se réinitialise jamais » : les marchands se réapprovisionnent et la grotte aux
   araignées se remplit de nouveau, comme prévu.
 - Les ennemis de la Transylvanie : l'auteur les garde volontairement.
 - Le `PotentialFollowerFaction` de Leo : aucune réplique de recrutement étrangère n'a été trouvée pour lui.
-- Les priorités de musique des cellules du château.

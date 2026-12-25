@@ -1,0 +1,53 @@
+using DraculasCastleFix.Fixes;
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Cache;
+using Mutagen.Bethesda.Plugins.Records;
+using Mutagen.Bethesda.Skyrim;
+
+namespace DraculasCastleFix.Tests;
+
+public class CastleMusicFixTests
+{
+    [Fact]
+    public void Organ_silence_wins_over_the_castle_music_which_wins_over_combat()
+    {
+        var context = Context(castlePriority: 50);
+
+        new CastleMusicFix().Apply(context);
+
+        var music = context.Patch.MusicTypes;
+        var silence = music[PatchForms.OrganSilence];
+        Assert.Equal(CastleMusicFix.OrganSilenceEditorId, silence.EditorID);
+        Assert.Single(silence.Tracks!);
+        Assert.All([Forms.CastleEntranceMusic, Forms.CastleUndergroundMusic], key =>
+        {
+            Assert.True(silence.Data!.Priority < music[key].Data!.Priority);
+            Assert.True(music[key].Data!.Priority < context.LinkCache.Resolve<IMusicTypeGetter>(Forms.CombatMusic).Data!.Priority);
+        });
+        Assert.Equal(3, music.Count);
+    }
+
+    [Fact]
+    public void Another_original_priority_fails_the_build() =>
+        Assert.Throws<PatcherException>(() => new CastleMusicFix().Apply(Context(castlePriority: 49)));
+
+    private static PatchContext Context(ushort castlePriority)
+    {
+        var skyrim = new SkyrimMod(Forms.NoMusic.ModKey, SkyrimRelease.SkyrimSE);
+        Add(skyrim, Forms.CombatMusic, 2);
+        Add(skyrim, Forms.NoMusic, 5);
+        var synthetic = new Synthetic();
+        Add(synthetic.Original, Forms.CastleEntranceMusic, castlePriority);
+        Add(synthetic.Original, Forms.CastleUndergroundMusic, castlePriority);
+        var cache = new ISkyrimModGetter[] { skyrim, synthetic.Original }.ToImmutableLinkCache<ISkyrimMod, ISkyrimModGetter>();
+        return new PatchContext(cache, synthetic.Original, synthetic.Patch);
+    }
+
+    private static void Add(SkyrimMod mod, FormKey key, ushort priority) =>
+        mod.MusicTypes.Add(new MusicType(key, SkyrimRelease.SkyrimSE)
+        {
+            Data = new MusicTypeData { Priority = priority },
+            Tracks = [new FormLink<IMusicTrackGetter>(new FormKey(key.ModKey, 0x0137FA))],
+        });
+}

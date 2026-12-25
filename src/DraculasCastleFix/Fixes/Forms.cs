@@ -19,11 +19,27 @@ internal static class Forms
     public static readonly FormKey PlayerFollowerFaction = S(0x084D1B);
     public static readonly FormKey PlayerPotentialAnimalFaction = S(0x09A7B2);
     public static readonly FormKey NoMusic = S(0x01BA72);
+    public static readonly FormKey CollisionMarker = S(0x000021);
+    public static readonly FormKey DefaultBlankTrigger = S(0x000F55);
+    public static readonly FormKey TamrielPersistentCell = S(0x000D74);
+    public static readonly FormKey CombatMusic = S(0x03418E);
+    public static readonly FormKey XMarker = S(0x00003B);
+    public static readonly FormKey ShrineOfNocturnal = S(0x10E8B0);
 
     // DraculasCastle.esp: markers and music
     public static readonly FormKey CountDeathMarker = D(0x299D46);
     public static readonly FormKey CastleEntranceMusic = D(0x0DD15E);
+    public static readonly FormKey CastleUndergroundMusic = D(0x3CAF89);
     public static readonly FormKey CastleOrganRef = D(0x407C1C);
+
+    // Great hall: the shrine of Nocturnal on its altar
+    public static readonly FormKey CastleShrineRef = D(0x2393DE);
+
+    // Front door in Solitude: the first chain unlocks it once, the second replaces it and toggles the lock
+    public static readonly FormKey CastleFrontDoor = D(0x0CDDA8);
+    public static readonly FormKey FrontDoorFirstChain = D(0x187595);
+    public static readonly FormKey FrontDoorSecondChain = D(0x0A89CE);
+    public static readonly FormKey CastleTransportMarker = D(0x4FE88B);
 
     // Hostile actors left without enable parent inside the player home (hostility.md B1)
     public static readonly FormKey Tower5Skeleton = D(0x271D54);
@@ -56,4 +72,8 @@ internal static class Forms
     public static readonly FormKey TestGiant2 = D(0x48B702);
     public static readonly FormKey TestSpider1 = D(0x48B726);
     public static readonly FormKey TestSpider2 = D(0x48B6BE);
+
+    // Bridge of the castle entrance (Tamriel)
+    public static readonly FormKey CastleBridgeRef = D(0x1C4436);
+    public static readonly FormKey CastleArrivalMarker = D(0x23A0DA);
 }

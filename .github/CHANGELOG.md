@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-25
+
+### Fixed
+
+- Castle music plays again inside the castle: version 1.0.0 muted it when entering the great hall and on every load.
+  It now also keeps playing during fights, and still never leaves the castle.
+- Followers no longer stay stuck under the entrance bridge: its low part is closed to them, and a follower who still ends
+  up there is brought back to the end of the bridge.
+- The front door of the castle is unlocked by default: it asked for a key although a chain next to it opens it.
+- Leo's quest advances when Ichigato's badge is taken, including through loot menus such as QuickLoot; saves where the
+  player already carries the badge are caught up on load.
+- With Daedric Shrines - All in One, the statue of Nocturnal in the great hall stands on its altar instead of going
+  through the ceiling.
+
+### Added
+
+- *Lock the front door*, in the SkyUI menu (MCM, optional) or with the global `DCF_FrontDoorLocked`: brings back the
+  original locked door.
+
 ## [1.0.0] - 2026-12-23
 
 ### Fixed
@@ -35,4 +54,5 @@ Cause, evidence and test protocol of each fix:
 - `DCF_MaintenanceQuest`: on every game load, repairs the state the original scripts left in existing saves (castle
   music, organ silence, familiars' teammate flags and recruit factions, test-cell guards).
 
+[1.1.0]: https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases/tag/v1.1.0
 [1.0.0]: https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases/tag/v1.0.0

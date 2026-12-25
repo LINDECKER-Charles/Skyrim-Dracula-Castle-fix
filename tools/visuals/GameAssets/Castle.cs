@@ -355,7 +355,7 @@ internal static class Castle
 
         var newRecords = patch.EnumerateMajorRecords().Where(r => r.FormKey.ModKey == patch.ModKey).ToList();
         var overrides = patch.EnumerateMajorRecords().Count(r => r.FormKey.ModKey != patch.ModKey);
-        Expect(newRecords.Count == 1 && newRecords[0].EditorID == "DCF_MaintenanceQuest", "the patch adds one record, DCF_MaintenanceQuest");
+        Expect(newRecords.Any(r => r.EditorID == "DCF_MaintenanceQuest"), "the patch adds DCF_MaintenanceQuest");
 
         // The 18 residents: HO20_CastleWorker01 (Norman) .. 18. Familiars and guards share their faction, not their role.
         var residents = npcs.Where(n => n.EditorId?.StartsWith("HO20_CastleWorker", StringComparison.Ordinal) == true
@@ -374,7 +374,7 @@ internal static class Castle
         return $"checks: INFO 1A1B17 race {d.HostileGiantRace} -> {d.FriendlyGiantRace}; HO20_CountDeathMarker parents "
             + $"{countDeath.Actors} actors in the plugin ({hostileActors} in its interior cells), +{gained.Count} with the patch; "
             + "organ made persistent; "
-            + $"patch: {overrides} overrides + 1 new record; residents in PlayerFaction {residentsBefore} -> {residentsAfter}";
+            + $"patch: {overrides} overrides + {newRecords.Count} new records; residents in PlayerFaction {residentsBefore} -> {residentsAfter}";
     }
 
     private sealed class FormKeys(ModKey dracula)

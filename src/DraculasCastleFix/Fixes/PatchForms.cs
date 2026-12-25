@@ -1,0 +1,40 @@
+using DraculasCastleFix.Patching;
+using Mutagen.Bethesda.Plugins;
+
+namespace DraculasCastleFix.Fixes;
+
+/// <summary>
+/// The records the patch adds, with a fixed object ID. Saves refer to them by that ID: a published one never changes
+/// and is never given to another record. <c>verify</c> rejects a new record that is not listed in <see cref="All"/>.
+/// </summary>
+internal static class PatchForms
+{
+    // 1.0.0
+    public static readonly FormKey MaintenanceQuest = P(0x800);
+
+    // 1.1.0
+    public static readonly FormKey FrontDoorLocked = P(0x801);
+    public static readonly FormKey FrontDoorQuest = P(0x802);
+    public static readonly FormKey MenuQuest = P(0x803);
+    public static readonly FormKey BridgeNavcut = P(0x804);
+    public static readonly FormKey BridgeRescueTrigger = P(0x805);
+    public static readonly FormKey NocturnalReplacerMarker = P(0x820);
+    public static readonly FormKey NocturnalReplacerShrine = P(0x821);
+    public static readonly FormKey OrganSilence = P(0x830);
+
+    /// <summary>EditorID of every new record.</summary>
+    public static IReadOnlyDictionary<FormKey, string> All { get; } = new Dictionary<FormKey, string>
+    {
+        [MaintenanceQuest] = MaintenanceQuestFix.QuestEditorId,
+        [FrontDoorLocked] = FrontDoorFix.SettingEditorId,
+        [FrontDoorQuest] = FrontDoorFix.QuestEditorId,
+        [MenuQuest] = FrontDoorFix.MenuEditorId,
+        [BridgeNavcut] = BridgeUndersideFix.NavcutEditorId,
+        [BridgeRescueTrigger] = BridgeUndersideFix.TriggerEditorId,
+        [OrganSilence] = CastleMusicFix.OrganSilenceEditorId,
+        [NocturnalReplacerMarker] = NocturnalReplacerFix.MarkerEditorId,
+        [NocturnalReplacerShrine] = NocturnalReplacerFix.ShrineEditorId,
+    };
+
+    private static FormKey P(uint id) => new(PatchBuilder.PatchKey, id);
+}

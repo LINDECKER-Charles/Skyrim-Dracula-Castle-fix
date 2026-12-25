@@ -1,7 +1,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
+using static DraculasCastleFix.Fixes.ScriptEntries;
 
 namespace DraculasCastleFix.Fixes;
 
@@ -41,30 +41,7 @@ internal sealed class MaintenanceQuestFix : IFix
 
         MakeOrganPersistent(context);
 
-        var quest = context.Patch.Quests.AddNew(QuestEditorId);
-        quest.Flags = Quest.Flag.StartGameEnabled;
-        quest.Priority = 0;
-        quest.Type = Quest.TypeEnum.Misc;
-        quest.Aliases.Add(new QuestAlias
-        {
-            ID = 0,
-            Name = "Player",
-            Type = QuestAlias.TypeEnum.Reference,
-            ForcedReference = new FormLinkNullable<IPlacedGetter>(Forms.PlayerRef),
-        });
-        quest.NextAliasID = 1;
-
-        quest.VirtualMachineAdapter = new QuestAdapter
-        {
-            Aliases =
-            [
-                new QuestFragmentAlias
-                {
-                    Property = new ScriptObjectProperty { Object = quest.ToLink(), Alias = 0, Name = string.Empty },
-                    Scripts = [AliasScriptEntry()],
-                },
-            ],
-        };
+        PlayerQuest.Add(context.Patch, PatchForms.MaintenanceQuest, QuestEditorId, PlayerScript());
     }
 
     /// <summary>Moves the organ, unchanged but for its Persistent flag, to the persistent group of its interior cell.</summary>
@@ -82,33 +59,13 @@ internal sealed class MaintenanceQuestFix : IFix
         cellOverride.Persistent.Add(persistentOrgan);
     }
 
-    private static ScriptEntry AliasScriptEntry() => new()
-    {
-        Name = AliasScript,
-        Flags = ScriptEntry.Flag.Local,
-        Properties =
-        [
-            Object("CastleMusic", Forms.CastleEntranceMusic),
-            Object("NoMusic", Forms.NoMusic),
-            Object("CastleOrgan", Forms.CastleOrganRef),
-            ObjectList("Familiars", Forms.ScourgeRef, Forms.PazuzuRef, Forms.FriendlyGiantRef1, Forms.FriendlyGiantRef2),
-            ObjectList("TestCellDuplicates", Forms.TestGiant1, Forms.TestGiant2),
-            Object("PlayerPotentialAnimalFaction", Forms.PlayerPotentialAnimalFaction),
-            Object("CurrentFollowerFaction", Forms.CurrentFollowerFaction),
-        ],
-    };
-
-    private static ScriptObjectProperty Object(string name, FormKey target) => new()
-    {
-        Name = name,
-        Flags = ScriptProperty.Flag.Edited,
-        Object = new FormLink<ISkyrimMajorRecordGetter>(target),
-    };
-
-    private static ScriptObjectListProperty ObjectList(string name, params FormKey[] targets) => new()
-    {
-        Name = name,
-        Flags = ScriptProperty.Flag.Edited,
-        Objects = [.. targets.Select(t => new ScriptObjectProperty { Object = new FormLink<ISkyrimMajorRecordGetter>(t) })],
-    };
+    private static ScriptEntry PlayerScript() => Script(
+        AliasScript,
+        Object("CastleMusic", Forms.CastleEntranceMusic),
+        Object("NoMusic", Forms.NoMusic),
+        Object("CastleOrgan", Forms.CastleOrganRef),
+        ObjectList("Familiars", Forms.ScourgeRef, Forms.PazuzuRef, Forms.FriendlyGiantRef1, Forms.FriendlyGiantRef2),
+        ObjectList("TestCellDuplicates", Forms.TestGiant1, Forms.TestGiant2),
+        Object("PlayerPotentialAnimalFaction", Forms.PlayerPotentialAnimalFaction),
+        Object("CurrentFollowerFaction", Forms.CurrentFollowerFaction));
 }
