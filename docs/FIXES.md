@@ -237,7 +237,8 @@ To stop a running brawl: `prid <resident>`, `stopcombat`, `stopcombatalarm`.
 - A music type waits for the previous one to finish, unless it carries the flag "Ducks Current Track", as the combat music
   does. On the walkways the previous one is `MUSExploreTundra` [0B9DCB]; when it plays one of its 11 palette tracks, it
   only "finishes" once the whole duration of the track (120 or 210 seconds) is over, though its sound has faded out
-  already. A tower entered from outside meanwhile is silent, and so is the next room, since the wait goes on.
+  already. A tower entered from outside meanwhile is silent, and so is the next room, since the wait goes on. This is how
+  the engine works; that it is the silence heard in the Portal Tower is probable, not proven.
 - The walkways are in cells of Tamriel (`0092FC`, `0092DB`, `0092BB`...), without music of their own: they play the music
   of the region.
 

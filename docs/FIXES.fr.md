@@ -252,7 +252,8 @@ se retournent pas contre le groupe. Pour arrêter une bagarre en cours : `prid <
   combat. Sur les passages, le précédent est `MUSExploreTundra` [0B9DCB] ; quand il joue une de ses 11 pistes de type
   palette, il n'est « fini » qu'une fois écoulée toute la durée de la piste (120 ou 210 secondes), alors que le son s'est
   déjà éteint. Une tour où l'on entre de l'extérieur entre-temps est muette, et la salle suivante aussi, car l'attente
-  continue.
+  continue. C'est ainsi que le moteur fonctionne ; que ce soit le silence entendu dans la tour du portail est probable,
+  pas prouvé.
 - Les passages sont dans des cellules de Tamriel (`0092FC`, `0092DB`, `0092BB`...), sans musique propre : ils jouent celle
   de la région.
 
