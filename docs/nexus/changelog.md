@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- The installer names HexAnti as the author of the mod. The installed files are unchanged.
+
 ## 1.3.0
 
 - An installer for MO2 and Vortex: the banner of the mod and a single "Thanks" option, ticked and locked. The installed files are unchanged.
