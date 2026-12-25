@@ -25,6 +25,7 @@ internal static class Forms
     public static readonly FormKey CombatMusic = S(0x03418E);
     public static readonly FormKey XMarker = S(0x00003B);
     public static readonly FormKey ShrineOfNocturnal = S(0x10E8B0);
+    public static readonly FormKey WallLeanMarker = S(0x052FF5);
 
     // DraculasCastle.esp: markers and music
     public static readonly FormKey CountDeathMarker = D(0x299D46);
@@ -34,6 +35,10 @@ internal static class Forms
 
     // Great hall: the shrine of Nocturnal on its altar
     public static readonly FormKey CastleShrineRef = D(0x2393DE);
+
+    // Entrance hall: the two wall lean markers the residents use
+    public static readonly FormKey EntranceWallLeanMarkerEast = D(0x407C2A);
+    public static readonly FormKey EntranceWallLeanMarkerWest = D(0x407C2B);
 
     // Front door in Solitude: the first chain unlocks it once, the second replaces it and toggles the lock
     public static readonly FormKey CastleFrontDoor = D(0x0CDDA8);

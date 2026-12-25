@@ -21,5 +21,6 @@ internal static class FixCatalog
         new FrontDoorFix(),
         new BridgeUndersideFix(),
         new NocturnalReplacerFix(),
+        new WallLeanFix(),
     ];
 }
