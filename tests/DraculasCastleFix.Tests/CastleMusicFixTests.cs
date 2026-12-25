@@ -47,6 +47,28 @@ public class CastleMusicFixTests
     }
 
     [Fact]
+    public void Walkway_music_is_a_type_of_its_own_with_the_patched_castle_settings()
+    {
+        var context = Context(castlePriority: 50);
+        new CastleMusicFix().Apply(context);
+
+        new WalkwayMusicFix().Apply(context);
+
+        var castle = context.Patch.MusicTypes[Forms.CastleEntranceMusic];
+        var walkway = context.Patch.MusicTypes[PatchForms.WalkwayMusic];
+        Assert.Equal(WalkwayMusicFix.MusicEditorId, walkway.EditorID);
+        Assert.Equal("HO20_Music", castle.EditorID);
+        Assert.Equal(castle.Flags, walkway.Flags);
+        Assert.Equal(castle.Data!.Priority, walkway.Data!.Priority);
+        Assert.Equal(castle.Data.DuckingDecibel, walkway.Data.DuckingDecibel);
+        Assert.Equal(castle.Tracks!.Select(t => t.FormKey), walkway.Tracks!.Select(t => t.FormKey));
+    }
+
+    [Fact]
+    public void Walkway_music_needs_the_patched_castle_music() =>
+        Assert.Throws<PatcherException>(() => new WalkwayMusicFix().Apply(Context(castlePriority: 50)));
+
+    [Fact]
     public void Another_original_priority_fails_the_build() =>
         Assert.Throws<PatcherException>(() => new CastleMusicFix().Apply(Context(castlePriority: 49)));
 

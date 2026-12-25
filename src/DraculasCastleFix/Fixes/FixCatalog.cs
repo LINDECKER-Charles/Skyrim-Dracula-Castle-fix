@@ -17,6 +17,7 @@ internal static class FixCatalog
         new GuardWaitDialogueFix(),
         new TestCellDuplicatesFix(),
         new CastleMusicFix(),
+        new WalkwayMusicFix(),
         new MaintenanceQuestFix(),
         new FrontDoorFix(),
         new BridgeUndersideFix(),
