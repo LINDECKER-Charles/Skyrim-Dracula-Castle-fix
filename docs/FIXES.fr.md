@@ -235,6 +235,8 @@ se retournent pas contre le groupe. Pour arrêter une bagarre en cours : `prid <
 - Après avoir joué de l'orgue : la musique du château dans tous les donjons, ou plus aucune musique dans tout le jeu.
 - Avec la version 1.0.0 de ce patch : pas de musique dans le château.
 - La musique du château s'arrête pendant les combats.
+- Certaines salles restent muettes jusqu'à trois minutes et demie, comme la seconde moitié de la tour du portail.
+- La musique de Bordeciel joue sur les passages extérieurs entre les tours.
 
 **Causes (confirmées).**
 - `HO20_CastleOrganScript` empile des types de musique sur la pile de musique globale et ne les retire jamais : `_NONE`
@@ -246,21 +248,36 @@ se retournent pas contre le groupe. Pour arrêter une bagarre en cours : `prid <
   dans la grande salle et à chaque chargement, ce qui rendait tout le château muet.
 - Le moteur joue le type dont la valeur de priorité est la plus basse : la musique de combat (2) l'emporte sur celle du
   château (50).
+- Un type de musique attend la fin du précédent, sauf s'il porte le drapeau « Ducks Current Track », comme la musique de
+  combat. Sur les passages, le précédent est `MUSExploreTundra` [0B9DCB] ; quand il joue une de ses 11 pistes de type
+  palette, il n'est « fini » qu'une fois écoulée toute la durée de la piste (120 ou 210 secondes), alors que le son s'est
+  déjà éteint. Une tour où l'on entre de l'extérieur entre-temps est muette, et la salle suivante aussi, car l'attente
+  continue.
+- Les passages sont dans des cellules de Tamriel (`0092FC`, `0092DB`, `0092BB`...), sans musique propre : ils jouent celle
+  de la région.
 
 **Modifications.**
 - `HO20_CastleOrganScript` : n'ajoute ni ne retire la musique du château, que les cellules du château portent
   d'elles-mêmes ; le silence de l'orgue ne dure que tant que sa cellule est chargée.
 - Quête de maintenance : retire le push `HO20_CastleEntrance` qui a fuité seulement hors du château et de la
-  Transylvanie, dont c'est la musique ; si la partie a été chargée à l'intérieur, dès que le joueur en sort. Au
+  Transylvanie, dont c'est la musique ; si la partie a été chargée dans le château ou à côté, dès que le joueur s'en éloigne. Au
   chargement, elle retire aussi un silence de l'orgue resté hors de sa cellule. La référence de l'orgue [407C1C] est
   rendue persistante pour que la quête puisse lire son état de n'importe où.
 - ESP `castle-music` : `HO20_CastleEntrance` [0DD15E] et `HO20_CastleUnderground` [3CAF89] passent de la priorité 50 à 1,
   donc continuent pendant les combats. L'orgue utilise un nouveau type silencieux, `DCF_OrganSilence` (priorité 0), car
   `_NONE` (5) ne l'emporte plus sur eux. Aucun type de musique vanilla n'est modifié.
+- ESP `castle-music` : les deux types du château reçoivent « Ducks Current Track » avec l'atténuation de la musique de
+  combat (100 dB), donc démarrent aussitôt, quelle que soit la musique en cours.
+- ESP `walkway-music` : `DCF_WalkwayMusic`, copie du `HO20_CastleEntrance` corrigé. La quête de maintenance l'ajoute tant
+  que le joueur est sur les passages (dans l'emprise du château, au-dessus de -6000 ; le sol est sous -12700) et la retire
+  dès qu'il n'y est plus. Le contrôle démarre aux portes du château ou au chargement, et ne se répète, toutes les 2
+  secondes, que sur les passages. C'est un type à part, car `Remove()` pourrait sinon retirer la musique d'une salle du
+  château. Aucune cellule ni aucun monde n'est modifié.
 
 **Effets de bord.** Les courts jingles vanilla (découverte, récompense) déclenchés dans le château peuvent jouer à la
 sortie. La musique du château couvre aussi les combats en Transylvanie, et l'orgue coupé fait taire la musique de combat
-dans la grande salle.
+dans la grande salle. Un nouveau morceau commence à chaque porte entre une tour et un passage. Le pont et la porte d'entrée
+gardent la musique de Bordeciel.
 
 **Test.**
 1. Entrez dans le château, traversez plusieurs salles, sauvegardez à l'intérieur et rechargez : la musique du château
@@ -270,6 +287,11 @@ dans la grande salle.
    du donjon joue.
 4. Après la mort du Comte, utilisez l'orgue : la grande salle devient silencieuse, pas les autres salles. Utilisez-le de
    nouveau : la musique revient.
+5. Montez par les tours, les passages extérieurs et les deux moitiés de la tour du portail : la musique du château joue
+   partout, une ou deux secondes au plus après chaque porte. Recommencez après une minute d'attente devant la porte
+   d'entrée.
+6. Sur un passage, sauvegardez et rechargez : la musique du château joue. Puis tombez, voyagez rapidement ou utilisez le
+   crâne de voyage de là : en quelques secondes, la musique de Bordeciel reprend.
 
 ---
 

@@ -223,6 +223,8 @@ To stop a running brawl: `prid <resident>`, `stopcombat`, `stopcombatalarm`.
 - After playing the organ: castle music in every dungeon, or no music at all in the whole game.
 - With version 1.0.0 of this patch: no music inside the castle.
 - The castle music stops during fights.
+- Some rooms stay silent for up to three and a half minutes, such as the second half of the Portal Tower.
+- Skyrim's own music plays on the walkways between the towers.
 
 **Causes (confirmed).**
 - `HO20_CastleOrganScript` pushes music types on the global music stack and never pops them: `_NONE` (silences all
@@ -232,20 +234,34 @@ To stop a running brawl: `prid <resident>`, `stopcombat`, `stopcombatalarm`.
   castle's rooms share one type. Version 1.0.0 called `Remove()` each time the great hall was entered and on every load,
   which muted the whole castle.
 - The engine plays the type with the lowest priority value: combat music (2) wins over the castle music (50).
+- A music type waits for the previous one to finish, unless it carries the flag "Ducks Current Track", as the combat music
+  does. On the walkways the previous one is `MUSExploreTundra` [0B9DCB]; when it plays one of its 11 palette tracks, it
+  only "finishes" once the whole duration of the track (120 or 210 seconds) is over, though its sound has faded out
+  already. A tower entered from outside meanwhile is silent, and so is the next room, since the wait goes on.
+- The walkways are in cells of Tamriel (`0092FC`, `0092DB`, `0092BB`...), without music of their own: they play the music
+  of the region.
 
 **Changes.**
 - `HO20_CastleOrganScript`: neither adds nor removes the castle music, which the castle cells carry themselves; the
   organ's silence lasts only while its cell is loaded.
 - Maintenance quest: removes the leaked `HO20_CastleEntrance` push only outside the castle and Transylvania, whose music
-  it is; when the save was loaded inside, as soon as the player leaves. On load, it also removes an organ silence left
+  it is; when the save was loaded inside or next to the castle, as soon as the player is away from it. On load, it also removes an organ silence left
   outside the organ's cell. The organ reference [407C1C] is made persistent so the quest can read its state from
   anywhere.
 - ESP `castle-music`: `HO20_CastleEntrance` [0DD15E] and `HO20_CastleUnderground` [3CAF89] go from priority 50 to 1, so
   they keep playing during fights. The organ uses a new silent type, `DCF_OrganSilence` (priority 0), as `_NONE` (5) no
   longer wins over them. No vanilla music type is changed.
+- ESP `castle-music`: both castle types get "Ducks Current Track" with the attenuation of the combat music (100 dB), so
+  they start at once whatever was playing.
+- ESP `walkway-music`: `DCF_WalkwayMusic`, a copy of the patched `HO20_CastleEntrance`. The maintenance quest adds it
+  while the player is on the walkways (inside the footprint of the castle, above -6000; the ground is under -12700) and
+  removes it when they leave them. The check starts at the castle's doors or on load, and repeats every 2 seconds on the
+  walkways only. It is a type of its own because `Remove()` could otherwise take the music of a castle room away. No cell
+  or worldspace is changed.
 
 **Side effects.** Short vanilla cues (discovery, reward) triggered inside the castle may play once you leave it. The
-castle music also covers fights in Transylvania, and the muted organ silences combat music in the great hall.
+castle music also covers fights in Transylvania, and the muted organ silences combat music in the great hall. A new track starts at each door between a tower and a walkway. The bridge and the
+front door keep Skyrim's music.
 
 **Test.**
 1. Enter the castle, walk through several rooms, save inside and reload: the castle music keeps playing.
@@ -253,6 +269,10 @@ castle music also covers fights in Transylvania, and the muted organ silences co
 3. Leave on foot, by fast travel and by the travel skull, then enter any dungeon: the dungeon's own music plays.
 4. After the Count's death, use the organ: the great hall falls silent, the other rooms do not. Use it again: the music
    is back.
+5. Go up through the towers, across the walkways and through both halves of the Portal Tower: the castle music plays
+   everywhere, within a second or two of each door. Do it again after waiting a minute outside the front door.
+6. On a walkway, save and reload: the castle music plays. Then fall, fast travel or use the travel skull from there:
+   within a few seconds, Skyrim's music takes over.
 
 ---
 
