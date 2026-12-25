@@ -29,6 +29,7 @@ reference start with `prid xx<ref>`.
 | [12](#12-the-front-door-asks-for-a-key) | The front door asks for a key | ESP + scripts | Confirmed |
 | [13](#13-finding-ichigato-does-not-advance-the-quest) | Finding Ichigato does not advance the quest | scripts | Confirmed |
 | [14](#14-the-statue-of-nocturnal-goes-through-the-ceiling-with-daedric-shrines) | The statue of Nocturnal goes through the ceiling with Daedric Shrines | ESP + script | Confirmed |
+| [15](#15-residents-lean-inside-the-wall) | Residents lean inside the wall | ESP | Confirmed |
 
 The maintenance quest `DCF_MaintenanceQuest` (new record, start-game enabled) repairs on every game load the state the
 original scripts leaked into existing saves. It is described under the fixes it completes.
@@ -397,6 +398,29 @@ origin.
 
 **Test.** With the mod, in the great hall: the statue stands on the altar, well below the ceiling, and gives its
 blessing. Without it (new game, `coc aaaHO20CastleEntranceNew`): the vanilla statue is in its original place.
+
+---
+
+## 15. Residents lean inside the wall
+
+**Symptom.** Once the Count is dead, residents leaning against the walls of the entrance (Clarice and Buffy among them)
+are partly inside the wall.
+
+**Cause (confirmed).** They sandbox, and use the two vanilla `WallLeanMarker` of the castle, [407C2A] and [407C2B], on
+either side of the entrance. Both are 6.5 units in front of the hearth wall [248906], [248902] at body height, and their
+origin is 9.5 units inside its plinth. On the wall leaning markers of `Skyrim.esm` and `Dawnguard.esm`, the wall is
+about 20 units behind the marker (median of 47, and 21 against a flat wall): the actors of the castle stand about
+14 units too far back.
+
+**Changes (ESP).**
+- [407C2A] and [407C2B] move 14.5 units away from the wall (Y -4377.5 to -4363), which puts the wall 21 units behind
+  them and their origin 5 units in front of the plinth. Nothing else changes.
+
+The markers are read from the plugins when the entrance loads, so an existing save gets the new places. A resident who
+was already leaning when the game was saved may stay where she was until she moves away and comes back.
+
+**Test.** After the Count's death, or with `coc aaaHO20CastleEntranceNew` and `prid xx1D46CF`, `enable`: wait by the
+two hearths until a resident leans there. Her back touches the wall without going into it.
 
 ---
 
