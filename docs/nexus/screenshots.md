@@ -6,8 +6,8 @@ Images 1920x1080 (16:9). The gallery is made of the images below, in this order.
 
 | # | File (`docs/images/`) | Caption |
 |---|---|---|
-| 1 | `nexus-cover.jpg` (main image) | "Dracula's Castle Fix: ten bug fixes for ayrasci's Dracula's Castle." |
-| 2 | `fixes-overview.jpg` | "Illustration: the ten fixes at a glance." |
+| 1 | `nexus-cover.jpg` (main image) | "Dracula's Castle Fix: bug fixes for ayrasci's Dracula's Castle." |
+| 2 | `fixes-overview.jpg` | "Illustration: the first ten fixes at a glance." |
 | 3 | `scourge-dismissal.jpg` | "Illustration: “Wait for me at the castle” now sends home the familiar you are talking to." |
 | 4 | `throne-room.jpg` | "Illustration: the throne room. Back home, a familiar no longer replays the portal on every AI restart." |
 | 5 | `pazuzu.jpg` | "Illustration: Pazuzu. Recruiting him while Scourge follows you now sends Scourge home first." |

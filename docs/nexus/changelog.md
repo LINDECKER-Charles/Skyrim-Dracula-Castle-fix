@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+- Castle music plays again inside the castle: version 1.0.0 muted it when entering the great hall and on every load. It now also keeps playing during fights, and still never leaves the castle.
+- Followers no longer stay stuck under the entrance bridge: its low part is closed to them, and a follower who still ends up there is brought back to the end of the bridge.
+- The front door of the castle is unlocked by default: it asked for a key although a chain next to it opens it.
+- Leo's quest advances when Ichigato's badge is taken, including through loot menus such as QuickLoot; saves where the player already carries the badge are caught up on load.
+- With Daedric Shrines - All in One, the statue of Nocturnal in the great hall stands on its altar instead of going through the ceiling.
+- New option Lock the front door, in the SkyUI menu (MCM, optional) or with the global DCF_FrontDoorLocked: brings back the original locked door.
+
 ## 1.0.0
 
 - First release, for Dracula's Castle v2b.

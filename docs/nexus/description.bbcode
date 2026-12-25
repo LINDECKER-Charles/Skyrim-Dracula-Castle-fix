@@ -1,12 +1,14 @@
 [center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/nexus-cover.jpg[/img]
-[i]Dracula's Castle Fix: ten bug fixes for ayrasci's Dracula's Castle.[/i][/center]
+[i]Dracula's Castle Fix: bug fixes for ayrasci's Dracula's Castle.[/i][/center]
 
-[b]Dracula's Castle Fix[/b] is a patch for [url=https://www.nexusmods.com/skyrimspecialedition/mods/53976]Dracula's Castle[/url] by ayrasci (v2b). It fixes familiars that will not leave when dismissed, constant portal noise, castle guards that cannot wait, enemies respawning in your home, followers fighting the residents, castle music leaking into every dungeon, and a few script bugs.
+[b]Dracula's Castle Fix[/b] is a patch for [url=https://www.nexusmods.com/skyrimspecialedition/mods/53976]Dracula's Castle[/url] by ayrasci (v2b). It fixes familiars that will not leave when dismissed, constant portal noise, castle guards that cannot wait, enemies respawning in your home, followers fighting the residents or stuck under the entrance bridge, castle music leaking into every dungeon or cut by fights, a front door that asks for a key, Leo's quest that does not advance, and a few script bugs.
 
 Each fix comes with its cause, the evidence and an in-game test protocol in the [url=https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/blob/main/docs/FIXES.md]fix notes[/url]. It works on a save in progress, needs no SKSE, and redistributes no asset of the original mod.
 
 [center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/fixes-overview.jpg[/img]
-[i]Illustration: the ten fixes at a glance.[/i][/center]
+[i]Illustration: the first ten fixes at a glance.[/i][/center]
+
+[b]Update from 1.0.0:[/b] that version muted the castle music inside the castle. Version 1.1.0 brings it back.
 
 [b]About this page:[/b] the patch loads and its maintenance quest runs without a script error on Skyrim SE 1.7.104. The statuses below say what the plugin data and the scripts establish. The pictures are renders of ayrasci's castle, assembled in Blender from the files of the game and of the mod: they are not in-game screenshots.
 
@@ -54,7 +56,7 @@ The residents' faction had no relation with your followers, Norman was the only 
 
 [size=4][b]7. Castle music in every dungeon, or no music at all[/b][/size]
 [i]Status: confirmed from the script.[/i]
-The organ pushed music types on the game's music stack and never removed them: silence while it played, then the castle music in every dungeon. Now the silence lasts only while the organ's cell is loaded, and the leaked pushes of an existing save are removed on load.
+The organ pushed music types on the game's music stack and never removed them: silence while it played, then the castle music in every dungeon. Now the silence lasts only while the organ's cell is loaded, and the leaked pushes of an existing save are removed once you are outside the castle. The castle music also keeps playing during fights, where the combat music replaced it.
 [center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/organ.jpg[/img]
 [i]Illustration: the organ no longer leaks the castle music into every dungeon.[/i][/center]
 
@@ -75,15 +77,31 @@ There is exactly one Scourge in the game, reference 2B85C3. The "neighbouring" I
 [center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/scourge.jpg[/img]
 [i]Illustration: one Scourge, two IDs: base NPC 2B85C2, placed reference 2B85C3.[/i][/center]
 
+[size=4][b]11. Followers stuck under the entrance bridge[/b][/size]
+[i]Status: cause confirmed; how they get there is a hypothesis.[/i]
+For the game, the ground under the bridge is walkable, but most of it is too low to stand in: a follower who enters it cannot move on. The low part is now closed to followers, and one who still ends up there while you are on the bridge is brought back to its end.
+
+[size=4][b]12. The front door asks for a key[/b][/size]
+[i]Status: confirmed.[/i]
+No key is needed: a chain to the right of the door opens it, and it is easy to miss. The door is now unlocked by default. To get the original locked door back, use [i]Lock the front door[/i] in the mod's page of the SkyUI menu (MCM). SkyUI is optional: the console command [b]set DCF_FrontDoorLocked to 1[/b], then a save and a reload, do the same.
+
+[size=4][b]13. Finding Ichigato does not advance the quest[/b][/size]
+[i]Status: confirmed.[/i]
+Leo's quest only advanced when the body was activated: loot menus such as QuickLoot take the badge without doing it. The quest now advances as soon as you take the badge, and a save where you already carry it is caught up on load.
+
+[size=4][b]14. The statue of Nocturnal goes through the ceiling with Daedric Shrines[/b][/size]
+[i]Status: confirmed.[/i]
+With Daedric Shrines - All in One, the statue of the great hall is about twice as large as the vanilla one. It is now scaled down and stands on its altar, with that mod's model and its blessing. Without that mod, nothing changes.
+
 [line]
 
 [size=5][b]Features[/b][/size]
 [list]
-[*]Ten documented fixes, each with cause, evidence and an in-game test.
+[*]Every fix is documented, with its cause, its evidence and its in-game test.
 [*]Works on a save in progress: a maintenance quest repairs on every load the state the original scripts leaked.
-[*]No SKSE needed.
+[*]No SKSE needed. With SkyUI, a menu page (MCM) has an option to lock the front door again.
 [*]Works with or without Nether's Follower Framework (NFF): detected softly at runtime, no master on it.
-[*]USSEP compatible: no vanilla faction or record is overridden.
+[*]USSEP compatible: no vanilla faction or record is changed.
 [*]ESL-flagged plugin with a 1.70 header: Skyrim SE 1.5.97, 1.6.x / AE and 1.7.x.
 [*]No asset of the original mod is redistributed.
 [/list]
@@ -92,7 +110,7 @@ There is exactly one Scourge in the game, reference 2B85C3. The "neighbouring" I
 [list]
 [*]Skyrim Special Edition / Anniversary Edition (1.5.97, 1.6.x or 1.7.x)
 [*][url=https://www.nexusmods.com/skyrimspecialedition/mods/53976]Dracula's Castle[/url] v2b by ayrasci (required)
-[*]Optional: [url=https://www.nexusmods.com/skyrimspecialedition/mods/55653]Nether's Follower Framework[/url] (the patch works without it)
+[*]Optional: [url=https://www.nexusmods.com/skyrimspecialedition/mods/55653]Nether's Follower Framework[/url] and [url=https://www.nexusmods.com/skyrimspecialedition/mods/12604]SkyUI[/url] (the patch works without them)
 [/list]
 The patch targets v2b only. Any other version is unsupported.
 
@@ -101,18 +119,19 @@ The patch targets v2b only. Any other version is unsupported.
 [list=1]
 [*]Install the archive as a new mod.
 [*]Place it [b]below[/b] "Dracula's Castle" in the left pane, so it has the higher priority and its scripts win the conflict.
-[*]Enable [b]DraculasCastleFix.esp[/b] and load it [b]after[/b] DraculasCastle.esp. LOOT sorts it that way.
+[*]Enable [b]DraculasCastleFix.esp[/b] and load it [b]right after[/b] DraculasCastle.esp, before the mods that change the Tamriel worldspace itself (water, landscape).
 [/list]
-[b]Vortex[/b]: the fix must overwrite Dracula's Castle's scripts. Add a "load after" rule on Dracula's Castle, and keep the plugin after DraculasCastle.esp.
+[b]Vortex[/b]: the fix must overwrite Dracula's Castle's scripts. Add a "load after" rule on Dracula's Castle, and keep the plugin right after DraculasCastle.esp.
 
 To check it is working: in game, open the console and type [b]sqv DCF_MaintenanceQuest[/b]. The quest should be running with its Player alias filled.
 
 [size=5][b]Existing saves[/b][/size]
 The patch can be added mid-game. On every load, a maintenance quest:
 [list]
-[*]purges the leaked castle music;
+[*]purges the leaked castle music once you are outside the castle;
 [*]clears stale familiar teammate flags and removes familiars from foreign recruit factions;
-[*]disables the stray copies of the castle guards left in the author's test cell.
+[*]disables the stray copies of the castle guards left in the author's test cell;
+[*]catches up Leo's quest when you already carry Ichigato's badge.
 [/list]
 [center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/entrance.jpg[/img]
 [i]Illustration: the entrance of the castle. Existing saves are repaired on every load.[/i][/center]
@@ -131,7 +150,8 @@ If an enemy is still in the castle after the Count's death: [b]prid xx271D54[/b]
 [list]
 [*]Nether's Follower Framework: optional, detected at runtime. Without it, the patch behaves the same for the castle's own recruit.
 [*]Other follower frameworks: a familiar they manage is left to them; dismiss it there.
-[*]USSEP: compatible, no vanilla record or faction is overridden.
+[*]USSEP: compatible, no vanilla record or faction is changed.
+[*]Mods that change the Tamriel worldspace itself (water, landscape): load them after this patch. It carries that record unchanged from DraculasCastle.esp, for the two references it adds under the bridge.
 [*]No SKSE dependency.
 [*]Mods editing the same records (the castle's dialogue, factions, the five listed enemies) or the HO20_* scripts: the last loaded wins.
 [/list]
@@ -141,7 +161,7 @@ If an enemy is still in the castle after the Count's death: [b]prid xx271D54[/b]
 [*]No "never resets" encounter zone: vendors restock and the spider cave refills, as designed.
 [*]Transylvania's enemies are untouched: the author keeps them on purpose.
 [*]Leo's PotentialFollowerFaction is unchanged: no foreign recruit line was found for him.
-[*]Music priorities of the castle cells are unchanged.
+[*]The castle music has priority over the combat music: short vanilla cues (discovery, reward) triggered inside the castle may play once you leave it.
 [*]Fix 6 is partly a hypothesis, and for fix 2 the cause is confirmed but not proven to be the only source of the noise.
 [/list]
 
