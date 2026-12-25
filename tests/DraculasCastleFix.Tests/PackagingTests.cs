@@ -20,6 +20,7 @@ public class PackagingTests
             temp.File("pex-a", dist, "Scripts", "A.pex");
         }
 
+        temp.File("banner", "repo", "docs", "images", "banner.jpg");
         temp.File("psc", dist, "Scripts", "Source", "A.psc");
         temp.File("src", "repo", "src", "Papyrus", "A.psc");
         temp.File("src", "repo", "src", "Papyrus", "B.psc");
@@ -43,7 +44,10 @@ public class PackagingTests
         Assert.Equal(Path.Combine(workspace.ArtifactsDirectory, "DraculasCastleFix-9.9.9.zip"), archive);
         using var zip = ZipFile.OpenRead(archive);
         Assert.Equal(
-            [Workspace.PatchFileName, "Scripts/A.pex", "Scripts/B.pex", "Scripts/Source/A.psc"],
+            [
+                Workspace.PatchFileName, "Scripts/A.pex", "Scripts/B.pex", "Scripts/Source/A.psc",
+                FomodInstaller.InfoPath, FomodInstaller.ModuleConfigPath, FomodInstaller.BannerPath,
+            ],
             zip.Entries.Select(e => e.FullName));
         Assert.All(zip.Entries, e => Assert.Equal(ReleasePackager.EntryTimestamp.DateTime, e.LastWriteTime.DateTime));
         Assert.Equal(sha256, FileHash.Sha256(archive));
@@ -99,6 +103,19 @@ public class PackagingTests
         var ex = Assert.Throws<PatcherException>(() => ReleasePackager.Package(workspace, "1.0.0"));
 
         Assert.Contains("Scripts/SKI_ConfigBase.pex", ex.Message);
+    }
+
+    [Fact]
+    public void Package_fails_without_the_banner_of_the_installer()
+    {
+        using var temp = new TempDirectory();
+        var workspace = Repo(temp);
+        File.Delete(workspace.BannerPath);
+
+        var ex = Assert.Throws<PatcherException>(() => ReleasePackager.Package(workspace, "1.0.0"));
+
+        Assert.Contains("docs/images/banner.jpg", ex.Message);
+        Assert.False(Directory.Exists(workspace.ArtifactsDirectory));
     }
 
     [Fact]
