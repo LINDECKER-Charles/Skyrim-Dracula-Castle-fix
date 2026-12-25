@@ -19,6 +19,11 @@ Needs:
 - Blender 5.1 (`BLENDER`: path of `blender.exe`) with an OptiX graphics card, and
   [PyNifly](https://github.com/BadDogSkyrim/PyNifly) (`PYNIFLY`: folder that holds `io_scene_nifly`).
 
+The emblem on them is made apart, and its render is in the repository. Only when it changes, with `PYNIFLY` set and `BAT`
+the path of `meshes/halloween/actors/chaurus hunter/bat/mihailbat.nif` in the installed mod:
+
+    blender -b --factory-startup --python-exit-code 3 --python tools/visuals/emblem.py -- BAT docs/images
+
 | Image | Shots | Used by |
 |---|---|---|
 | `banner` | `castle-wide` | README header |
@@ -136,11 +141,11 @@ def render(assets):      # assets.game (game.Game), assets.data (data.Castle), a
                             "It no longer leaks the castle music into every dungeon")
 ```
 
-- `_scene.py`: the rendered views as backgrounds (`frame`, `canvas`), under a caption (`captioned`) or behind the
+- `_scene.py`: the rendered views as backgrounds (`frame`, `canvas`), under the emblem and a caption (`captioned`) or behind the
   game's dialogue menu (`talking`).
 - `_interface.py`: the dialogue menu (`dialogue_topics`) and which topics a quest offers a given actor (`offered`: the
   quest's dialogue conditions, then each INFO's).
-- `kit.py`: `Canvas` (text in the game's typefaces, shades, tags, tokens), `Screen` and `Window` (pieces of the interface
+- `kit.py`: `Canvas` (text in the game's typefaces, emblem, shades, tags, tokens), `Screen` and `Window` (pieces of the interface
   movies at their stage positions), `stamp`, `save`. `swf.py` renders the interface movies; `symbols.py` draws the
   symbols the game's typefaces lack.
 - `data.py`: `Castle` (lookups in the JSON below), `Sources` (`docs/FIXES.md`, `README.md`, the shipped scripts) and the
