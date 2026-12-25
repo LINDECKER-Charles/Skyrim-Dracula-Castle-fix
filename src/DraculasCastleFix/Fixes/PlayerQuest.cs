@@ -10,7 +10,7 @@ namespace DraculasCastleFix.Fixes;
 /// </summary>
 internal static class PlayerQuest
 {
-    public static void Add(SkyrimMod patch, FormKey key, string editorId, ScriptEntry playerScript, params ScriptEntry[] questScripts)
+    public static Quest Add(SkyrimMod patch, FormKey key, string editorId, ScriptEntry playerScript, params ScriptEntry[] questScripts)
     {
         var quest = new Quest(key, SkyrimRelease.SkyrimSE)
         {
@@ -40,5 +40,6 @@ internal static class PlayerQuest
             ],
         };
         patch.Quests.Add(quest);
+        return quest;
     }
 }

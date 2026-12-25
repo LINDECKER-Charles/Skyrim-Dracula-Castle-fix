@@ -61,6 +61,10 @@ internal static class Forms
     public static readonly FormKey FriendlyGiantRef2 = D(0x299D47);
     public static readonly FormKey BoneGuardSummon = D(0x065BBB);
 
+    // Leo Belmont and his quest, "A Horrible Night to Have a Curse"
+    public static readonly FormKey LeoQuest = D(0x118555);
+    public static readonly FormKey LeoRef = D(0x29A72F);
+
     // Dialogue: "Stay here for a bit." for the castle guards
     public static readonly FormKey GuardWaitInfo = D(0x1A1B17);
     public static readonly FormKey HostileGiantRace = D(0x24E567);
