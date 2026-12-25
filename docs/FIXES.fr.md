@@ -29,6 +29,7 @@ console qui modifient une référence commencent par `prid xx<ref>`.
 | [12](#12-la-porte-dentrée-demande-une-clé) | La porte d'entrée demande une clé | ESP + scripts | Confirmé |
 | [13](#13-trouver-ichigato-ne-fait-pas-avancer-la-quête) | Trouver Ichigato ne fait pas avancer la quête | scripts | Confirmé |
 | [14](#14-la-statue-de-nocturne-traverse-le-plafond-avec-daedric-shrines) | La statue de Nocturne traverse le plafond avec Daedric Shrines | ESP + script | Confirmé |
+| [16](#16-la-quête-de-leo-ne-quitte-jamais-les-quêtes-actives) | La quête de Leo ne quitte jamais les quêtes actives | ESP + scripts | Confirmé |
 
 La quête de maintenance `DCF_MaintenanceQuest` (nouvel enregistrement, activée au démarrage) répare à chaque chargement
 de partie l'état que les scripts d'origine ont laissé dans les sauvegardes existantes. Elle est décrite avec les
@@ -420,6 +421,47 @@ avec une autre origine.
 
 **Test.** Avec le mod, dans la grande salle : la statue est sur l'autel, bien sous le plafond, et donne sa bénédiction.
 Sans lui (nouvelle partie, `coc aaaHO20CastleEntranceNew`) : la statue vanilla est à sa place d'origine.
+
+---
+
+## 16. La quête de Leo ne quitte jamais les quêtes actives
+
+**Symptôme.** Une fois l'histoire finie, « A Horrible Night to Have a Curse » reste pour toujours dans les quêtes
+actives, avec l'objectif « Track Leo ».
+
+**Cause (confirmée).**
+- L'histoire se termine à l'étape 65, posée par la dernière discussion avec Leo. Aucune étape de la quête [118555] ne
+  porte le drapeau « Complete Quest » et aucun script ne la termine.
+- C'est aussi cette quête qui fait de Leo un compagnon : elle porte son alias, ses dialogues et les conditions de ses
+  packages. L'étape 65 affiche « Track Leo » sur cet alias, qui ne contient Leo que tant qu'il vous suit : une fois Leo
+  renvoyé, l'objectif n'a plus de marqueur.
+
+**Modifications (ESP + scripts).**
+- Nouvelle quête `DCF_LeoJournalQuest` (script `DCF_LeoJournal`), de type divers, avec un seul objectif : « Track Leo ».
+  Elle applique les deux options ci-dessous, une fois l'étape 65 faite.
+- La quête de Leo est terminée, jamais arrêtée, et son enregistrement n'est pas modifié. Ses dialogues et ses packages
+  ne lisent que son étape, qui ne change pas : on peut toujours le recruter, le renvoyer et le faire attendre.
+- `HO20_KatsController` (propriétés inchangées) : demander à Leo d'attendre réaffichait « Find Leo's Friend » ; ce n'est
+  plus le cas une fois la quête terminée.
+
+**Options.** Dans la page *Dracula's Castle Fix* du menu SkyUI (MCM), grisées tant que l'histoire n'est pas finie. Par
+défaut, le journal est celui du mod d'origine. SkyUI est facultatif : sans lui, réglez la variable globale dans la
+console, puis sauvegardez et rechargez.
+- *Move Leo's quest to completed*, désactivée par défaut (`set DCF_LeoStoryCompleted to 1`) : la quête passe dans les
+  quêtes terminées, et « Track Leo » dans les objectifs divers. **C'est définitif** : les scripts ne peuvent pas rouvrir
+  une quête terminée, et remettre la variable à 0 ne change rien. Le nouvel objectif suit Leo même quand il est renvoyé.
+- *Track Leo*, activée par défaut (`set DCF_LeoTrackerHidden to 1` pour la couper) : désactivée, l'objectif et son
+  marqueur disparaissent, que la quête soit terminée ou non. Elle peut être changée à tout moment.
+
+**Test.**
+1. Sur une sauvegarde où l'histoire n'est pas finie, les deux options sont grisées.
+2. Sur une sauvegarde à l'étape 65 (`getstage xx118555`), désactivez *Track Leo* : l'objectif disparaît. Réactivez-la :
+   il revient.
+3. Activez *Move Leo's quest to completed* et acceptez : la quête est avec les quêtes terminées, « Track Leo » est dans
+   les objectifs divers et, une fois coché dans le journal, son marqueur mène à Leo, compagnon ou renvoyé.
+4. Recrutez Leo, faites-le attendre, suivre, puis renvoyez-le : il obéit, et « Find Leo's Friend » ne revient pas.
+5. Désactivez *Track Leo*, sauvegardez et rechargez : il ne reste rien sur Leo dans les quêtes actives ni dans les
+   objectifs divers.
 
 ---
 

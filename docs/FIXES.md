@@ -29,6 +29,7 @@ reference start with `prid xx<ref>`.
 | [12](#12-the-front-door-asks-for-a-key) | The front door asks for a key | ESP + scripts | Confirmed |
 | [13](#13-finding-ichigato-does-not-advance-the-quest) | Finding Ichigato does not advance the quest | scripts | Confirmed |
 | [14](#14-the-statue-of-nocturnal-goes-through-the-ceiling-with-daedric-shrines) | The statue of Nocturnal goes through the ceiling with Daedric Shrines | ESP + script | Confirmed |
+| [16](#16-leos-quest-never-leaves-the-active-quests) | Leo's quest never leaves the active quests | ESP + scripts | Confirmed |
 
 The maintenance quest `DCF_MaintenanceQuest` (new record, start-game enabled) repairs on every game load the state the
 original scripts leaked into existing saves. It is described under the fixes it completes.
@@ -397,6 +398,46 @@ origin.
 
 **Test.** With the mod, in the great hall: the statue stands on the altar, well below the ceiling, and gives its
 blessing. Without it (new game, `coc aaaHO20CastleEntranceNew`): the vanilla statue is in its original place.
+
+---
+
+## 16. Leo's quest never leaves the active quests
+
+**Symptom.** Once the story is over, "A Horrible Night to Have a Curse" stays with the active quests for good, with the
+objective "Track Leo".
+
+**Cause (confirmed).**
+- The story ends at stage 65, set by the last talk with Leo. No stage of the quest [118555] has the "Complete Quest"
+  flag and no script completes it.
+- The same quest makes Leo a follower: it holds his alias, his dialogue and the conditions of his packages. Stage 65
+  shows "Track Leo" on that alias, which only holds him while he follows you: once he is dismissed, the objective has no
+  marker.
+
+**Changes (ESP + scripts).**
+- New quest `DCF_LeoJournalQuest` (script `DCF_LeoJournal`), of the miscellaneous type, with one objective: "Track Leo".
+  It applies the two options below, once stage 65 is done.
+- The quest of Leo is completed, never stopped, and its record is not overridden. His dialogue and packages only read
+  its stage, which does not change: he can still be recruited, dismissed and told to wait.
+- `HO20_KatsController` (properties unchanged): telling Leo to wait showed "Find Leo's Friend" again; it no longer does
+  once the quest is completed.
+
+**Options.** In the *Dracula's Castle Fix* page of the SkyUI menu (MCM), greyed out until the story is over. By default,
+the journal is the one of the original mod. SkyUI is optional: without it, set the global in the console, then save and
+reload.
+- *Move Leo's quest to completed*, off by default (`set DCF_LeoStoryCompleted to 1`): the quest goes to the completed
+  quests, and "Track Leo" to the miscellaneous objectives. **It cannot be undone**: scripts have no way to reopen a
+  completed quest, and setting the global back to 0 changes nothing. The new objective follows Leo even when he is
+  dismissed.
+- *Track Leo*, on by default (`set DCF_LeoTrackerHidden to 1` to turn it off): off, the objective and its marker are
+  gone, whether the quest is completed or not. It can be changed at any time.
+
+**Test.**
+1. On a save where the story is not over, both options are greyed out.
+2. On a save at stage 65 (`getstage xx118555`), turn *Track Leo* off: the objective disappears. Turn it on: it is back.
+3. Turn *Move Leo's quest to completed* on and accept: the quest is with the completed ones, "Track Leo" is under
+   *Miscellaneous*, and once ticked in the journal, its marker leads to Leo, following or dismissed.
+4. Recruit Leo, tell him to wait, to follow, then dismiss him: he obeys, and "Find Leo's Friend" does not come back.
+5. Turn *Track Leo* off, save and reload: nothing about Leo is left in the active quests or under *Miscellaneous*.
 
 ---
 
