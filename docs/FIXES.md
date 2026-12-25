@@ -29,6 +29,8 @@ reference start with `prid xx<ref>`.
 | [12](#12-the-front-door-asks-for-a-key) | The front door asks for a key | ESP + scripts | Confirmed |
 | [13](#13-finding-ichigato-does-not-advance-the-quest) | Finding Ichigato does not advance the quest | scripts | Confirmed |
 | [14](#14-the-statue-of-nocturnal-goes-through-the-ceiling-with-daedric-shrines) | The statue of Nocturnal goes through the ceiling with Daedric Shrines | ESP + script | Confirmed |
+| [15](#15-residents-lean-inside-the-wall) | Residents lean inside the wall | ESP | Confirmed |
+| [16](#16-leos-quest-never-leaves-the-active-quests) | Leo's quest never leaves the active quests | ESP + scripts | Confirmed |
 
 The maintenance quest `DCF_MaintenanceQuest` (new record, start-game enabled) repairs on every game load the state the
 original scripts leaked into existing saves. It is described under the fixes it completes.
@@ -221,6 +223,8 @@ To stop a running brawl: `prid <resident>`, `stopcombat`, `stopcombatalarm`.
 - After playing the organ: castle music in every dungeon, or no music at all in the whole game.
 - With version 1.0.0 of this patch: no music inside the castle.
 - The castle music stops during fights.
+- Some rooms stay silent for up to three and a half minutes, such as the second half of the Portal Tower.
+- Skyrim's own music plays on the walkways between the towers.
 
 **Causes (confirmed).**
 - `HO20_CastleOrganScript` pushes music types on the global music stack and never pops them: `_NONE` (silences all
@@ -230,20 +234,35 @@ To stop a running brawl: `prid <resident>`, `stopcombat`, `stopcombatalarm`.
   castle's rooms share one type. Version 1.0.0 called `Remove()` each time the great hall was entered and on every load,
   which muted the whole castle.
 - The engine plays the type with the lowest priority value: combat music (2) wins over the castle music (50).
+- A music type waits for the previous one to finish, unless it carries the flag "Ducks Current Track", as the combat music
+  does. On the walkways the previous one is `MUSExploreTundra` [0B9DCB]; when it plays one of its 11 palette tracks, it
+  only "finishes" once the whole duration of the track (120 or 210 seconds) is over, though its sound has faded out
+  already. A tower entered from outside meanwhile is silent, and so is the next room, since the wait goes on. This is how
+  the engine works; that it is the silence heard in the Portal Tower is probable, not proven.
+- The walkways are in cells of Tamriel (`0092FC`, `0092DB`, `0092BB`...), without music of their own: they play the music
+  of the region.
 
 **Changes.**
 - `HO20_CastleOrganScript`: neither adds nor removes the castle music, which the castle cells carry themselves; the
   organ's silence lasts only while its cell is loaded.
 - Maintenance quest: removes the leaked `HO20_CastleEntrance` push only outside the castle and Transylvania, whose music
-  it is; when the save was loaded inside, as soon as the player leaves. On load, it also removes an organ silence left
-  outside the organ's cell. The organ reference [407C1C] is made persistent so the quest can read its state from
-  anywhere.
+  it is; when the save was loaded inside or next to the castle, as soon as the player is away from it. On load, it also
+  removes an organ silence left outside the organ's cell. The organ reference [407C1C] is made persistent so the quest
+  can read its state from anywhere.
 - ESP `castle-music`: `HO20_CastleEntrance` [0DD15E] and `HO20_CastleUnderground` [3CAF89] go from priority 50 to 1, so
   they keep playing during fights. The organ uses a new silent type, `DCF_OrganSilence` (priority 0), as `_NONE` (5) no
   longer wins over them. No vanilla music type is changed.
+- ESP `castle-music`: both castle types get "Ducks Current Track" with the attenuation of the combat music (100 dB), so
+  they start at once whatever was playing.
+- ESP `walkway-music`: `DCF_WalkwayMusic`, a copy of the patched `HO20_CastleEntrance`. The maintenance quest adds it
+  while the player is on the walkways (inside the footprint of the castle, above -6000; the ground is under -12700) and
+  removes it when they leave them. The check starts at the castle's doors or on load, and repeats every 2 seconds on the
+  walkways only. It is a type of its own because `Remove()` could otherwise take the music of a castle room away. No cell
+  or worldspace is changed.
 
 **Side effects.** Short vanilla cues (discovery, reward) triggered inside the castle may play once you leave it. The
-castle music also covers fights in Transylvania, and the muted organ silences combat music in the great hall.
+castle music also covers fights in Transylvania, and the muted organ silences combat music in the great hall. A new
+track starts at each door between a tower and a walkway. The bridge and the front door keep Skyrim's music.
 
 **Test.**
 1. Enter the castle, walk through several rooms, save inside and reload: the castle music keeps playing.
@@ -251,6 +270,10 @@ castle music also covers fights in Transylvania, and the muted organ silences co
 3. Leave on foot, by fast travel and by the travel skull, then enter any dungeon: the dungeon's own music plays.
 4. After the Count's death, use the organ: the great hall falls silent, the other rooms do not. Use it again: the music
    is back.
+5. Go up through the towers, across the walkways and through both halves of the Portal Tower: the castle music plays
+   everywhere, within a second or two of each door. Do it again after waiting a minute outside the front door.
+6. On a walkway, save and reload: the castle music plays. Then fall, fast travel or use the travel skull from there:
+   within a few seconds, Skyrim's music takes over.
 
 ---
 
@@ -397,6 +420,69 @@ origin.
 
 **Test.** With the mod, in the great hall: the statue stands on the altar, well below the ceiling, and gives its
 blessing. Without it (new game, `coc aaaHO20CastleEntranceNew`): the vanilla statue is in its original place.
+
+---
+
+## 15. Residents lean inside the wall
+
+**Symptom.** Once the Count is dead, residents leaning against the walls of the entrance (Clarice and Buffy among them)
+are partly inside the wall.
+
+**Cause (confirmed).** They sandbox, and use the two vanilla `WallLeanMarker` of the castle, [407C2A] and [407C2B], on
+either side of the entrance. Both are 6.5 units in front of the hearth wall [248906], [248902] at body height, and their
+origin is 9.5 units inside its plinth. On the wall leaning markers of `Skyrim.esm` and `Dawnguard.esm`, the wall is
+about 20 units behind the marker (median of 47, and 21 against a flat wall): the actors of the castle stand about
+14 units too far back.
+
+**Changes (ESP).**
+- [407C2A] and [407C2B] move 14.5 units away from the wall (Y -4377.5 to -4363), which puts the wall 21 units behind
+  them and their origin 5 units in front of the plinth. Nothing else changes.
+
+The markers are read from the plugins when the entrance loads, so an existing save gets the new places. A resident who
+was already leaning when the game was saved may stay where she was until she moves away and comes back.
+
+**Test.** After the Count's death, or with `coc aaaHO20CastleEntranceNew` and `prid xx1D46CF`, `enable`: wait by the
+two hearths until a resident leans there. Her back touches the wall without going into it.
+
+---
+
+## 16. Leo's quest never leaves the active quests
+
+**Symptom.** Once the story is over, "A Horrible Night to Have a Curse" stays with the active quests for good, with the
+objective "Track Leo".
+
+**Cause (confirmed).**
+- The story ends at stage 65, set by the last talk with Leo. No stage of the quest [118555] has the "Complete Quest"
+  flag and no script completes it.
+- The same quest makes Leo a follower: it holds his alias, his dialogue and the conditions of his packages. Stage 65
+  shows "Track Leo" on that alias, which only holds him while he follows you: once he is dismissed, the objective has no
+  marker.
+
+**Changes (ESP + scripts).**
+- New quest `DCF_LeoJournalQuest` (script `DCF_LeoJournal`), of the miscellaneous type, with one objective: "Track Leo".
+  It applies the two options below, once stage 65 is done.
+- The quest of Leo is completed, never stopped, and its record is not overridden. His dialogue and packages only read
+  its stage, which does not change: he can still be recruited, dismissed and told to wait.
+- `HO20_KatsController` (properties unchanged): telling Leo to wait showed "Find Leo's Friend" again; it no longer does
+  once the quest is completed.
+
+**Options.** In the *Dracula's Castle Fix* page of the SkyUI menu (MCM), greyed out until the story is over. By default,
+the journal is the one of the original mod. SkyUI is optional: without it, set the global in the console, then save and
+reload.
+- *Move Leo's quest to completed*, off by default (`set DCF_LeoStoryCompleted to 1`): the quest goes to the completed
+  quests, and "Track Leo" to the miscellaneous objectives. **It cannot be undone**: scripts have no way to reopen a
+  completed quest, and setting the global back to 0 changes nothing. The new objective follows Leo even when he is
+  dismissed.
+- *Track Leo*, on by default (`set DCF_LeoTrackerHidden to 1` to turn it off): off, the objective and its marker are
+  gone, whether the quest is completed or not. It can be changed at any time.
+
+**Test.**
+1. On a save where the story is not over, both options are greyed out.
+2. On a save at stage 65 (`getstage xx118555`), turn *Track Leo* off: the objective disappears. Turn it on: it is back.
+3. Turn *Move Leo's quest to completed* on and accept: the quest is with the completed ones, "Track Leo" is under
+   *Miscellaneous*, and once ticked in the journal, its marker leads to Leo, following or dismissed.
+4. Recruit Leo, tell him to wait, to follow, then dismiss him: he obeys, and "Find Leo's Friend" does not come back.
+5. Turn *Track Leo* off, save and reload: nothing about Leo is left in the active quests or under *Miscellaneous*.
 
 ---
 

@@ -29,6 +29,8 @@ console qui modifient une référence commencent par `prid xx<ref>`.
 | [12](#12-la-porte-dentrée-demande-une-clé) | La porte d'entrée demande une clé | ESP + scripts | Confirmé |
 | [13](#13-trouver-ichigato-ne-fait-pas-avancer-la-quête) | Trouver Ichigato ne fait pas avancer la quête | scripts | Confirmé |
 | [14](#14-la-statue-de-nocturne-traverse-le-plafond-avec-daedric-shrines) | La statue de Nocturne traverse le plafond avec Daedric Shrines | ESP + script | Confirmé |
+| [15](#15-les-résidentes-sadossent-dans-le-mur) | Les résidentes s'adossent dans le mur | ESP | Confirmé |
+| [16](#16-la-quête-de-leo-ne-quitte-jamais-les-quêtes-actives) | La quête de Leo ne quitte jamais les quêtes actives | ESP + scripts | Confirmé |
 
 La quête de maintenance `DCF_MaintenanceQuest` (nouvel enregistrement, activée au démarrage) répare à chaque chargement
 de partie l'état que les scripts d'origine ont laissé dans les sauvegardes existantes. Elle est décrite avec les
@@ -233,6 +235,8 @@ se retournent pas contre le groupe. Pour arrêter une bagarre en cours : `prid <
 - Après avoir joué de l'orgue : la musique du château dans tous les donjons, ou plus aucune musique dans tout le jeu.
 - Avec la version 1.0.0 de ce patch : pas de musique dans le château.
 - La musique du château s'arrête pendant les combats.
+- Certaines salles restent muettes jusqu'à trois minutes et demie, comme la seconde moitié de la tour du portail.
+- La musique de Bordeciel joue sur les passages extérieurs entre les tours.
 
 **Causes (confirmées).**
 - `HO20_CastleOrganScript` empile des types de musique sur la pile de musique globale et ne les retire jamais : `_NONE`
@@ -244,21 +248,37 @@ se retournent pas contre le groupe. Pour arrêter une bagarre en cours : `prid <
   dans la grande salle et à chaque chargement, ce qui rendait tout le château muet.
 - Le moteur joue le type dont la valeur de priorité est la plus basse : la musique de combat (2) l'emporte sur celle du
   château (50).
+- Un type de musique attend la fin du précédent, sauf s'il porte le drapeau « Ducks Current Track », comme la musique de
+  combat. Sur les passages, le précédent est `MUSExploreTundra` [0B9DCB] ; quand il joue une de ses 11 pistes de type
+  palette, il n'est « fini » qu'une fois écoulée toute la durée de la piste (120 ou 210 secondes), alors que le son s'est
+  déjà éteint. Une tour où l'on entre de l'extérieur entre-temps est muette, et la salle suivante aussi, car l'attente
+  continue. C'est ainsi que le moteur fonctionne ; que ce soit le silence entendu dans la tour du portail est probable,
+  pas prouvé.
+- Les passages sont dans des cellules de Tamriel (`0092FC`, `0092DB`, `0092BB`...), sans musique propre : ils jouent celle
+  de la région.
 
 **Modifications.**
 - `HO20_CastleOrganScript` : n'ajoute ni ne retire la musique du château, que les cellules du château portent
   d'elles-mêmes ; le silence de l'orgue ne dure que tant que sa cellule est chargée.
 - Quête de maintenance : retire le push `HO20_CastleEntrance` qui a fuité seulement hors du château et de la
-  Transylvanie, dont c'est la musique ; si la partie a été chargée à l'intérieur, dès que le joueur en sort. Au
+  Transylvanie, dont c'est la musique ; si la partie a été chargée dans le château ou à côté, dès que le joueur s'en éloigne. Au
   chargement, elle retire aussi un silence de l'orgue resté hors de sa cellule. La référence de l'orgue [407C1C] est
   rendue persistante pour que la quête puisse lire son état de n'importe où.
 - ESP `castle-music` : `HO20_CastleEntrance` [0DD15E] et `HO20_CastleUnderground` [3CAF89] passent de la priorité 50 à 1,
   donc continuent pendant les combats. L'orgue utilise un nouveau type silencieux, `DCF_OrganSilence` (priorité 0), car
   `_NONE` (5) ne l'emporte plus sur eux. Aucun type de musique vanilla n'est modifié.
+- ESP `castle-music` : les deux types du château reçoivent « Ducks Current Track » avec l'atténuation de la musique de
+  combat (100 dB), donc démarrent aussitôt, quelle que soit la musique en cours.
+- ESP `walkway-music` : `DCF_WalkwayMusic`, copie du `HO20_CastleEntrance` corrigé. La quête de maintenance l'ajoute tant
+  que le joueur est sur les passages (dans l'emprise du château, au-dessus de -6000 ; le sol est sous -12700) et la retire
+  dès qu'il n'y est plus. Le contrôle démarre aux portes du château ou au chargement, et ne se répète, toutes les 2
+  secondes, que sur les passages. C'est un type à part, car `Remove()` pourrait sinon retirer la musique d'une salle du
+  château. Aucune cellule ni aucun monde n'est modifié.
 
 **Effets de bord.** Les courts jingles vanilla (découverte, récompense) déclenchés dans le château peuvent jouer à la
 sortie. La musique du château couvre aussi les combats en Transylvanie, et l'orgue coupé fait taire la musique de combat
-dans la grande salle.
+dans la grande salle. Un nouveau morceau commence à chaque porte entre une tour et un passage. Le pont et la porte d'entrée
+gardent la musique de Bordeciel.
 
 **Test.**
 1. Entrez dans le château, traversez plusieurs salles, sauvegardez à l'intérieur et rechargez : la musique du château
@@ -268,6 +288,11 @@ dans la grande salle.
    du donjon joue.
 4. Après la mort du Comte, utilisez l'orgue : la grande salle devient silencieuse, pas les autres salles. Utilisez-le de
    nouveau : la musique revient.
+5. Montez par les tours, les passages extérieurs et les deux moitiés de la tour du portail : la musique du château joue
+   partout, une ou deux secondes au plus après chaque porte. Recommencez après une minute d'attente devant la porte
+   d'entrée.
+6. Sur un passage, sauvegardez et rechargez : la musique du château joue. Puis tombez, voyagez rapidement ou utilisez le
+   crâne de voyage de là : en quelques secondes, la musique de Bordeciel reprend.
 
 ---
 
@@ -420,6 +445,70 @@ avec une autre origine.
 
 **Test.** Avec le mod, dans la grande salle : la statue est sur l'autel, bien sous le plafond, et donne sa bénédiction.
 Sans lui (nouvelle partie, `coc aaaHO20CastleEntranceNew`) : la statue vanilla est à sa place d'origine.
+
+---
+
+## 15. Les résidentes s'adossent dans le mur
+
+**Symptôme.** Une fois le Comte mort, les résidentes adossées aux murs de l'entrée (dont Clarice et Buffy) sont en
+partie dans le mur.
+
+**Cause (confirmée).** Elles sont en « bac à sable » et utilisent les deux `WallLeanMarker` vanilla du château, [407C2A]
+et [407C2B], de part et d'autre de l'entrée. Tous deux sont à 6,5 unités devant le mur à cheminée [248906], [248902] à
+hauteur du corps, et leur origine est 9,5 unités à l'intérieur de sa plinthe. Sur les marqueurs d'appui de `Skyrim.esm`
+et `Dawnguard.esm`, le mur est à environ 20 unités derrière le marqueur (médiane de 47, et 21 contre un mur plat) : les
+actrices du château se tiennent environ 14 unités trop en arrière.
+
+**Modifications (ESP).**
+- [407C2A] et [407C2B] s'écartent du mur de 14,5 unités (Y de -4377,5 à -4363), ce qui place le mur 21 unités derrière
+  eux et leur origine 5 unités devant la plinthe. Rien d'autre ne change.
+
+Les marqueurs sont relus des plugins au chargement de l'entrée : une sauvegarde existante reçoit les nouvelles places.
+Une résidente déjà adossée au moment de la sauvegarde peut rester à l'ancienne jusqu'à ce qu'elle s'éloigne et revienne.
+
+**Test.** Après la mort du Comte, ou avec `coc aaaHO20CastleEntranceNew` puis `prid xx1D46CF`, `enable` : attendre près
+des deux cheminées qu'une résidente s'y adosse. Son dos touche le mur sans y entrer.
+
+---
+
+## 16. La quête de Leo ne quitte jamais les quêtes actives
+
+**Symptôme.** Une fois l'histoire finie, « A Horrible Night to Have a Curse » reste pour toujours dans les quêtes
+actives, avec l'objectif « Track Leo ».
+
+**Cause (confirmée).**
+- L'histoire se termine à l'étape 65, posée par la dernière discussion avec Leo. Aucune étape de la quête [118555] ne
+  porte le drapeau « Complete Quest » et aucun script ne la termine.
+- C'est aussi cette quête qui fait de Leo un compagnon : elle porte son alias, ses dialogues et les conditions de ses
+  packages. L'étape 65 affiche « Track Leo » sur cet alias, qui ne contient Leo que tant qu'il vous suit : une fois Leo
+  renvoyé, l'objectif n'a plus de marqueur.
+
+**Modifications (ESP + scripts).**
+- Nouvelle quête `DCF_LeoJournalQuest` (script `DCF_LeoJournal`), de type divers, avec un seul objectif : « Track Leo ».
+  Elle applique les deux options ci-dessous, une fois l'étape 65 faite.
+- La quête de Leo est terminée, jamais arrêtée, et son enregistrement n'est pas modifié. Ses dialogues et ses packages
+  ne lisent que son étape, qui ne change pas : on peut toujours le recruter, le renvoyer et le faire attendre.
+- `HO20_KatsController` (propriétés inchangées) : demander à Leo d'attendre réaffichait « Find Leo's Friend » ; ce n'est
+  plus le cas une fois la quête terminée.
+
+**Options.** Dans la page *Dracula's Castle Fix* du menu SkyUI (MCM), grisées tant que l'histoire n'est pas finie. Par
+défaut, le journal est celui du mod d'origine. SkyUI est facultatif : sans lui, réglez la variable globale dans la
+console, puis sauvegardez et rechargez.
+- *Move Leo's quest to completed*, désactivée par défaut (`set DCF_LeoStoryCompleted to 1`) : la quête passe dans les
+  quêtes terminées, et « Track Leo » dans les objectifs divers. **C'est définitif** : les scripts ne peuvent pas rouvrir
+  une quête terminée, et remettre la variable à 0 ne change rien. Le nouvel objectif suit Leo même quand il est renvoyé.
+- *Track Leo*, activée par défaut (`set DCF_LeoTrackerHidden to 1` pour la couper) : désactivée, l'objectif et son
+  marqueur disparaissent, que la quête soit terminée ou non. Elle peut être changée à tout moment.
+
+**Test.**
+1. Sur une sauvegarde où l'histoire n'est pas finie, les deux options sont grisées.
+2. Sur une sauvegarde à l'étape 65 (`getstage xx118555`), désactivez *Track Leo* : l'objectif disparaît. Réactivez-la :
+   il revient.
+3. Activez *Move Leo's quest to completed* et acceptez : la quête est avec les quêtes terminées, « Track Leo » est dans
+   les objectifs divers et, une fois coché dans le journal, son marqueur mène à Leo, compagnon ou renvoyé.
+4. Recrutez Leo, faites-le attendre, suivre, puis renvoyez-le : il obéit, et « Find Leo's Friend » ne revient pas.
+5. Désactivez *Track Leo*, sauvegardez et rechargez : il ne reste rien sur Leo dans les quêtes actives ni dans les
+   objectifs divers.
 
 ---
 

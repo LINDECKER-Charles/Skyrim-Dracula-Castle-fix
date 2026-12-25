@@ -11,9 +11,10 @@
 A patch for [Dracula's Castle](https://www.nexusmods.com/skyrimspecialedition/mods/53976) by ayrasci (v2b), for Skyrim
 Special Edition and Anniversary Edition. It fixes familiars that will not leave when dismissed, constant portal noise,
 castle guards that cannot wait, enemies respawning in the player home, followers fighting the residents or stuck under
-the entrance bridge, castle music leaking into every dungeon or cut by fights, a front door that asks for a key, Leo's
-quest that does not advance, and a few script bugs. It ships an ESL-flagged `DraculasCastleFix.esp` that requires
-`DraculasCastle.esp`, plus recompiled Papyrus scripts. No asset of the original mod is redistributed.
+the entrance bridge, castle music leaking into every dungeon, cut by fights or missing in some rooms, a front door that
+asks for a key, Leo's quest that does not advance or never leaves the journal, and a few script bugs. It ships an
+ESL-flagged `DraculasCastleFix.esp` that requires `DraculasCastle.esp`, plus recompiled Papyrus scripts. No asset of the
+original mod is redistributed.
 
 Download it from [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/204680), or take
 `DraculasCastleFix-<version>.zip` (and `SHA256SUMS.txt`) from the
@@ -23,7 +24,8 @@ Download it from [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mod
 
 - Every fix is documented, with its cause, its evidence and its in-game test: see [docs/FIXES.md](docs/FIXES.md).
 - Works on a save in progress: a maintenance quest repairs the state the original scripts leaked, on every load.
-- No SKSE needed. With SkyUI, the *Dracula's Castle Fix* menu (MCM) has an option to lock the front door again.
+- No SKSE needed. With SkyUI, the *Dracula's Castle Fix* menu (MCM) has options to lock the front door again, to move
+  Leo's finished quest to the completed ones and to turn its "Track Leo" objective off.
 - Works with or without Nether's Follower Framework (NFF).
   It is detected softly at runtime: there is no master on it.
 - USSEP compatible: no vanilla faction or record is changed.
@@ -52,7 +54,8 @@ that the data alone does not establish.
   Bone Guard summon. **Partly a hypothesis**: the individual causes are confirmed, but the data alone does not
   establish that together they are what was seen.
 - [Castle music in every dungeon, or no music at all](docs/FIXES.md#7-castle-music-in-every-dungeon-or-no-music-at-all):
-  the organ script never popped its music pushes, and fights cut the castle music. Confirmed.
+  the organ script never popped its music pushes, fights cut the castle music, some rooms stayed silent, and the walkways
+  between the towers played Skyrim's own. Confirmed; for the silent rooms, that it is the silence heard in game is likely.
 - [Leo Belmont: dismiss on an empty follower slot](docs/FIXES.md#8-leo-belmont-dismiss-on-an-empty-follower-slot).
   Confirmed.
 - [Smaller script fixes](docs/FIXES.md#9-smaller-script-fixes): travel skull menu, Ichi loot, zombies. Confirmed.
@@ -66,6 +69,10 @@ that the data alone does not establish.
   take his badge without activating the body. Confirmed.
 - [The statue of Nocturnal goes through the ceiling with Daedric Shrines](docs/FIXES.md#14-the-statue-of-nocturnal-goes-through-the-ceiling-with-daedric-shrines).
   Confirmed.
+- [Residents lean inside the wall](docs/FIXES.md#15-residents-lean-inside-the-wall): the two places where they lean, in
+  the entrance hall, are too close to it. Confirmed.
+- [Leo's quest never leaves the active quests](docs/FIXES.md#16-leos-quest-never-leaves-the-active-quests): nothing ever
+  completes it. Two options do it, or only hide its objective. Confirmed.
 
 ## Installation
 

@@ -15,6 +15,10 @@ ObjectReference[] Property TestCellDuplicates Auto
 Faction Property PlayerPotentialAnimalFaction Auto
 Faction Property CurrentFollowerFaction Auto
 
+; A scripted music entry is stored in the save: these stay true to it.
+Bool leakedMusicPending
+Bool walkwayMusicOn
+
 Event OnInit()
 	Maintain()
 EndEvent
@@ -23,12 +27,24 @@ Event OnPlayerLoadGame()
 	Maintain()
 EndEvent
 
+; The tower doors lead from the castle's location to none, or back. All the music work is done in OnUpdate, one call at
+; a time.
+Event OnLocationChange(Location akOldLoc, Location akNewLoc)
+	If walkwayMusicOn || DCF_Music.IsCastleLocation(akOldLoc) || DCF_Music.IsCastleLocation(akNewLoc)
+		RegisterForSingleUpdate(0.2)
+	EndIf
+EndEvent
+
 Event OnUpdate()
-	PurgeCastleMusic()
+	If leakedMusicPending
+		PurgeCastleMusic()
+	EndIf
+	UpdateWalkwayMusic()
 EndEvent
 
 Function Maintain()
-	PurgeCastleMusic()
+	leakedMusicPending = true
+	RegisterForSingleUpdate(0.2)
 	PurgeOrganSilence()
 	ReleaseFamiliars()
 	DisableTestCellDuplicates()
@@ -38,16 +54,38 @@ EndFunction
 
 ; MusicType.Remove() drops one entry of the type from the engine's queue, whoever added it: the leaked push, or the
 ; entry of the cell the player is in. The engine only adds a cell's entry again when the music type changes from one
-; cell to the next, so a Remove() inside the castle mutes all of it. Hence outside only; when the save was loaded
-; inside, wait until the player leaves.
+; cell to the next, so a Remove() inside the castle mutes all of it. Hence away from its doors only: when the save was
+; loaded inside or next to the castle, wait until the player leaves.
 Function PurgeCastleMusic()
-	If !CastleMusic
-		Return
-	EndIf
-	If DCF_Music.IsCastleMusicArea(Game.GetPlayer())
+	Actor player = Game.GetPlayer()
+	If DCF_Music.IsCastleMusicArea(player) || DCF_Music.IsOnCastleGrounds(player)
 		RegisterForSingleUpdate(10.0)
 	Else
-		CastleMusic.Remove()
+		leakedMusicPending = false
+		If CastleMusic
+			CastleMusic.Remove()
+		EndIf
+	EndIf
+EndFunction
+
+; The walkways between the towers are in Tamriel and play its music. Checked every 2 seconds, only while the player is on
+; them: they can be left by falling, flying, fast travel or teleport.
+Function UpdateWalkwayMusic()
+	MusicType walkwayMusic = DCF_Music.WalkwayMusic()
+	If !walkwayMusic
+		Return
+	EndIf
+	Bool onWalkway = DCF_Music.IsOnCastleWalkway(Game.GetPlayer())
+	If onWalkway
+		RegisterForSingleUpdate(2.0)
+	EndIf
+	If onWalkway != walkwayMusicOn
+		walkwayMusicOn = onWalkway
+		If onWalkway
+			walkwayMusic.Add()
+		Else
+			walkwayMusic.Remove()
+		EndIf
 	EndIf
 EndFunction
 

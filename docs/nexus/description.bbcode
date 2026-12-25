@@ -1,14 +1,14 @@
 [center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/nexus-cover.jpg[/img]
 [i]Dracula's Castle Fix: bug fixes for ayrasci's Dracula's Castle.[/i][/center]
 
-[b]Dracula's Castle Fix[/b] is a patch for [url=https://www.nexusmods.com/skyrimspecialedition/mods/53976]Dracula's Castle[/url] by ayrasci (v2b). It fixes familiars that will not leave when dismissed, constant portal noise, castle guards that cannot wait, enemies respawning in your home, followers fighting the residents or stuck under the entrance bridge, castle music leaking into every dungeon or cut by fights, a front door that asks for a key, Leo's quest that does not advance, and a few script bugs.
+[b]Dracula's Castle Fix[/b] is a patch for [url=https://www.nexusmods.com/skyrimspecialedition/mods/53976]Dracula's Castle[/url] by ayrasci (v2b). It fixes familiars that will not leave when dismissed, constant portal noise, castle guards that cannot wait, enemies respawning in your home, followers fighting the residents or stuck under the entrance bridge, castle music leaking into every dungeon, cut by fights or missing in some rooms, a front door that asks for a key, Leo's quest that does not advance or never leaves the journal, and a few script bugs.
 
 Each fix comes with its cause, the evidence and an in-game test protocol in the [url=https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/blob/main/docs/FIXES.md]fix notes[/url]. It works on a save in progress, needs no SKSE, and redistributes no asset of the original mod.
 
 [center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/fixes-overview.jpg[/img]
 [i]Illustration: the first ten fixes at a glance.[/i][/center]
 
-[b]Update from 1.0.0:[/b] that version muted the castle music inside the castle. Version 1.1.0 brings it back.
+[b]Update from 1.0.0:[/b] that version muted the castle music inside the castle. Versions 1.1.0 and later bring it back.
 
 [b]About this page:[/b] the patch loads and its maintenance quest runs without a script error on Skyrim SE 1.7.104. The statuses below say what the plugin data and the scripts establish. The pictures are renders of ayrasci's castle, assembled in Blender from the files of the game and of the mod: they are not in-game screenshots.
 
@@ -55,8 +55,8 @@ The residents' faction had no relation with your followers, Norman was the only 
 [i]Illustration: the great hall. Its residents and your followers are now allies (partly a hypothesis).[/i][/center]
 
 [size=4][b]7. Castle music in every dungeon, or no music at all[/b][/size]
-[i]Status: confirmed from the script.[/i]
-The organ pushed music types on the game's music stack and never removed them: silence while it played, then the castle music in every dungeon. Now the silence lasts only while the organ's cell is loaded, and the leaked pushes of an existing save are removed once you are outside the castle. The castle music also keeps playing during fights, where the combat music replaced it.
+[i]Status: confirmed from the script; for the silent rooms, the cause is confirmed, but that it is the silence you hear is probable, not proven.[/i]
+The organ pushed music types on the game's music stack and never removed them: silence while it played, then the castle music in every dungeon. Now the silence lasts only while the organ's cell is loaded, and the leaked pushes of an existing save are removed once you are outside the castle. The castle music also keeps playing during fights, where the combat music replaced it. It now starts at once in the rooms you enter from outside, such as the Portal Tower, which could stay silent for up to three and a half minutes, and it plays on the walkways between the towers, which had Skyrim's own music.
 [center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/organ.jpg[/img]
 [i]Illustration: the organ no longer leaks the castle music into every dungeon.[/i][/center]
 
@@ -93,13 +93,25 @@ Leo's quest only advanced when the body was activated: loot menus such as QuickL
 [i]Status: confirmed.[/i]
 With Daedric Shrines - All in One, the statue of the great hall is about twice as large as the vanilla one. It is now scaled down and stands on its altar, with that mod's model and its blessing. Without that mod, nothing changes.
 
+[size=4][b]15. Residents lean inside the wall[/b][/size]
+[i]Status: confirmed.[/i]
+Once the Count is dead, residents such as Clarice and Buffy lean against the walls of the entrance hall. The two places where they do it were too close to the wall, so they stood partly inside it. Both are moved forward, to the usual distance of the game.
+
+[size=4][b]16. Leo's quest never leaves the active quests[/b][/size]
+[i]Status: confirmed.[/i]
+Nothing completes "A Horrible Night to Have a Curse": once its story is over, it stays in the journal with the objective "Track Leo". The mod's page of the SkyUI menu (MCM) has two options, available once the story is over:
+[list]
+[*][b]Move Leo's quest to completed[/b] (off by default): the quest goes to the completed ones, and only "Track Leo" stays, under Miscellaneous. This cannot be undone. Without SkyUI: [b]set DCF_LeoStoryCompleted to 1[/b], then save and reload.
+[*][b]Track Leo[/b] (on by default): turns that objective and its marker off, or back on. Without SkyUI: [b]set DCF_LeoTrackerHidden to 1[/b], then save and reload.
+[/list]
+
 [line]
 
 [size=5][b]Features[/b][/size]
 [list]
 [*]Every fix is documented, with its cause, its evidence and its in-game test.
 [*]Works on a save in progress: a maintenance quest repairs on every load the state the original scripts leaked.
-[*]No SKSE needed. With SkyUI, a menu page (MCM) has an option to lock the front door again.
+[*]No SKSE needed. With SkyUI, a menu page (MCM) has options to lock the front door again, to move Leo's finished quest to the completed ones and to turn its "Track Leo" objective off.
 [*]Works with or without Nether's Follower Framework (NFF): detected softly at runtime, no master on it.
 [*]USSEP compatible: no vanilla faction or record is changed.
 [*]ESL-flagged plugin with a 1.70 header: Skyrim SE 1.5.97, 1.6.x / AE and 1.7.x.
@@ -136,7 +148,8 @@ The patch can be added mid-game. On every load, a maintenance quest:
 [center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/entrance.jpg[/img]
 [i]Illustration: the entrance of the castle. Existing saves are repaired on every load.[/i][/center]
 
-[spoiler=Repairing the skeleton dog Scourge (stuck or disabled saves)]
+[b]Repairing the skeleton dog Scourge (stuck or disabled saves)[/b]
+[spoiler]
 Replace xx with DraculasCastle.esp's index (MO2 Plugins tab, Mod Index column).
 [list=1]
 [*]Find out who holds him: [b]prid xx2B85C3[/b], then [b]getinfaction 5C84E[/b] (1: a framework treats him as a follower), [b]getplayerteammate[/b] (1: teammate flag still set) and [b]sqv HO20_CastleWorkerDialogue[/b] (the Animal alias: empty means the castle does not hold him). If NFF manages him, dismiss him in NFF (MCM or hotkey): the castle's "Wait for me at the castle" only shows a notification for a pet another framework manages, by design.

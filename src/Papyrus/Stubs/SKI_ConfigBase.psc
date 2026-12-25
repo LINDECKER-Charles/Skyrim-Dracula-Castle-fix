@@ -4,6 +4,8 @@ comes with SkyUI, and a copy of this one would break every menu.}
 
 String Property ModName Auto
 Int Property TOP_TO_BOTTOM = 2 AutoReadOnly
+Int Property OPTION_FLAG_NONE = 0x00 AutoReadOnly
+Int Property OPTION_FLAG_DISABLED = 0x01 AutoReadOnly
 
 Event OnConfigInit()
 EndEvent
@@ -30,4 +32,10 @@ Function SetToggleOptionValueST(Bool a_checked, Bool a_noUpdate = False, String 
 EndFunction
 
 Function SetInfoText(String a_text)
+EndFunction
+
+Function ForcePageReset()
+EndFunction
+
+Bool Function ShowMessage(String a_message, Bool a_withCancel = True, String a_acceptLabel = "$Accept", String a_cancelLabel = "$Cancel")
 EndFunction

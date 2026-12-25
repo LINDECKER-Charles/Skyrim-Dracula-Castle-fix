@@ -12,9 +12,10 @@ Un patch pour [Dracula's Castle](https://www.nexusmods.com/skyrimspecialedition/
 Skyrim Special Edition et Anniversary Edition. Il corrige les familiers qui ne partent pas quand on les renvoie, le
 bruit de portail permanent, les gardes du château qui ne peuvent pas attendre, les ennemis qui réapparaissent dans la
 demeure du joueur, les compagnons qui se battent contre les résidents ou restent coincés sous le pont de l'entrée, la
-musique du château qui déborde dans tous les donjons ou que les combats coupent, la porte d'entrée qui demande une clé,
-la quête de Leo qui n'avance pas, et quelques bugs de scripts. Il livre un `DraculasCastleFix.esp` flaggé ESL qui exige
-`DraculasCastle.esp`, plus des scripts Papyrus recompilés. Aucun asset du mod d'origine n'est redistribué.
+musique du château qui déborde dans tous les donjons, que les combats coupent ou qui manque dans certaines salles, la
+porte d'entrée qui demande une clé, la quête de Leo qui n'avance pas ou ne quitte jamais le journal, et quelques bugs de
+scripts. Il livre un `DraculasCastleFix.esp` flaggé ESL qui exige `DraculasCastle.esp`, plus des scripts Papyrus
+recompilés. Aucun asset du mod d'origine n'est redistribué.
 
 Téléchargez-le sur [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/204680), ou prenez
 `DraculasCastleFix-<version>.zip` (et `SHA256SUMS.txt`) dans les
@@ -25,7 +26,8 @@ Téléchargez-le sur [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition
 - Chaque correctif est documenté, avec sa cause, sa preuve et son test en jeu : voir [docs/FIXES.fr.md](docs/FIXES.fr.md).
 - Fonctionne sur une sauvegarde en cours : une quête de maintenance répare à chaque chargement l'état que les scripts
   d'origine ont laissé.
-- SKSE inutile. Avec SkyUI, le menu *Dracula's Castle Fix* (MCM) a une option pour reverrouiller la porte d'entrée.
+- SKSE inutile. Avec SkyUI, le menu *Dracula's Castle Fix* (MCM) a des options pour reverrouiller la porte d'entrée,
+  passer la quête finie de Leo dans les quêtes terminées et couper son objectif « Track Leo ».
 - Fonctionne avec ou sans Nether's Follower Framework (NFF). Il est détecté en douceur à l'exécution : aucun master
   dessus.
 - Compatible USSEP : aucune faction ni aucun record vanilla n'est modifié.
@@ -54,7 +56,9 @@ contributeur plausible que les données seules n'établissent pas.
   factions, Norman et invocation du Bone Guard. **En partie une hypothèse** : les causes prises une à une sont
   confirmées, mais les données seules n'établissent pas qu'elles expliquent ensemble ce qui a été vu.
 - [Musique du château dans tous les donjons, ou plus de musique du tout](docs/FIXES.fr.md#7-musique-du-château-dans-tous-les-donjons-ou-plus-de-musique-du-tout) :
-  le script de l'orgue ne retirait jamais ses pushs de musique, et les combats coupaient celle du château. Confirmé.
+  le script de l'orgue ne retirait jamais ses pushs de musique, les combats coupaient celle du château, certaines salles
+  restaient muettes et les passages entre les tours jouaient celle de Bordeciel. Confirmé ; pour les salles muettes, que
+  ce soit le silence entendu en jeu est probable.
 - [Leo Belmont : renvoi sur un emplacement de compagnon vide](docs/FIXES.fr.md#8-leo-belmont--renvoi-sur-un-emplacement-de-compagnon-vide).
   Confirmé.
 - [Petits correctifs de scripts](docs/FIXES.fr.md#9-petits-correctifs-de-scripts) : menu du crâne de voyage, butin d'Ichi, zombies.
@@ -70,6 +74,10 @@ contributeur plausible que les données seules n'établissent pas.
   menus de fouille prennent son badge sans activer le corps. Confirmé.
 - [La statue de Nocturne traverse le plafond avec Daedric Shrines](docs/FIXES.fr.md#14-la-statue-de-nocturne-traverse-le-plafond-avec-daedric-shrines).
   Confirmé.
+- [Les résidentes s'adossent dans le mur](docs/FIXES.fr.md#15-les-résidentes-sadossent-dans-le-mur) : les deux endroits
+  où elles s'adossent, dans l'entrée, en sont trop proches. Confirmé.
+- [La quête de Leo ne quitte jamais les quêtes actives](docs/FIXES.fr.md#16-la-quête-de-leo-ne-quitte-jamais-les-quêtes-actives) :
+  rien ne la termine. Deux options le font, ou coupent seulement son objectif. Confirmé.
 
 ## Installation
 

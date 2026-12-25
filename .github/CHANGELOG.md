@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-25
+
+### Fixed
+
+- Castle music: it starts at once in the rooms entered from outside, such as the Portal Tower, instead of waiting for the
+  previous music to end, which could keep them silent for up to three and a half minutes.
+- The castle music also plays on the walkways between the towers, instead of Skyrim's own.
+- Residents leaning against the walls of the entrance hall no longer stand partly inside them.
+- Telling Leo to wait no longer shows the objective "Find Leo's Friend" again once his quest is completed.
+
+### Added
+
+- *Move Leo's quest to completed*, in the SkyUI menu (MCM, optional) or with the global `DCF_LeoStoryCompleted`, off by
+  default: once its story is over, files "A Horrible Night to Have a Curse" with the completed quests and keeps only
+  "Track Leo", under Miscellaneous. It cannot be undone.
+- *Track Leo*, in the SkyUI menu or with the global `DCF_LeoTrackerHidden`, on by default: turns that objective and its
+  marker off, or back on.
+
 ## [1.1.0] - 2026-12-25
 
 ### Fixed
@@ -54,5 +72,6 @@ Cause, evidence and test protocol of each fix:
 - `DCF_MaintenanceQuest`: on every game load, repairs the state the original scripts left in existing saves (castle
   music, organ silence, familiars' teammate flags and recruit factions, test-cell guards).
 
+[1.2.0]: https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases/tag/v1.2.0
 [1.1.0]: https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases/tag/v1.1.0
 [1.0.0]: https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases/tag/v1.0.0
