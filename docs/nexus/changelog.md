@@ -2,7 +2,8 @@
 
 ## 1.2.0
 
-- Castle music: rooms entered from outside, such as the Portal Tower, no longer stay silent for up to three and a half minutes, and the castle music now also plays on the walkways between the towers.
+- Castle music: it starts at once in the rooms entered from outside, such as the Portal Tower, instead of waiting for the previous music to end, which could keep them silent for up to three and a half minutes.
+- The castle music also plays on the walkways between the towers, instead of Skyrim's own.
 - Residents leaning against the walls of the entrance hall no longer stand partly inside them.
 - Telling Leo to wait no longer shows the objective "Find Leo's Friend" again once his quest is completed.
 - New option Move Leo's quest to completed, in the SkyUI menu (MCM, optional) or with the global DCF_LeoStoryCompleted, off by default: once its story is over, files "A Horrible Night to Have a Curse" with the completed quests and keeps only "Track Leo", under Miscellaneous. It cannot be undone.
