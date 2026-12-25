@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] - 2026-12-25
+
+### Fixed
+
+- The installer names HexAnti as the author of the mod. The installed files are unchanged.
+
 ## [1.3.0] - 2026-12-25
 
 ### Added
@@ -79,6 +85,7 @@ Cause, evidence and test protocol of each fix:
 - `DCF_MaintenanceQuest`: on every game load, repairs the state the original scripts left in existing saves (castle
   music, organ silence, familiars' teammate flags and recruit factions, test-cell guards).
 
+[1.3.1]: https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases/tag/v1.3.1
 [1.3.0]: https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases/tag/v1.3.0
 [1.2.0]: https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases/tag/v1.2.0
 [1.1.0]: https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases/tag/v1.1.0
