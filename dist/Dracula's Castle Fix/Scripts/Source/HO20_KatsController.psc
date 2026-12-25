@@ -4,6 +4,7 @@
 ; - DismissFollower: None guard on the follower alias; when another framework holds Leo, say so instead of
 ;   failing silently (followers BUG 7). The notification only shows when Leo is really in
 ;   CurrentFollowerFaction, since KCQ04 and HO20_KatsQuestAliasScript also call DismissFollower.
+; - FollowerWait: once the quest is completed (DCF_LeoJournal), no longer shows its objective "Find Leo's Friend".
 Scriptname HO20_KatsController extends Quest  
 
 
@@ -67,7 +68,11 @@ Function FollowerWait()
 
      FollowerActor.SetActorValue("WaitingForPlayer", 1)
 
-     SetObjectiveDisplayed(10, abforce = true)
+     If !IsCompleted()
+
+          SetObjectiveDisplayed(10, abforce = true)
+
+     EndIf
 
 EndFunction
 
