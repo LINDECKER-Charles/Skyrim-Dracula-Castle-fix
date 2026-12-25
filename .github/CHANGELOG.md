@@ -5,11 +5,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.1.0] - Unreleased
+## [1.1.0] - 2026-12-25
 
 ### Fixed
 
-- Castle music plays again throughout the castle: version 1.0.0 muted it when entering the great hall and on every load.
+- Castle music plays again inside the castle: version 1.0.0 muted it when entering the great hall and on every load.
   It now also keeps playing during fights, and still never leaves the castle.
 - Followers no longer stay stuck under the entrance bridge: its low part is closed to them, and a follower who still ends
   up there is brought back to the end of the bridge.
@@ -54,4 +54,5 @@ Cause, evidence and test protocol of each fix:
 - `DCF_MaintenanceQuest`: on every game load, repairs the state the original scripts left in existing saves (castle
   music, organ silence, familiars' teammate flags and recruit factions, test-cell guards).
 
+[1.1.0]: https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases/tag/v1.1.0
 [1.0.0]: https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases/tag/v1.0.0
