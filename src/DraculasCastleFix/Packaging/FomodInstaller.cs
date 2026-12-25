@@ -17,7 +17,7 @@ internal static class FomodInstaller
     public const string BannerPath = "fomod/images/banner.jpg";
 
     private const string ModName = Workspace.ModName;
-    private const string Author = "ShirouEmiya2420";
+    private const string Author = "HexAnti";
     private const string Website = "https://www.nexusmods.com/skyrimspecialedition/mods/204680";
     private const string Summary = "Bug fixes for Dracula's Castle, which it requires.";
     private const string ThanksOption = "Thanks";
