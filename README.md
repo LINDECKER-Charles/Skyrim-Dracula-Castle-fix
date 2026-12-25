@@ -55,7 +55,7 @@ that the data alone does not establish.
   establish that together they are what was seen.
 - [Castle music in every dungeon, or no music at all](docs/FIXES.md#7-castle-music-in-every-dungeon-or-no-music-at-all):
   the organ script never popped its music pushes, fights cut the castle music, some rooms stayed silent, and the walkways
-  between the towers played Skyrim's own. Confirmed.
+  between the towers played Skyrim's own. Confirmed; for the silent rooms, that it is the silence heard in game is likely.
 - [Leo Belmont: dismiss on an empty follower slot](docs/FIXES.md#8-leo-belmont-dismiss-on-an-empty-follower-slot).
   Confirmed.
 - [Smaller script fixes](docs/FIXES.md#9-smaller-script-fixes): travel skull menu, Ichi loot, zombies. Confirmed.

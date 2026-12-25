@@ -57,7 +57,8 @@ contributeur plausible que les données seules n'établissent pas.
   confirmées, mais les données seules n'établissent pas qu'elles expliquent ensemble ce qui a été vu.
 - [Musique du château dans tous les donjons, ou plus de musique du tout](docs/FIXES.fr.md#7-musique-du-château-dans-tous-les-donjons-ou-plus-de-musique-du-tout) :
   le script de l'orgue ne retirait jamais ses pushs de musique, les combats coupaient celle du château, certaines salles
-  restaient muettes et les passages entre les tours jouaient celle de Bordeciel. Confirmé.
+  restaient muettes et les passages entre les tours jouaient celle de Bordeciel. Confirmé ; pour les salles muettes, que
+  ce soit le silence entendu en jeu est probable.
 - [Leo Belmont : renvoi sur un emplacement de compagnon vide](docs/FIXES.fr.md#8-leo-belmont--renvoi-sur-un-emplacement-de-compagnon-vide).
   Confirmé.
 - [Petits correctifs de scripts](docs/FIXES.fr.md#9-petits-correctifs-de-scripts) : menu du crâne de voyage, butin d'Ichi, zombies.
