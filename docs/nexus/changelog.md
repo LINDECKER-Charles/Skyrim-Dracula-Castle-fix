@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0
+
+- No enemy attacks in a finished castle any more. The game turned some of them back on in the great hall after a few days away, against the original's own setting: each of the 143 enemies now leaves by itself if it shows up when it should be gone.
+- The 53 enemies around the castle in Transylvania leave with the Count: the original never removed them.
+- It does not matter when the patch is installed, before or after the Count's death, with or without Dracula's Castle - Transylvania Start.
+- New option Keep the enemies of Transylvania, in the SkyUI menu (MCM, optional) or with the global DCF_TransylvaniaEnemiesStay, off by default: keeps them after the Count's death, as in the original mod.
+
 ## 1.3.1
 
 - The installer names HexAnti as the author of the mod. The installed files are unchanged.
