@@ -83,7 +83,8 @@ that the data alone does not establish.
 2. Place the mod **below** "Dracula's Castle" in the left pane, so it has the higher priority and its scripts win the
    conflict.
 3. Enable `DraculasCastleFix.esp` and load it right after `DraculasCastle.esp`, before the mods that change the Tamriel
-   worldspace itself (water, landscape).
+   worldspace itself (water, landscape): it carries that record and the four cells of the castle's shore near Solitude,
+   unchanged from `DraculasCastle.esp`.
 
 MO2 and Vortex open a small installer with the banner of the mod and a single *Thanks* option, ticked and locked: there is
 nothing to choose, just confirm.

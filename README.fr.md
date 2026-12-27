@@ -89,7 +89,8 @@ contributeur plausible que les données seules n'établissent pas.
 2. Placez le mod **sous** « Dracula's Castle » dans le panneau de gauche, pour qu'il ait la priorité la plus haute et
    que ses scripts gagnent le conflit.
 3. Activez `DraculasCastleFix.esp` et chargez-le juste après `DraculasCastle.esp`, avant les mods qui modifient le monde
-   de Tamriel lui-même (eau, terrain).
+   de Tamriel lui-même (eau, terrain) : il embarque ce record et les quatre cellules de la rive du château près de Solitude,
+   sans les modifier.
 
 MO2 et Vortex ouvrent un petit installeur avec la bannière du mod et une seule option *Thanks*, cochée et verrouillée :
 rien à choisir, il suffit de valider.
