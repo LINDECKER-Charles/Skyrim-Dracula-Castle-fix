@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-27
+
+### Fixed
+
+- No enemy attacks in a finished castle any more. The game turned some of them back on in the great hall after a few
+  days away, against the original's own setting: each of the 143 enemies now leaves by itself if it shows up when it
+  should be gone.
+- The 53 enemies around the castle in Transylvania leave with the Count: the original never removed them.
+- It does not matter when the patch is installed, before or after the Count's death, with or without the add-on
+  Transylvania Start.
+
+### Added
+
+- *Keep the enemies of Transylvania*, in the SkyUI menu (MCM, optional) or with the global
+  `DCF_TransylvaniaEnemiesStay`, off by default: keeps them after the Count's death, as in the original mod.
+
 ## [1.3.1] - 2026-12-25
 
 ### Fixed
@@ -85,6 +101,7 @@ Cause, evidence and test protocol of each fix:
 - `DCF_MaintenanceQuest`: on every game load, repairs the state the original scripts left in existing saves (castle
   music, organ silence, familiars' teammate flags and recruit factions, test-cell guards).
 
+[1.4.0]: https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases/tag/v1.4.0
 [1.3.1]: https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases/tag/v1.3.1
 [1.3.0]: https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases/tag/v1.3.0
 [1.2.0]: https://github.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/releases/tag/v1.2.0

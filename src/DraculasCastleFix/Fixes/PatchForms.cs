@@ -28,6 +28,11 @@ internal static class PatchForms
     public static readonly FormKey LeoTrackerHidden = P(0x851);
     public static readonly FormKey LeoJournalQuest = P(0x852);
 
+    // 1.4.0
+    public static readonly FormKey TransylvaniaEnemiesMarker = P(0x860);
+    public static readonly FormKey EnemyExileMarker = P(0x861);
+    public static readonly FormKey TransylvaniaEnemiesStay = P(0x862);
+
     /// <summary>EditorID of every new record.</summary>
     public static IReadOnlyDictionary<FormKey, string> All { get; } = new Dictionary<FormKey, string>
     {
@@ -44,6 +49,9 @@ internal static class PatchForms
         [LeoStoryCompleted] = LeoJournalFix.StoryCompletedEditorId,
         [LeoTrackerHidden] = LeoJournalFix.TrackerHiddenEditorId,
         [LeoJournalQuest] = LeoJournalFix.QuestEditorId,
+        [TransylvaniaEnemiesMarker] = LingeringEnemiesFix.TransylvaniaMarkerEditorId,
+        [EnemyExileMarker] = LingeringEnemiesFix.ExileMarkerEditorId,
+        [TransylvaniaEnemiesStay] = LingeringEnemiesFix.SettingEditorId,
     };
 
     private static FormKey P(uint id) => new(PatchBuilder.PatchKey, id);

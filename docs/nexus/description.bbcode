@@ -42,7 +42,14 @@ The "Stay here for a bit." line tested the race of the hostile guard of the spid
 
 [size=4][b]5. Enemies keep coming back in the player home[/b][/size]
 [i]Status: confirmed from the plugin data.[/i]
-After the Count's death, the 85 actors tied to him disappear, 62 of them inside the castle. Five hostile ones inside the castle were not tied to him (two towers, two "Castle Guard" giants of the spider cave): now they are, and they vanish too. The spider cave's spiders are kept on purpose, as the author intends.
+After the Count's death, the 85 enemies tied to him disappear, but not for good:
+[list]
+[*]five inside the castle were not tied to him (two towers, two "Castle Guard" giants of the spider cave);
+[*]after a few days away, the game turns some of the others back on, mostly in the great hall;
+[*]the 53 enemies around the castle in Transylvania never left at all.
+[/list]
+Now they all leave with the Count, and an enemy that shows up when it should be gone goes away by itself. It does not matter when you install the patch. The spider cave's spiders are kept on purpose, as the author intends.
+To keep the enemies of Transylvania, as in the original: [i]Keep the enemies of Transylvania[/i] in the mod's page of the SkyUI menu (MCM), or [b]set DCF_TransylvaniaEnemiesStay to 1[/b] in the console, then save and reload.
 [center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/count.jpg[/img]
 [i]Illustration: the Count in his quarters. His death clears the castle of its enemies.[/i][/center]
 [center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/spider-cave.jpg[/img]
@@ -111,7 +118,7 @@ Nothing completes "A Horrible Night to Have a Curse": once its story is over, it
 [list]
 [*]Every fix is documented, with its cause, its evidence and its in-game test.
 [*]Works on a save in progress: a maintenance quest repairs on every load the state the original scripts leaked.
-[*]No SKSE needed. With SkyUI, a menu page (MCM) has options to lock the front door again, to move Leo's finished quest to the completed ones and to turn its "Track Leo" objective off.
+[*]No SKSE needed. With SkyUI, a menu page (MCM) has options to lock the front door again, to move Leo's finished quest to the completed ones, to turn its "Track Leo" objective off and to keep the enemies of Transylvania.
 [*]Works with or without Nether's Follower Framework (NFF): detected softly at runtime, no master on it.
 [*]USSEP compatible: no vanilla faction or record is changed.
 [*]ESL-flagged plugin with a 1.70 header: Skyrim SE 1.5.97, 1.6.x / AE and 1.7.x.
@@ -143,7 +150,8 @@ The patch can be added mid-game. On every load, a maintenance quest:
 [*]purges the leaked castle music once you are outside the castle;
 [*]clears stale familiar teammate flags and removes familiars from foreign recruit factions;
 [*]disables the stray copies of the castle guards left in the author's test cell;
-[*]catches up Leo's quest when you already carry Ichigato's badge.
+[*]catches up Leo's quest when you already carry Ichigato's badge;
+[*]sends the enemies away from a finished castle, inside and in Transylvania.
 [/list]
 [center][img]https://raw.githubusercontent.com/LINDECKER-Charles/Skyrim-Dracula-Castle-fix/main/docs/images/entrance.jpg[/img]
 [i]Illustration: the entrance of the castle. Existing saves are repaired on every load.[/i][/center]
@@ -156,23 +164,24 @@ Replace xx with DraculasCastle.esp's index (MO2 Plugins tab, Mod Index column).
 [*]Run [b]prid xx2B85C3[/b], then [b]getdisabled[/b]. A result of 1 means he was disabled from the console: run [b]enable[/b].
 [*]Run [b]setplayerteammate 0[/b], then [b]evp[/b]. He returns to the throne room on his own. If he still follows, talk to him and choose "Wait for me at the castle".
 [/list]
-If an enemy is still in the castle after the Count's death: [b]prid xx271D54[/b] then [b]disable[/b] (the five references are listed in the fix notes, fix 5).
+If an enemy still attacks after the Count's death, outside the spider cave: open the console, click on it and report the ID shown at the top.
 [/spoiler]
 
 [size=5][b]Compatibility[/b][/size]
 [list]
 [*]Nether's Follower Framework: optional, detected at runtime. Without it, the patch behaves the same for the castle's own recruit.
 [*]Other follower frameworks: a familiar they manage is left to them; dismiss it there.
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/205248]Dracula's Castle - Transylvania Start[/url]: compatible, in any order.
 [*]USSEP: compatible, no vanilla record or faction is changed.
-[*]Mods that change the Tamriel worldspace itself (water, landscape): load them after this patch. It carries that record unchanged from DraculasCastle.esp, for the two references it adds under the bridge.
+[*]Mods that change the Tamriel worldspace itself (water, landscape): load them after this patch. It carries that record and the four cells of the castle's shore near Solitude, unchanged from DraculasCastle.esp.
 [*]No SKSE dependency.
-[*]Mods editing the same records (the castle's dialogue, factions, the five listed enemies) or the HO20_* scripts: the last loaded wins.
+[*]Mods editing the same records (the castle's dialogue, factions, enemies) or the HO20_* scripts: the last loaded wins.
 [/list]
 
 [size=5][b]Limitations, not changed[/b][/size]
 [list]
 [*]No "never resets" encounter zone: vendors restock and the spider cave refills, as designed.
-[*]Transylvania's enemies are untouched: the author keeps them on purpose.
+[*]The spiders of the spider cave stay after the quest: the author keeps them on purpose.
 [*]Leo's PotentialFollowerFaction is unchanged: no foreign recruit line was found for him.
 [*]The castle music has priority over the combat music: short vanilla cues (discovery, reward) triggered inside the castle may play once you leave it.
 [*]Fix 6 is partly a hypothesis, and for fix 2 the cause is confirmed but not proven to be the only source of the noise.

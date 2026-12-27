@@ -28,9 +28,10 @@ Event OnPlayerLoadGame()
 EndEvent
 
 ; The tower doors lead from the castle's location to none, or back. All the music work is done in OnUpdate, one call at
-; a time.
+; a time. After the last fight, the player can only leave through one of these doors, or by teleport.
 Event OnLocationChange(Location akOldLoc, Location akNewLoc)
 	If walkwayMusicOn || DCF_Music.IsCastleLocation(akOldLoc) || DCF_Music.IsCastleLocation(akNewLoc)
+		DCF_Transylvania.UpdateEnemies()
 		RegisterForSingleUpdate(0.2)
 	EndIf
 EndEvent
@@ -50,6 +51,7 @@ Function Maintain()
 	DisableTestCellDuplicates()
 	CatchUpIchigatoQuest()
 	PoseNocturnalShrine()
+	DCF_Transylvania.UpdateEnemies()
 EndFunction
 
 ; MusicType.Remove() drops one entry of the type from the engine's queue, whoever added it: the leaked push, or the
