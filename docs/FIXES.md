@@ -19,7 +19,7 @@ reference start with `prid xx<ref>`.
 | [2](#2-constant-portal-noise-around-a-familiar) | Constant portal noise around a familiar | script | Confirmed cause, effect on the noise likely |
 | [3](#3-a-second-familiar-silently-replaces-the-first) | A second familiar silently replaces the first | script | Confirmed |
 | [4](#4-castle-guards-cannot-wait-and-never-go-home) | Castle guards cannot wait and never go home | ESP + script | Confirmed |
-| [5](#5-enemies-keep-coming-back-in-the-player-home) | Enemies keep coming back in the player home | ESP | Confirmed |
+| [5](#5-enemies-keep-coming-back-in-the-player-home) | Enemies keep coming back in the player home, and around it | ESP + scripts | Confirmed |
 | [6](#6-followers-fight-the-castle-residents) | Followers fight the castle residents | ESP + script | Partly hypothesis |
 | [7](#7-castle-music-in-every-dungeon-or-no-music-at-all) | Castle music in every dungeon, or no music at all | ESP + scripts | Confirmed |
 | [8](#8-leo-belmont-dismiss-on-an-empty-follower-slot) | Leo Belmont: dismiss on an empty follower slot | script | Confirmed |
@@ -157,28 +157,60 @@ and come back: the guard is at its post (`prid xx299D48`, `getdistance xx20C429`
 ![Illustration: the spider cave after the Count's death, before and with the fix (its spiders, kept on purpose, are out of frame).](images/spider-cave.jpg)
 *Illustration: the spider cave after the Count's death, before and with the fix (its spiders, kept on purpose, are out of frame).*
 
-**Symptom.** After the Count is killed, enemies still respawn inside the castle, including giants named
-"Castle Guard" that fight the player's party.
+**Symptom.** After the Count is killed, enemies still attack inside the castle, including giants named "Castle Guard"
+that fight the player's party. Some only show up days after the last fight. Around the castle in Transylvania, nothing
+ever leaves.
 
-**Cause (confirmed).** The Count's death enables `HO20_CountDeathMarker` [299D46]; 85 actors of the plugin use it as
-enable parent (opposite state) and disappear, 62 of them inside the castle. Five hostile references inside the castle
-were left without it:
+**Cause (confirmed).** Every actor of the plugin was sorted, 260 of them. The Count's death enables
+`HO20_CountDeathMarker` [299D46]; 85 enemies use it as enable parent (opposite state) and disappear, 66 of the castle's
+inside and 19 of its bridges and entrance near Solitude. Three groups escape that:
 
-| Cell | References |
-|---|---|
-| `aaaHO20CastleTower5` | 271D54 (skeleton), 271D5C (mummy) |
-| `aaaHO20CastleTower3` | 06B9E6 (mummy; its 6 neighbours have the parent) |
-| `aaaHO20CastleSpiderCave` | 18858A, 18858B (hostile "Castle Guard" giants) |
+1. Five hostile references inside the castle were left without the parent:
 
-**Change (ESP `orphan-hostiles`).** These five references get the same enable parent as their siblings. The spider
-cave's spiders are kept: the author describes the cave as an armada of spiders to fight and harvest after the quest.
-Transylvania's enemies are untouched (the author's stated exception).
+   | Cell | References |
+   |---|---|
+   | `aaaHO20CastleTower5` | 271D54 (skeleton), 271D5C (mummy) |
+   | `aaaHO20CastleTower3` | 06B9E6 (mummy; its 6 neighbours have the parent) |
+   | `aaaHO20CastleSpiderCave` | 18858A, 18858B (hostile "Castle Guard" giants) |
 
-**Existing saves.** The engine derives a child's state from its parent when the cell loads, for references the save
-never enabled or disabled itself. If one of them is still there after the Count's death: `prid xx271D54` then `disable`.
+2. The parent does not hold for good. In saves made on entering the great hall after a few days away, 9 of its
+   enemies were enabled again although their parent still says otherwise: 2391A1, 239416, 252BD9,
+   2B8510, 2B8511, 2E62E2, 2F061B, 2F061D, 2B8506. They are off again once the player has left. Nothing in their records
+   sets them apart, so any of the others can come back the same way.
+3. The 53 enemies around the castle in Transylvania have no parent at all: skeletons, bridge enemies, fallen warriors,
+   werewolves, slaughterfish.
 
-**Test.** After the Count's death, visit both towers and the spider cave: no skeleton or mummy in the towers, no giant
-in the cave; spiders still there.
+**Change.**
+
+- ESP `orphan-hostiles`: the five references get the same enable parent as their siblings.
+- ESP `lingering-enemies` and script `DCF_CastleEnemy`: each of the 143 enemies checks, whenever it is loaded, whether it
+  should be gone. If so, it stops fighting and leaves for a closed cell of the author's. It is not killed, so no death
+  script or quest stage runs. Before the Count's death, the script does nothing.
+- ESP `lingering-enemies` and script `DCF_Transylvania`: the 53 enemies of Transylvania share a new enable parent,
+  `DCF_TransylvaniaEnemiesMarker`, switched off once the Count is dead.
+- The list is part of the build: it fails if one actor of the plugin is neither a known enemy nor kept for a stated reason
+  (residents, familiars, guards, Leo, the Count, the spiders of the cave).
+
+**Transylvania's enemies: an option.** The original keeps them after the quest. To have them back, use *Keep the enemies
+of Transylvania* in the SkyUI menu (MCM), or `set DCF_TransylvaniaEnemiesStay to 1` in the console, then save and reload.
+It can be changed at any time.
+
+**Kept.** The spider cave's spiders: the author describes the cave as an armada of spiders to fight and harvest after the
+quest.
+
+**Existing saves.** It does not matter when the patch is installed: the state is worked out again on every load, on every
+way in or out of the castle, and by each enemy when it is loaded.
+
+**With [Transylvania Start](https://www.nexusmods.com/skyrimspecialedition/mods/205248).** Compatible, in any load order.
+That add-on brings its own copies of the 19 outside enemies, with the same check.
+
+**Test.** On a save where the Count is dead:
+1. Wait 31 days away from the castle (`set timescale to 10000` for a moment, or *wait*), then go through the great hall,
+   the armoury, the gallery and the five towers: no enemy, and nobody is fighting.
+2. Visit the spider cave: no giant, the spiders are still there.
+3. In Transylvania, walk around the castle: no skeleton, werewolf or bridge enemy. Turn *Keep the enemies of Transylvania*
+   on: they are back. Turn it off: they are gone.
+4. On a save where the Count is alive, every enemy is at its post.
 
 ---
 
@@ -489,5 +521,5 @@ reload.
 ## Not changed
 
 - No "never resets" encounter zone: vendors restock and the spider cave refills, as designed.
-- Transylvania's enemies: the author keeps them on purpose.
+- The spiders of the spider cave: the author keeps them on purpose, to fight and harvest after the quest.
 - Leo's `PotentialFollowerFaction`: no foreign recruit line was found for him.

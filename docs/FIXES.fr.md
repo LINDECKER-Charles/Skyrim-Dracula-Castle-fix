@@ -19,7 +19,7 @@ console qui modifient une référence commencent par `prid xx<ref>`.
 | [2](#2-bruit-de-portail-permanent-autour-dun-familier) | Bruit de portail permanent autour d'un familier | script | Cause confirmée, effet sur le bruit probable |
 | [3](#3-un-deuxième-familier-remplace-le-premier-sans-rien-dire) | Un deuxième familier remplace le premier sans rien dire | script | Confirmé |
 | [4](#4-les-gardes-du-château-ne-peuvent-pas-attendre-et-ne-rentrent-jamais) | Les gardes du château ne peuvent pas attendre et ne rentrent jamais | ESP + script | Confirmé |
-| [5](#5-les-ennemis-reviennent-dans-la-demeure-du-joueur) | Les ennemis reviennent dans la demeure du joueur | ESP | Confirmé |
+| [5](#5-les-ennemis-reviennent-dans-la-demeure-du-joueur) | Les ennemis reviennent dans la demeure du joueur, et autour | ESP + scripts | Confirmé |
 | [6](#6-les-compagnons-se-battent-contre-les-résidents-du-château) | Les compagnons se battent contre les résidents du château | ESP + script | En partie hypothèse |
 | [7](#7-musique-du-château-dans-tous-les-donjons-ou-plus-de-musique-du-tout) | Musique du château dans tous les donjons, ou plus de musique du tout | ESP + scripts | Confirmé |
 | [8](#8-leo-belmont--renvoi-sur-un-emplacement-de-compagnon-vide) | Leo Belmont : renvoi sur un emplacement de compagnon vide | script | Confirmé |
@@ -165,30 +165,60 @@ loin, partez et revenez : le garde est à son poste (`prid xx299D48`, `getdistan
 ![Illustration : la grotte aux araignées après la mort du Comte, avant et avec le correctif (ses araignées, gardées exprès, sont hors champ).](images/spider-cave.jpg)
 *Illustration : la grotte aux araignées après la mort du Comte, avant et avec le correctif (ses araignées, gardées exprès, sont hors champ).*
 
-**Symptôme.** Après la mort du Comte, des ennemis réapparaissent encore dans le château, dont des géants nommés
-« Castle Guard » qui combattent le groupe du joueur.
+**Symptôme.** Après la mort du Comte, des ennemis attaquent encore dans le château, dont des géants nommés « Castle
+Guard » qui combattent le groupe du joueur. Certains n'apparaissent que des jours après le dernier combat. Autour du
+château en Transylvanie, rien ne part jamais.
 
-**Cause (confirmée).** La mort du Comte active `HO20_CountDeathMarker` [299D46] ; 85 acteurs du plugin l'utilisent
-comme parent d'activation (état opposé) et disparaissent, dont 62 dans le château. Cinq références hostiles du château
-en étaient restées dépourvues :
+**Cause (confirmée).** Tous les acteurs du plugin ont été classés, soit 260. La mort du Comte active
+`HO20_CountDeathMarker` [299D46] ; 85 ennemis l'utilisent comme parent d'activation (état opposé) et disparaissent : 66 à
+l'intérieur du château, 19 sur ses ponts et à son entrée près de Solitude. Trois groupes y échappent :
 
-| Cellule | Références |
-|---|---|
-| `aaaHO20CastleTower5` | 271D54 (squelette), 271D5C (momie) |
-| `aaaHO20CastleTower3` | 06B9E6 (momie ; ses 6 voisines ont le parent) |
-| `aaaHO20CastleSpiderCave` | 18858A, 18858B (géants hostiles « Castle Guard ») |
+1. Cinq références hostiles du château étaient restées sans ce parent :
 
-**Modification (ESP `orphan-hostiles`).** Ces cinq références reçoivent le même parent d'activation que leurs
-semblables. Les araignées de la grotte sont conservées : l'auteur décrit la grotte comme une armada d'araignées à
-combattre et à récolter après la quête. Les ennemis de la Transylvanie ne sont pas touchés (l'exception énoncée par
-l'auteur).
+   | Cellule | Références |
+   |---|---|
+   | `aaaHO20CastleTower5` | 271D54 (squelette), 271D5C (momie) |
+   | `aaaHO20CastleTower3` | 06B9E6 (momie ; ses 6 voisines ont le parent) |
+   | `aaaHO20CastleSpiderCave` | 18858A, 18858B (géants hostiles « Castle Guard ») |
 
-**Sauvegardes existantes.** Le moteur déduit l'état d'un enfant de celui de son parent au chargement de la cellule, pour
-les références que la sauvegarde n'a jamais activées ni désactivées elle-même. Si l'une d'elles est toujours là après la
-mort du Comte : `prid xx271D54` puis `disable`.
+2. Le parent ne tient pas pour de bon. Dans des sauvegardes faites en entrant dans la grande salle après quelques jours
+   d'absence, 9 de ses ennemis étaient de nouveau actifs alors que leur parent dit toujours le contraire :
+   2391A1, 239416, 252BD9, 2B8510, 2B8511, 2E62E2, 2F061B, 2F061D, 2B8506. Ils sont de nouveau désactivés une fois le
+   joueur parti. Rien ne les distingue dans leurs records : n'importe quel autre peut donc revenir de la même façon.
+3. Les 53 ennemis autour du château en Transylvanie n'ont aucun parent : squelettes, ennemis des ponts, guerriers déchus,
+   loups-garous, poissons carnassiers.
 
-**Test.** Après la mort du Comte, visitez les deux tours et la grotte aux araignées : ni squelette ni momie dans les
-tours, ni géant dans la grotte ; les araignées sont toujours là.
+**Modification.**
+
+- ESP `orphan-hostiles` : les cinq références reçoivent le même parent d'activation que leurs semblables.
+- ESP `lingering-enemies` et script `DCF_CastleEnemy` : chacun des 143 ennemis vérifie, dès qu'il est chargé, s'il devrait
+  être parti. Si oui, il cesse le combat et part dans une cellule fermée de l'auteur. Il n'est pas tué : aucun script de
+  mort ni aucune étape de quête ne se déclenche. Avant la mort du Comte, le script ne fait rien.
+- ESP `lingering-enemies` et script `DCF_Transylvania` : les 53 ennemis de la Transylvanie partagent un nouveau parent
+  d'activation, `DCF_TransylvaniaEnemiesMarker`, désactivé une fois le Comte mort.
+- La liste fait partie du build : il échoue si un acteur du plugin n'est ni un ennemi connu, ni gardé pour une raison
+  écrite (résidents, familiers, gardes, Leo, le Comte, les araignées de la grotte).
+
+**Les ennemis de la Transylvanie : une option.** Le mod d'origine les garde après la quête. Pour les retrouver, utilisez
+*Keep the enemies of Transylvania* dans le menu SkyUI (MCM), ou `set DCF_TransylvaniaEnemiesStay to 1` dans la console,
+puis sauvegardez et rechargez. Le choix peut changer à tout moment.
+
+**Conservé.** Les araignées de la grotte : l'auteur décrit celle-ci comme une armada d'araignées à combattre et à récolter
+après la quête.
+
+**Sauvegardes existantes.** Le moment de l'installation ne compte pas : l'état est recalculé à chaque chargement, à chaque
+entrée ou sortie du château, et par chaque ennemi quand il est chargé.
+
+**Avec [Transylvania Start](https://www.nexusmods.com/skyrimspecialedition/mods/205248).** Compatible, dans n'importe quel
+ordre de chargement. Cet add-on apporte ses propres copies des 19 ennemis extérieurs, avec la même vérification.
+
+**Test.** Sur une sauvegarde où le Comte est mort :
+1. Passez 31 jours loin du château (`set timescale to 10000` un instant, ou *attendre*), puis traversez la grande salle,
+   l'armurerie, la galerie et les cinq tours : aucun ennemi, et personne ne se bat.
+2. Visitez la grotte aux araignées : aucun géant, les araignées sont toujours là.
+3. En Transylvanie, faites le tour du château : ni squelette, ni loup-garou, ni ennemi des ponts. Activez *Keep the enemies
+   of Transylvania* : ils sont de retour. Désactivez : ils sont partis.
+4. Sur une sauvegarde où le Comte est vivant, chaque ennemi est à son poste.
 
 ---
 
@@ -516,5 +546,5 @@ console, puis sauvegardez et rechargez.
 
 - Pas de zone de rencontre « ne se réinitialise jamais » : les marchands se réapprovisionnent et la grotte aux
   araignées se remplit de nouveau, comme prévu.
-- Les ennemis de la Transylvanie : l'auteur les garde volontairement.
+- Les araignées de la grotte : l'auteur les garde volontairement, pour les combattre et les récolter après la quête.
 - Le `PotentialFollowerFaction` de Leo : aucune réplique de recrutement étrangère n'a été trouvée pour lui.
