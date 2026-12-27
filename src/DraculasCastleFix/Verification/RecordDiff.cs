@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using Noggog.StructuredStrings;
@@ -11,7 +12,7 @@ internal sealed record FieldChange(string Field, IReadOnlyList<string> Before, I
 /// Field-level diff of two versions of a record, on Mutagen's structured print: every line indented once is a
 /// top-level field, the lines below it its content. Generic over record types, and readable in reports.
 /// </summary>
-internal static class RecordDiff
+internal static partial class RecordDiff
 {
     private const string TopLevelIndent = "    ";
 
@@ -50,14 +51,25 @@ internal static class RecordDiff
         return changes;
     }
 
+    /// <summary>
+    /// The children of a container are compared one by one, not through it: printing them takes gigabytes for a worldspace.
+    /// </summary>
+    private static IMajorRecordGetter WithoutChildren(IMajorRecordGetter record) => record switch
+    {
+        ICellGetter cell => cell.DeepCopy(new Cell.TranslationMask(true) { Persistent = false, Temporary = false, NavigationMeshes = false, Landscape = false }),
+        IWorldspaceGetter world => world.DeepCopy(new Worldspace.TranslationMask(true) { TopCell = false, SubCells = false }),
+        IDialogTopicGetter topic => topic.DeepCopy(new DialogTopic.TranslationMask(true) { Responses = false }),
+        _ => record,
+    };
+
     private static Dictionary<string, IReadOnlyList<string>> Fields(IMajorRecordGetter record)
     {
         var builder = new StructuredStringBuilder();
-        ((IPrintable)record).Print(builder);
+        ((IPrintable)WithoutChildren(record)).Print(builder);
         var fields = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
         string? current = null;
         var content = new List<string>();
-        foreach (var line in builder.GetString().Split(Environment.NewLine.ToCharArray(), StringSplitOptions.RemoveEmptyEntries))
+        foreach (var line in NegativeZero().Replace(builder.GetString(), "0").Split(Environment.NewLine.ToCharArray(), StringSplitOptions.RemoveEmptyEntries))
         {
             // Lists print their brackets at the indentation of their field name: they belong to that field.
             var isTopLevel = line.StartsWith(TopLevelIndent, StringComparison.Ordinal)
@@ -95,4 +107,8 @@ internal static class RecordDiff
         var paren = name.IndexOf(" (", StringComparison.Ordinal);
         return paren >= 0 ? name[..paren] : name;
     }
+
+    /// <summary>Mutagen writes -0 back as 0: same value.</summary>
+    [GeneratedRegex(@"(?<![\w.])-0(?![\d.])")]
+    private static partial Regex NegativeZero();
 }
