@@ -10,6 +10,7 @@ internal static class FixCatalog
     public static IReadOnlyList<IFix> All { get; } =
     [
         new OrphanHostilesFix(),
+        new LingeringEnemiesFix(),
         new ResidentAlliesFix(),
         new BoneGuardSummonFix(),
         new FamiliarRecruitFix(),

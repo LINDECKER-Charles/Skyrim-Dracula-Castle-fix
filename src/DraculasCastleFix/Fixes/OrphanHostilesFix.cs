@@ -11,7 +11,7 @@ namespace DraculasCastleFix.Fixes;
 /// </summary>
 internal sealed class OrphanHostilesFix : IFix
 {
-    private static readonly FormKey[] Orphans =
+    public static IReadOnlyList<FormKey> Orphans { get; } =
     [
         Forms.Tower5Skeleton,
         Forms.Tower5Mummy,

@@ -7,8 +7,11 @@ internal static class Forms
 {
     private static readonly ModKey Dracula = new("DraculasCastle", ModType.Plugin);
     private static readonly ModKey Skyrim = new("Skyrim", ModType.Master);
+    private static readonly ModKey DragonbornMaster = new("Dragonborn", ModType.Master);
 
-    private static FormKey D(uint id) => new(Dracula, id);
+    public static FormKey D(uint id) => new(Dracula, id);
+
+    public static FormKey Dragonborn(uint id) => new(DragonbornMaster, id);
 
     private static FormKey S(uint id) => new(Skyrim, id);
 
@@ -52,6 +55,10 @@ internal static class Forms
     public static readonly FormKey Tower3Mummy = D(0x06B9E6);
     public static readonly FormKey SpiderCaveGuardGiant1 = D(0x18858A);
     public static readonly FormKey SpiderCaveGuardGiant2 = D(0x18858B);
+
+    // Holding cell of the actors that wait for their scene
+    public const string HoldingCellEditorId = "aaaSpookHolding";
+    public static readonly FormKey FinalBossRef = D(0x1F2DED);
 
     // Residents, familiars, guards
     public static readonly FormKey CastleWorkerFaction = D(0x299D44);
