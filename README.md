@@ -25,9 +25,11 @@ Download it from [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mod
 - Every fix is documented, with its cause, its evidence and its in-game test: see [docs/FIXES.md](docs/FIXES.md).
 - Works on a save in progress: a maintenance quest repairs the state the original scripts leaked, on every load.
 - No SKSE needed. With SkyUI, the *Dracula's Castle Fix* menu (MCM) has options to lock the front door again, to move
-  Leo's finished quest to the completed ones and to turn its "Track Leo" objective off.
+  Leo's finished quest to the completed ones, to turn its "Track Leo" objective off and to keep the enemies of Transylvania
+  after the Count's death.
 - Works with or without Nether's Follower Framework (NFF).
   It is detected softly at runtime: there is no master on it.
+- Works with or without [Transylvania Start](https://www.nexusmods.com/skyrimspecialedition/mods/205248), in any order.
 - USSEP compatible: no vanilla faction or record is changed.
 - ESL-flagged plugin with a 1.70 header: Skyrim SE 1.5.97, 1.6.x / AE and 1.7.x. Its new records sit in the
   `0x800`-`0xFFF` range every runtime reads.
@@ -49,7 +51,8 @@ that the data alone does not establish.
 - [Castle guards cannot wait and never go home](docs/FIXES.md#4-castle-guards-cannot-wait-and-never-go-home): a dialogue
   condition tests the wrong race, and the guards' own script never ran. Confirmed.
 - [Enemies keep coming back in the player home](docs/FIXES.md#5-enemies-keep-coming-back-in-the-player-home): five
-  hostile references missed the Count's-death enable parent. Confirmed.
+  hostile references missed the Count's-death enable parent, the game turns others back on after a few days, and those of
+  Transylvania never left. Confirmed.
 - [Followers fight the castle residents](docs/FIXES.md#6-followers-fight-the-castle-residents): factions, Norman and the
   Bone Guard summon. **Partly a hypothesis**: the individual causes are confirmed, but the data alone does not
   establish that together they are what was seen.
@@ -97,7 +100,8 @@ The patch can be added mid-game. On every load, a maintenance quest:
 - purges the leaked castle music once you are outside the castle;
 - clears stale familiar teammate flags and removes familiars from foreign recruit factions;
 - disables the stray copies of the castle guards left in the author's test cell;
-- catches up Leo's quest when you already carry Ichigato's badge.
+- catches up Leo's quest when you already carry Ichigato's badge;
+- sends the enemies away from a finished castle, inside and in Transylvania, whenever the patch was installed.
 
 ### Repairing the skeleton dog Scourge
 
@@ -119,7 +123,8 @@ Plugins tab, *Mod Index* column).
 `2B85C2` is his base NPC, the "neighbouring reference" that `help scourge` prints and that `prid` refuses. There is
 exactly one Scourge in the game, `2B85C3`: see [FIXES.md section 10](docs/FIXES.md#10-two-references-for-the-skeleton-dog).
 
-If an enemy is still in the castle after the Count's death: `prid xx<ref>`, then `disable`. The references are listed in
+If an enemy still attacks after the Count's death, outside the spider cave: open the console, click on it and report the ID
+shown at the top. What should be gone is listed in
 [FIXES.md section 5](docs/FIXES.md#5-enemies-keep-coming-back-in-the-player-home).
 
 ## Testing
@@ -143,7 +148,7 @@ bEnableLogging=1
 ## Limitations
 
 - No "never resets" encounter zone: vendors restock and the spider cave refills, as designed.
-- Transylvania's enemies are untouched: the author keeps them on purpose.
+- The spiders of the spider cave stay after the quest: the author keeps them on purpose.
 - Leo's `PotentialFollowerFaction` is unchanged: no foreign recruit line was found for him.
 - The castle music has priority over the combat music: short vanilla cues (discovery, reward) triggered inside the castle
   may play once you leave it.

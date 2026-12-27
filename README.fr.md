@@ -27,9 +27,12 @@ Téléchargez-le sur [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition
 - Fonctionne sur une sauvegarde en cours : une quête de maintenance répare à chaque chargement l'état que les scripts
   d'origine ont laissé.
 - SKSE inutile. Avec SkyUI, le menu *Dracula's Castle Fix* (MCM) a des options pour reverrouiller la porte d'entrée,
-  passer la quête finie de Leo dans les quêtes terminées et couper son objectif « Track Leo ».
+  passer la quête finie de Leo dans les quêtes terminées, couper son objectif « Track Leo » et garder les ennemis de la
+  Transylvanie après la mort du Comte.
 - Fonctionne avec ou sans Nether's Follower Framework (NFF). Il est détecté en douceur à l'exécution : aucun master
   dessus.
+- Fonctionne avec ou sans [Transylvania Start](https://www.nexusmods.com/skyrimspecialedition/mods/205248), dans
+  n'importe quel ordre.
 - Compatible USSEP : aucune faction ni aucun record vanilla n'est modifié.
 - Plugin ESL avec un en-tête 1.70 : Skyrim SE 1.5.97, 1.6.x / AE et 1.7.x. Ses nouveaux records sont dans la plage
   `0x800`-`0xFFF`, lue par toutes les versions du jeu.
@@ -51,7 +54,8 @@ contributeur plausible que les données seules n'établissent pas.
 - [Les gardes du château ne peuvent pas attendre et ne rentrent jamais](docs/FIXES.fr.md#4-les-gardes-du-château-ne-peuvent-pas-attendre-et-ne-rentrent-jamais) :
   une condition de dialogue teste la mauvaise race, et le script propre aux gardes ne tournait jamais. Confirmé.
 - [Les ennemis reviennent dans la demeure du joueur](docs/FIXES.fr.md#5-les-ennemis-reviennent-dans-la-demeure-du-joueur) :
-  cinq références hostiles n'avaient pas le parent d'activation lié à la mort du Comte. Confirmé.
+  cinq références hostiles n'avaient pas le parent d'activation lié à la mort du Comte, le jeu en réactive d'autres après
+  quelques jours, et ceux de la Transylvanie ne partaient jamais. Confirmé.
 - [Les compagnons se battent contre les résidents du château](docs/FIXES.fr.md#6-les-compagnons-se-battent-contre-les-résidents-du-château) :
   factions, Norman et invocation du Bone Guard. **En partie une hypothèse** : les causes prises une à une sont
   confirmées, mais les données seules n'établissent pas qu'elles expliquent ensemble ce qui a été vu.
@@ -103,7 +107,9 @@ Le patch peut être ajouté en cours de partie. À chaque chargement, une quête
 - purge la musique du château restée sur la pile, une fois que vous êtes hors du château ;
 - efface les drapeaux de compagnon périmés des familiers et les retire des factions de recrutement étrangères ;
 - désactive les copies des gardes du château oubliées dans la cellule de test de l'auteur ;
-- rattrape la quête de Leo quand vous portez déjà le badge d'Ichigato.
+- rattrape la quête de Leo quand vous portez déjà le badge d'Ichigato ;
+- fait partir les ennemis d'un château terminé, à l'intérieur comme en Transylvanie, quel que soit le moment de
+  l'installation.
 
 ### Réparer Scourge, le chien squelette
 
@@ -125,8 +131,9 @@ Pour une sauvegarde où Scourge était bloqué, ou désactivé depuis la console
 `2B85C2` est son NPC de base, la « référence voisine » qu'affiche `help scourge` et que `prid` refuse. Il n'y a qu'un
 seul Scourge dans le jeu, `2B85C3` : voir la [section 10 de FIXES.fr.md](docs/FIXES.fr.md#10-les-deux-références-du-chien-squelette).
 
-Si un ennemi reste dans le château après la mort du Comte : `prid xx<ref>`, puis `disable`. Les références sont listées
-dans la [section 5 de FIXES.fr.md](docs/FIXES.fr.md#5-les-ennemis-reviennent-dans-la-demeure-du-joueur).
+Si un ennemi attaque encore après la mort du Comte, hors de la grotte aux araignées : ouvrez la console, cliquez dessus et
+signalez l'ID affiché en haut. Ce qui doit être parti est listé dans la
+[section 5 de FIXES.fr.md](docs/FIXES.fr.md#5-les-ennemis-reviennent-dans-la-demeure-du-joueur).
 
 ## Tests
 
@@ -151,7 +158,7 @@ bEnableLogging=1
 
 - Pas de zone de rencontre « ne se réinitialise jamais » : les marchands se réapprovisionnent et la grotte aux
   araignées se repeuple, comme voulu.
-- Les ennemis de la Transylvanie ne sont pas touchés : l'auteur les garde volontairement.
+- Les araignées de la grotte restent après la quête : l'auteur les garde volontairement.
 - Le `PotentialFollowerFaction` de Leo est inchangé : aucune réplique de recrutement étrangère trouvée pour lui.
 - La musique du château passe avant celle des combats : les courts jingles du jeu (découverte, récompense) déclenchés dans
   le château peuvent jouer à la sortie.
