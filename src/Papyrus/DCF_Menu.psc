@@ -13,6 +13,7 @@ EndEvent
 Event OnPageReset(String asPage)
 	SetCursorFillMode(TOP_TO_BOTTOM)
 	AddToggleOptionST("FrontDoor", "Lock the front door", IsFrontDoorLocked())
+	AddToggleOptionST("TransylvaniaEnemies", "Keep the enemies of Transylvania", DCF_Transylvania.DoEnemiesStay())
 	DCF_LeoJournal journal = GetLeoJournal()
 	If journal
 		Bool over = journal.IsStoryOver()
@@ -60,6 +61,25 @@ State FrontDoor
 
 	Event OnHighlightST()
 		SetInfoText("Off (default): the front door of the castle is unlocked.\nOn: it is locked, as in the original mod. No key is needed: pull the chain to the right of the door.")
+	EndEvent
+EndState
+
+Function SetTransylvaniaEnemiesStay(Bool abStay)
+	DCF_Transylvania.SetEnemiesStay(abStay)
+	SetToggleOptionValueST(abStay)
+EndFunction
+
+State TransylvaniaEnemies
+	Event OnSelectST()
+		SetTransylvaniaEnemiesStay(!DCF_Transylvania.DoEnemiesStay())
+	EndEvent
+
+	Event OnDefaultST()
+		SetTransylvaniaEnemiesStay(False)
+	EndEvent
+
+	Event OnHighlightST()
+		SetInfoText("Off (default): once the Count is dead, the enemies around the castle in Transylvania leave, like those inside it.\nOn: they stay, as in the original mod.")
 	EndEvent
 EndState
 
