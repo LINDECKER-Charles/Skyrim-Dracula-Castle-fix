@@ -24,7 +24,8 @@ recompilés, livrés comme un dossier de mod MO2.
 dotnet run --project src/DraculasCastleFix -- env      # environnement détecté
 dotnet run --project src/DraculasCastleFix -- stage    # copie du plugin d'origine + sources vanilla dans work/
 dotnet run --project src/DraculasCastleFix -- build    # patch ESP + scripts compilés dans dist/
-dotnet run --project src/DraculasCastleFix -- verify   # contrôles du plugin généré
+dotnet run --project src/DraculasCastleFix -- verify   # contrôles des plugins générés
+dotnet run --project src/DraculasCastleFix -- compatibility  # plugins optionnels seuls : génération et contrôles
 dotnet run --project src/DraculasCastleFix -- deploy   # copie dans le dossier mods de MO2 (non activé)
 dotnet test
 ```
@@ -36,6 +37,7 @@ Carte `chemin → scope` (Conventional Commits en français).
 | Chemin | Scope |
 |---|---|
 | `src/DraculasCastleFix/Fixes/` | `fix(correctifs)` / `feat(correctifs)` |
+| `src/DraculasCastleFix/Compatibility/`, `Navmesh/` | `(compat)` |
 | `src/Papyrus/` | `(scripts)` |
 | `src/DraculasCastleFix/Patching/`, `Verification/` | `(patch)` / `(verify)` |
 | `src/DraculasCastleFix/Mo2/`, `Game/`, `Setup/`, `Cli/`, `Deployment/`, `Packaging/` | `(env)` / `(deploy)` / `(package)` |
