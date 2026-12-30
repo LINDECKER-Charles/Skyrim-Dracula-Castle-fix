@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using DraculasCastleFix.Compatibility;
 using DraculasCastleFix.Packaging;
 
 namespace DraculasCastleFix.Tests;
@@ -18,6 +19,11 @@ public class PackagingTests
         {
             temp.File("pex-b", dist, "Scripts", "B.pex");
             temp.File("pex-a", dist, "Scripts", "A.pex");
+        }
+
+        foreach (var patch in CompatibilityCatalog.All)
+        {
+            temp.File($"optional {patch.Name}", "repo", "dist", "Compatibility", patch.Name, patch.Key.FileName);
         }
 
         temp.File("banner", "repo", "docs", "images", "banner.jpg");
@@ -46,6 +52,8 @@ public class PackagingTests
         Assert.Equal(
             [
                 Workspace.PatchFileName, "Scripts/A.pex", "Scripts/B.pex", "Scripts/Source/A.psc",
+                "compatibility/Enhanced Solitude/DraculasCastleFix_EnhancedSolitude.esp",
+                "compatibility/Enhanced Solitude Docks/DraculasCastleFix_EnhancedSolitudeDocks.esp",
                 FomodInstaller.InfoPath, FomodInstaller.ModuleConfigPath, FomodInstaller.BannerPath,
             ],
             zip.Entries.Select(e => e.FullName));
@@ -103,6 +111,19 @@ public class PackagingTests
         var ex = Assert.Throws<PatcherException>(() => ReleasePackager.Package(workspace, "1.0.0"));
 
         Assert.Contains("Scripts/SKI_ConfigBase.pex", ex.Message);
+    }
+
+    [Fact]
+    public void Package_fails_without_an_optional_plugin_the_installer_offers()
+    {
+        using var temp = new TempDirectory();
+        var workspace = Repo(temp);
+        File.Delete(CompatibilityCatalog.EnhancedSolitudeDocks.OutputPath(workspace));
+
+        var ex = Assert.Throws<PatcherException>(() => ReleasePackager.Package(workspace, "1.0.0"));
+
+        Assert.Contains("dist/Compatibility/Enhanced Solitude Docks/DraculasCastleFix_EnhancedSolitudeDocks.esp", ex.Message);
+        Assert.False(Directory.Exists(workspace.ArtifactsDirectory));
     }
 
     [Fact]

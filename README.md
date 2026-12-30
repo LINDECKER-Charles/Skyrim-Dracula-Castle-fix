@@ -30,7 +30,10 @@ Download it from [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mod
 - Works with or without Nether's Follower Framework (NFF).
   It is detected softly at runtime: there is no master on it.
 - Works with or without [Transylvania Start](https://www.nexusmods.com/skyrimspecialedition/mods/205248), in any order.
-- USSEP compatible: no vanilla faction or record is changed.
+- Works with [Enhanced Solitude SSE](https://www.nexusmods.com/skyrimspecialedition/mods/27816) and
+  [Enhanced Solitude Docks](https://www.nexusmods.com/skyrimspecialedition/mods/28349), through an optional plugin of the
+  installer: the shore of Solitude is theirs again once the castle has moved.
+- USSEP compatible: the main plugin changes no vanilla faction or record.
 - ESL-flagged plugin with a 1.70 header: Skyrim SE 1.5.97, 1.6.x / AE and 1.7.x. Its new records sit in the
   `0x800`-`0xFFF` range every runtime reads.
 
@@ -77,6 +80,11 @@ that the data alone does not establish.
 - [Leo's quest never leaves the active quests](docs/FIXES.md#16-leos-quest-never-leaves-the-active-quests): nothing ever
   completes it. Two options do it, or only hide its objective. Confirmed.
 
+**Enhanced Solitude**
+
+- **The castle and Enhanced Solitude share a shore.** The castle leaves for Transylvania, its changes to the paths of the
+  NPCs do not, and the Docks build a farm on its site. An optional plugin gives each its turn. Confirmed.
+
 ## Installation
 
 1. Install the archive as a new mod.
@@ -86,8 +94,11 @@ that the data alone does not establish.
    worldspace itself (water, landscape): it carries that record and the four cells of the castle's shore near Solitude,
    unchanged from `DraculasCastle.esp`.
 
-MO2 and Vortex open a small installer with the banner of the mod and a single *Thanks* option, ticked and locked: there is
-nothing to choose, just confirm.
+MO2 and Vortex open a small installer. Its second page offers an optional plugin for Enhanced Solitude SSE and one for
+Enhanced Solitude Docks, already selected when the mod is active. Leave *None* if you use neither: the game does not
+start when the mod is missing. Load the optional plugin right after the last of `DraculasCastle.esp` and that mod,
+before the mods that change the water, the terrain or the Tamriel worldspace itself. If you add one of these mods later,
+install the archive again.
 
 With Vortex, the fix must overwrite Dracula's Castle's scripts: add a "load after" rule on Dracula's Castle.
 
@@ -148,6 +159,8 @@ bEnableLogging=1
 
 ## Limitations
 
+- Enhanced Solitude Docks: while the castle is at Solitude, the house that a quest of that mod repairs stands partly in the
+  northern tower.
 - No "never resets" encounter zone: vendors restock and the spider cave refills, as designed.
 - The spiders of the spider cave stay after the quest: the author keeps them on purpose.
 - Leo's `PotentialFollowerFaction` is unchanged: no foreign recruit line was found for him.
@@ -173,7 +186,8 @@ Kit's Papyrus compiler plus `Data\Scripts.zip` for the Papyrus sources.
 dotnet run --project src/DraculasCastleFix -- env      # detected environment
 dotnet run --project src/DraculasCastleFix -- stage    # copy the original plugin and the vanilla sources into work/
 dotnet run --project src/DraculasCastleFix -- build    # patch ESP and compiled scripts into dist/
-dotnet run --project src/DraculasCastleFix -- verify   # checks on the generated plugin
+dotnet run --project src/DraculasCastleFix -- verify   # checks on the generated plugins
+dotnet run --project src/DraculasCastleFix -- compatibility  # optional plugins only: generation and checks
 dotnet run --project src/DraculasCastleFix -- deploy   # copy into the MO2 mods folder (not enabled)
 dotnet run --project src/DraculasCastleFix -- package  # DraculasCastleFix-<version>.zip and SHA256SUMS.txt
 dotnet run --project src/DraculasCastleFix -- version  # print the patch version
@@ -181,7 +195,8 @@ dotnet test
 ```
 
 `verify` checks the ESL flag, the header version, the masters, the ESL FormID range of new records, the absence of ITM
-records, that each override changes only the fields its fix declares, and reports the MO2 load order.
+records, that each override changes only the fields its fix declares, that the optional plugins break no navmesh link, and
+reports the MO2 load order. The optional plugins need the mod they are made for, in MO2 or in `work/compatibility/`.
 
 `deploy` copies to the MO2 mods folder without enabling anything. Outside the repository the patcher only reads, with
 that one exception.
@@ -194,6 +209,7 @@ To check a download, see [SECURITY.md](SECURITY.md#verify-a-release).
 | `src/Papyrus/` | sources of the shipped scripts |
 | `tests/DraculasCastleFix.Tests/` | unit tests, on synthetic plugins (no game data needed) |
 | `dist/Dracula's Castle Fix/` | the mod folder: `DraculasCastleFix.esp`, `Scripts/*.pex`, `Scripts/Source/` |
+| `dist/Compatibility/` | the optional plugins the installer offers, one folder each |
 | `docs/FIXES.md` | every fix: cause, evidence, change, status and in-game test |
 | `release/` | release notes script, Nexus Mods page checks and publisher |
 | `.github/` | CI, CodeQL, issue and pull request templates, [contributing guide](.github/CONTRIBUTING.md), [changelog](.github/CHANGELOG.md) |

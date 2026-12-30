@@ -21,6 +21,9 @@ internal interface IFix
     /// </summary>
     IReadOnlyList<ExpectedChange> Expected { get; }
 
+    /// <summary>For a fix whose records follow from a rule on the masters; the others declare them in <see cref="Expected"/>.</summary>
+    IReadOnlyList<ExpectedChange> ExpectedFrom(PatchContext context) => Expected;
+
     void Apply(PatchContext context);
 }
 

@@ -16,6 +16,9 @@ internal sealed record Workspace(string RepoRoot)
 
     public string OriginalPluginPath => Path.Combine(OriginalDirectory, OriginalPluginName);
 
+    /// <summary>Copies of the plugins of the mods the optional plugins are made for. One that MO2 does not have can be put there by hand.</summary>
+    public string CompatibilityInputsDirectory => Path.Combine(WorkDirectory, "compatibility");
+
     public string BuildDirectory => Path.Combine(WorkDirectory, "build");
 
     public string PapyrusWorkDirectory => Path.Combine(WorkDirectory, "papyrus");
@@ -32,6 +35,9 @@ internal sealed record Workspace(string RepoRoot)
     public string DistDirectory => Path.Combine(RepoRoot, "dist", ModName);
 
     public string PatchPath => Path.Combine(DistDirectory, PatchFileName);
+
+    /// <summary>Built optional plugins, one folder each: options of the installer, never deployed with the mod folder.</summary>
+    public string CompatibilityDirectory => Path.Combine(RepoRoot, "dist", "Compatibility");
 
     public string ScriptsDirectory => Path.Combine(DistDirectory, "Scripts");
 

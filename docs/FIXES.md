@@ -31,6 +31,7 @@ reference start with `prid xx<ref>`.
 | [14](#14-the-statue-of-nocturnal-goes-through-the-ceiling-with-daedric-shrines) | The statue of Nocturnal goes through the ceiling with Daedric Shrines | ESP + script | Confirmed |
 | [15](#15-residents-lean-inside-the-wall) | Residents lean inside the wall | ESP | Confirmed |
 | [16](#16-leos-quest-never-leaves-the-active-quests) | Leo's quest never leaves the active quests | ESP + scripts | Confirmed |
+| [17](#17-enhanced-solitude-on-the-site-of-the-castle) | Enhanced Solitude on the site of the castle | optional ESPs | Confirmed |
 
 The maintenance quest `DCF_MaintenanceQuest` (new record, start-game enabled) repairs on every game load the state the
 original scripts leaked into existing saves. It is described under the fixes it completes.
@@ -515,6 +516,59 @@ reload.
    *Miscellaneous*, and once ticked in the journal, its marker leads to Leo, following or dismissed.
 4. Recruit Leo, tell him to wait, to follow, then dismiss him: he obeys, and "Find Leo's Friend" does not come back.
 5. Turn *Track Leo* off, save and reload: nothing about Leo is left in the active quests or under *Miscellaneous*.
+
+---
+
+## 17. Enhanced Solitude on the site of the castle
+
+**Symptom.** With [Enhanced Solitude SSE](https://www.nexusmods.com/skyrimspecialedition/mods/27816) or [Enhanced Solitude Docks](https://www.nexusmods.com/skyrimspecialedition/mods/28349), NPCs stop or take odd ways around the
+shore opposite the docks. With the Docks, a farm and a shanty town stand inside the castle. Moving the castle to
+Transylvania does not repair the shore.
+
+**Cause (confirmed).**
+- The castle at Solitude follows a marker [4FE88B]: its objects disappear when it moves. The ground (LAND) and the paths
+  of the NPCs (navmesh) cannot: they are the same whatever the marker says.
+- `DraculasCastle.esp` overrides 18 navmeshes of the game around Solitude, one of them, the shore [0C48BA], as deleted,
+  and lays its own ones instead. The two other mods change some of the same navmeshes. The last plugin loaded wins each
+  of them, and its neighbours then lead to triangles that are not there: 6 broken links more with Enhanced Solitude, and
+  151 more with the Docks, or 38 when the Docks load last.
+- The Docks build on the very site of the castle.
+
+**Changes (two optional plugins, one for each mod).**
+- The 18 navmeshes are those the game has without the castle, with the changes of the other mod. The ones the castle laid
+  on the ground are out of the way. The navmesh of its bridge keeps the deck and the stairs, joined to the shore at their
+  foot. No link is broken any more, besides those that exist without Dracula's Castle.
+- 20 navmesh cuts (`DCF_SiteNavcut01` to `20`) follow the castle: while it is at Solitude, they close the ground it stands
+  on. The houses of Hearthfire close theirs the same way. A last one does the opposite: it closes the stairs of the bridge
+  once the castle is away.
+- Docks: 380 objects, residents and animals of the site are away while the castle stands there, and come back when it
+  moves. The ground is the one of the Docks, with the few heights the castle needs. The guards of Solitude keep the
+  allies both mods give them.
+
+**Which one.** The installer selects the right one when the mod is active. *Enhanced Solitude Docks* also covers *Enhanced Solitude*: never use both.
+Load it right after the last of `DraculasCastle.esp` and the other mod, before the mods that change the water, the terrain or
+the Tamriel worldspace itself: it carries the records of that worldspace and of up to 15 of its cells, taken from
+`DraculasCastle.esp`. The two plugins are made from Enhanced Solitude 2.8b, which 3.1 does not differ from around the castle,
+and from Docks 3.6.0.
+
+**With [Transylvania Start](https://www.nexusmods.com/skyrimspecialedition/mods/205248).** Compatible: the castle never
+stands at Solitude, so the site belongs to Enhanced Solitude from the start. The patrols of that add-on and the place where
+it brings you back are on the repaired shore.
+
+**Kept.**
+- The ground does not follow the castle: in front of it and at the foot of its stairs, it stays up to 136 units lower than
+  in the game.
+- The house that a quest of the Docks repairs appears with that quest. While the castle is at Solitude, part of it stands
+  in the northern tower.
+- `DraculasCastle.esp` already undoes the changes of USSEP to 4 of the 18 navmeshes. The plugin for Enhanced Solitude,
+  which does not require USSEP, does not bring them back; the one for the Docks does.
+
+**Test.** On a separate save, `prid xx4FE88B` then `disable` sends the castle of Solitude away, and `enable` brings it back.
+1. Castle at Solitude, with a follower: walk around the castle, then up to the front door. Nobody walks into the walls, and
+   the follower comes up the stairs. With the Docks, there is no farm nor shanty town.
+2. Castle away: cross its site with the follower, who follows everywhere. With the Docks, the farm, the shanty town and
+   their residents are there.
+3. Fast travel elsewhere and come back in both cases: nothing changes.
 
 ---
 

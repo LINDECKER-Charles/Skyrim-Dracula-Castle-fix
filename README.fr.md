@@ -33,7 +33,10 @@ Téléchargez-le sur [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition
   dessus.
 - Fonctionne avec ou sans [Transylvania Start](https://www.nexusmods.com/skyrimspecialedition/mods/205248), dans
   n'importe quel ordre.
-- Compatible USSEP : aucune faction ni aucun record vanilla n'est modifié.
+- Fonctionne avec [Enhanced Solitude SSE](https://www.nexusmods.com/skyrimspecialedition/mods/27816) et
+  [Enhanced Solitude Docks](https://www.nexusmods.com/skyrimspecialedition/mods/28349), grâce à un plugin optionnel de
+  l'installeur : la rive de Solitude leur revient une fois le château déplacé.
+- Compatible USSEP : le plugin principal ne modifie aucune faction ni aucun record vanilla.
 - Plugin ESL avec un en-tête 1.70 : Skyrim SE 1.5.97, 1.6.x / AE et 1.7.x. Ses nouveaux records sont dans la plage
   `0x800`-`0xFFF`, lue par toutes les versions du jeu.
 
@@ -83,6 +86,11 @@ contributeur plausible que les données seules n'établissent pas.
 - [La quête de Leo ne quitte jamais les quêtes actives](docs/FIXES.fr.md#16-la-quête-de-leo-ne-quitte-jamais-les-quêtes-actives) :
   rien ne la termine. Deux options le font, ou coupent seulement son objectif. Confirmé.
 
+**Enhanced Solitude**
+
+- **Le château et Enhanced Solitude partagent une rive.** Le château part en Transylvanie, ses changements aux chemins des
+  PNJ restent, et les Docks construisent une ferme sur son site. Un plugin optionnel donne sa place à chacun. Confirmé.
+
 ## Installation
 
 1. Installez l'archive comme un nouveau mod.
@@ -92,8 +100,11 @@ contributeur plausible que les données seules n'établissent pas.
    de Tamriel lui-même (eau, terrain) : il embarque ce record et les quatre cellules de la rive du château près de Solitude,
    sans les modifier.
 
-MO2 et Vortex ouvrent un petit installeur avec la bannière du mod et une seule option *Thanks*, cochée et verrouillée :
-rien à choisir, il suffit de valider.
+MO2 et Vortex ouvrent un petit installeur. Sa seconde page propose un plugin optionnel pour Enhanced Solitude SSE et un
+pour Enhanced Solitude Docks, déjà sélectionné quand le mod est actif. Laissez *None* si vous n'utilisez ni l'un ni
+l'autre : le jeu ne démarre pas si le mod manque. Chargez le plugin optionnel juste après le dernier des deux,
+`DraculasCastle.esp` ou ce mod, et avant les mods qui modifient l'eau, le terrain ou le monde de Tamriel lui-même. Si
+vous ajoutez l'un de ces mods plus tard, réinstallez l'archive.
 
 Avec Vortex, le correctif doit écraser les scripts de Dracula's Castle : ajoutez une règle « charger après » sur
 Dracula's Castle.
@@ -157,6 +168,8 @@ bEnableLogging=1
 
 ## Limites
 
+- Enhanced Solitude Docks : tant que le château est à Solitude, la maison que répare une quête de ce mod se trouve en partie
+  dans la tour nord.
 - Pas de zone de rencontre « ne se réinitialise jamais » : les marchands se réapprovisionnent et la grotte aux
   araignées se repeuple, comme voulu.
 - Les araignées de la grotte restent après la quête : l'auteur les garde volontairement.
@@ -183,7 +196,8 @@ Papyrus du Creation Kit plus `Data\Scripts.zip` pour les sources Papyrus.
 dotnet run --project src/DraculasCastleFix -- env      # environnement détecté
 dotnet run --project src/DraculasCastleFix -- stage    # copie du plugin d'origine et des sources vanilla dans work/
 dotnet run --project src/DraculasCastleFix -- build    # patch ESP et scripts compilés dans dist/
-dotnet run --project src/DraculasCastleFix -- verify   # contrôles du plugin généré
+dotnet run --project src/DraculasCastleFix -- verify   # contrôles des plugins générés
+dotnet run --project src/DraculasCastleFix -- compatibility  # plugins optionnels seuls : génération et contrôles
 dotnet run --project src/DraculasCastleFix -- deploy   # copie dans le dossier mods de MO2 (non activé)
 dotnet run --project src/DraculasCastleFix -- package  # DraculasCastleFix-<version>.zip et SHA256SUMS.txt
 dotnet run --project src/DraculasCastleFix -- version  # affiche la version du patch
@@ -191,8 +205,9 @@ dotnet test
 ```
 
 `verify` contrôle le drapeau ESL, la version d'en-tête, les masters, la plage de FormID ESL des nouveaux records,
-l'absence d'ITM, que chaque override ne modifie que les champs que son correctif déclare, et rapporte l'ordre de
-chargement MO2.
+l'absence d'ITM, que chaque override ne modifie que les champs que son correctif déclare, que les plugins optionnels ne
+cassent aucun lien de navmesh, et rapporte l'ordre de chargement MO2. Les plugins optionnels demandent le mod pour lequel ils
+sont faits, dans MO2 ou dans `work/compatibility/`.
 
 `deploy` copie dans le dossier mods de MO2 sans rien activer. En dehors du dépôt, le patcher ne fait que lire, à cette
 seule exception près.
@@ -205,6 +220,7 @@ Pour vérifier un téléchargement, voir [SECURITY.md](SECURITY.md#verify-a-rele
 | `src/Papyrus/` | sources des scripts livrés |
 | `tests/DraculasCastleFix.Tests/` | tests unitaires, sur des plugins synthétiques (sans données du jeu) |
 | `dist/Dracula's Castle Fix/` | le dossier de mod : `DraculasCastleFix.esp`, `Scripts/*.pex`, `Scripts/Source/` |
+| `dist/Compatibility/` | les plugins optionnels que propose l'installeur, un dossier chacun |
 | `docs/FIXES.fr.md` | chaque correctif : cause, preuve, changement, statut et test en jeu (version anglaise : `docs/FIXES.md`) |
 | `release/` | script des notes de release, contrôles de la page Nexus Mods et publieur |
 | `.github/` | CI, CodeQL, gabarits d'issue et de pull request, [guide de contribution](.github/CONTRIBUTING.md), [changelog](.github/CHANGELOG.md) |

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+
+- Compatibility with Enhanced Solitude SSE (2.8b and 3.1): an optional plugin of the installer repairs the paths of the NPCs where both mods change them.
+- Compatibility with Enhanced Solitude Docks (3.6.0): another optional plugin does the same, joins the grounds of the two mods, and takes the farm and the shanty town away while the castle stands on their site. They come back when the castle moves to Transylvania.
+- With either plugin, NPCs walk again on the shore of Solitude once the castle has left it, and none walks into the castle while it is there. Both work with the add-on Transylvania Start.
+- The installer has a second page, Compatibility patches: none, or the plugin made for one of these two mods. The right one is already selected when the mod is active.
+
 ## 1.4.0
 
 - No enemy attacks in a finished castle any more. The game turned some of them back on in the great hall after a few days away, against the original's own setting: each of the 143 enemies now leaves by itself if it shows up when it should be gone.
