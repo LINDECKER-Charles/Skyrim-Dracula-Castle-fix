@@ -31,6 +31,7 @@ console qui modifient une référence commencent par `prid xx<ref>`.
 | [14](#14-la-statue-de-nocturne-traverse-le-plafond-avec-daedric-shrines) | La statue de Nocturne traverse le plafond avec Daedric Shrines | ESP + script | Confirmé |
 | [15](#15-les-résidentes-sadossent-dans-le-mur) | Les résidentes s'adossent dans le mur | ESP | Confirmé |
 | [16](#16-la-quête-de-leo-ne-quitte-jamais-les-quêtes-actives) | La quête de Leo ne quitte jamais les quêtes actives | ESP + scripts | Confirmé |
+| [17](#17-enhanced-solitude-sur-le-site-du-château) | Enhanced Solitude sur le site du château | ESP optionnels | Confirmé |
 
 La quête de maintenance `DCF_MaintenanceQuest` (nouvel enregistrement, activée au démarrage) répare à chaque chargement
 de partie l'état que les scripts d'origine ont laissé dans les sauvegardes existantes. Elle est décrite avec les
@@ -539,6 +540,59 @@ console, puis sauvegardez et rechargez.
 4. Recrutez Leo, faites-le attendre, suivre, puis renvoyez-le : il obéit, et « Find Leo's Friend » ne revient pas.
 5. Désactivez *Track Leo*, sauvegardez et rechargez : il ne reste rien sur Leo dans les quêtes actives ni dans les
    objectifs divers.
+
+---
+
+## 17. Enhanced Solitude sur le site du château
+
+**Symptôme.** Avec [Enhanced Solitude SSE](https://www.nexusmods.com/skyrimspecialedition/mods/27816) ou [Enhanced Solitude Docks](https://www.nexusmods.com/skyrimspecialedition/mods/28349), les PNJ s'arrêtent ou font des
+détours autour de la rive en face des docks. Avec les Docks, une ferme et un bidonville se trouvent dans le château.
+Déplacer le château en Transylvanie ne répare pas la rive.
+
+**Cause (confirmée).**
+- Le château de Solitude suit un marqueur [4FE88B] : ses objets disparaissent quand il part. Le sol (LAND) et les chemins
+  des PNJ (navmesh) ne le peuvent pas : ils sont les mêmes quel que soit l'état du marqueur.
+- `DraculasCastle.esp` modifie 18 navmeshes du jeu autour de Solitude, dont celui de la rive [0C48BA], qu'il supprime, et
+  pose les siens à la place. Les deux autres mods modifient une partie des mêmes navmeshes. Le dernier plugin chargé gagne
+  chacun d'eux, et ses voisins mènent alors à des triangles absents : 6 liens cassés de plus avec Enhanced Solitude, et
+  151 de plus avec les Docks, ou 38 quand les Docks se chargent en dernier.
+- Les Docks construisent sur le site même du château.
+
+**Changements (deux plugins optionnels, un par mod).**
+- Les 18 navmeshes sont ceux du jeu sans le château, avec les changements de l'autre mod. Ceux que le château posait au sol
+  sont mis hors de portée. Celui de son pont garde le tablier et l'escalier, reliés à la rive au pied des marches. Plus
+  aucun lien n'est cassé, hormis ceux qui le sont déjà sans Dracula's Castle.
+- 20 coupes de navmesh (`DCF_SiteNavcut01` à `20`) suivent le château : tant qu'il est à Solitude, elles ferment le sol qu'il
+  occupe. Les maisons de Hearthfire ferment le leur de la même façon. Une dernière fait l'inverse : elle ferme l'escalier du
+  pont quand le château est parti.
+- Docks : 380 objets, habitants et animaux du site sont absents tant que le château s'y trouve, et reviennent quand il
+  part. Le sol est celui des Docks, avec les quelques hauteurs dont le château a besoin. Les gardes de Solitude gardent les
+  alliés que chacun des deux mods leur donne.
+
+**Lequel choisir.** L'installeur sélectionne le bon quand le mod est actif. *Enhanced Solitude Docks* couvre aussi *Enhanced Solitude* : jamais les deux.
+Chargez-le juste après le dernier des deux, `DraculasCastle.esp` ou l'autre mod, et avant les mods qui modifient l'eau, le
+terrain ou le monde de Tamriel lui-même : il embarque les records de ce monde et de 15 de ses cellules au plus, tirés de
+`DraculasCastle.esp`. Les deux plugins sont faits à partir d'Enhanced Solitude 2.8b, dont la 3.1 ne diffère pas autour du
+château, et des Docks 3.6.0.
+
+**Avec [Transylvania Start](https://www.nexusmods.com/skyrimspecialedition/mods/205248).** Compatible : le château n'est
+jamais à Solitude, le site appartient donc à Enhanced Solitude dès le début. Les patrouilles de cet add-on et l'endroit où il
+vous ramène sont sur la rive réparée.
+
+**Conservé.**
+- Le sol ne suit pas le château : devant lui et au pied de son escalier, il reste jusqu'à 136 unités plus bas que dans le
+  jeu.
+- La maison que répare une quête des Docks apparaît avec cette quête. Tant que le château est à Solitude, elle se trouve en
+  partie dans la tour nord.
+- `DraculasCastle.esp` annule déjà les changements d'USSEP sur 4 des 18 navmeshes. Le plugin pour Enhanced Solitude, qui
+  n'exige pas USSEP, ne les rétablit pas ; celui des Docks, si.
+
+**Test.** Sur une sauvegarde à part, `prid xx4FE88B` puis `disable` fait partir le château de Solitude, et `enable` le ramène.
+1. Château à Solitude, avec un compagnon : faites le tour du château, puis montez à la porte d'entrée. Personne n'entre dans
+   les murs, et le compagnon monte l'escalier. Avec les Docks, il n'y a ni ferme ni bidonville.
+2. Château parti : traversez son site avec le compagnon, qui suit partout. Avec les Docks, la ferme, le bidonville et leurs
+   habitants sont là.
+3. Voyagez ailleurs puis revenez, dans les deux cas : rien ne change.
 
 ---
 
