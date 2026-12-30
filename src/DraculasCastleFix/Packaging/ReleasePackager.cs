@@ -1,11 +1,12 @@
 using System.IO.Compression;
 using System.Text;
+using DraculasCastleFix.Compatibility;
 
 namespace DraculasCastleFix.Packaging;
 
 /// <summary>
-/// Release archive of the committed <c>dist/</c> mod folder: the folder content at the archive root, then the installer
-/// that thanks the player (see <see cref="FomodInstaller"/>). Needs neither MO2 nor the game, so it runs on CI. Entries
+/// Release archive of the committed <c>dist/</c> mod folder: the folder content at the archive root, then the optional
+/// plugins and the installer that offers them (see <see cref="FomodInstaller"/>). Needs neither MO2 nor the game, so it runs on CI. Entries
 /// are sorted and carry a fixed timestamp, so the same files give the same archive with a given .NET runtime.
 /// </summary>
 internal static class ReleasePackager
@@ -78,6 +79,7 @@ internal static class ReleasePackager
         }
 
         var entries = files.Select(f => (RelativePath: f, Content: File.ReadAllBytes(Path.Combine(workspace.DistDirectory, f)))).ToList();
+        entries.AddRange(OptionalPlugins(workspace));
         entries.AddRange(FomodInstaller.Entries(version, files, File.ReadAllBytes(workspace.BannerPath)));
         var archive = Zip(entries);
         var problems = Check(archive, entries);
@@ -92,6 +94,15 @@ internal static class ReleasePackager
         workspace.Fs.WriteAllBytes(archivePath, archive);
         workspace.Fs.WriteAllText(Path.Combine(workspace.ArtifactsDirectory, ChecksumsFileName), Checksums([(fileName, sha256)]));
         return (archivePath, sha256);
+    }
+
+    /// <summary>The optional plugins, committed like the mod folder: CI has none of the mods they are made for.</summary>
+    private static IEnumerable<(string RelativePath, byte[] Content)> OptionalPlugins(Workspace workspace)
+    {
+        var missing = CompatibilityCatalog.All.Select(p => p.OutputPath(workspace)).Where(path => !File.Exists(path)).ToList();
+        return missing.Count == 0
+            ? CompatibilityCatalog.All.Select(p => (FomodInstaller.CompatibilityPath(p), File.ReadAllBytes(p.OutputPath(workspace))))
+            : throw PatcherException.WithDetails("Plugins optionnels de l'installeur :", missing.Select(path => $"{Relative(workspace, path)} : manquant"));
     }
 
     /// <summary>Lines in the format of <c>sha256sum</c>, so that <c>sha256sum -c</c> checks a download.</summary>

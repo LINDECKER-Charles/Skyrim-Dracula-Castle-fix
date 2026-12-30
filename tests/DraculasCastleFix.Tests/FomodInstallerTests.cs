@@ -1,10 +1,11 @@
 using System.Text;
 using System.Xml.Linq;
+using DraculasCastleFix.Compatibility;
 using DraculasCastleFix.Packaging;
 
 namespace DraculasCastleFix.Tests;
 
-/// <summary>The installer thanks the player, asks nothing, and installs the whole mod.</summary>
+/// <summary>The installer installs the whole mod, thanks the player, and offers the optional plugins.</summary>
 public class FomodInstallerTests
 {
     private static readonly string[] ModFiles =
@@ -23,17 +24,51 @@ public class FomodInstallerTests
     }
 
     [Fact]
-    public void The_only_option_thanks_the_player_and_cannot_be_unticked()
+    public void The_first_step_thanks_the_player_and_is_always_there()
     {
         var config = FomodInstaller.ModuleConfig("1.2.3", ModFiles);
 
         Assert.Equal(FomodInstaller.BannerPath, config.Element("moduleImage")!.Attribute("path")!.Value);
-        Assert.Equal("SelectAll", Assert.Single(config.Descendants("group")).Attribute("type")!.Value);
-        var option = Assert.Single(config.Descendants("plugin"));
+        var step = config.Descendants("installStep").First();
+        Assert.Null(step.Element("visible"));
+        Assert.Equal("SelectAll", Assert.Single(step.Descendants("group")).Attribute("type")!.Value);
+        var option = Assert.Single(step.Descendants("plugin"));
         Assert.StartsWith("Thank you for installing", option.Element("description")!.Value, StringComparison.Ordinal);
         Assert.Contains(" 1.2.3. ", option.Element("description")!.Value, StringComparison.Ordinal);
         Assert.Equal(FomodInstaller.BannerPath, option.Element("image")!.Attribute("path")!.Value);
         Assert.Equal("Required", Assert.Single(option.Descendants("type")).Attribute("name")!.Value);
+    }
+
+    [Fact]
+    public void One_optional_plugin_at_most_is_offered_and_selected_with_the_mod_it_is_made_for()
+    {
+        var step = FomodInstaller.ModuleConfig("1.2.3", ModFiles).Descendants("installStep").Last();
+
+        Assert.Null(step.Element("visible"));
+        Assert.Equal("SelectAtMostOne", Assert.Single(step.Descendants("group")).Attribute("type")!.Value);
+        Assert.All(step.Descendants("defaultType"), t => Assert.Equal("CouldBeUsable", t.Attribute("name")!.Value));
+        Assert.All(step.Descendants("fileDependency"), d => Assert.Equal("Active", d.Attribute("state")!.Value));
+        Assert.Equal(
+            [
+                ("Enhanced Solitude (without the Docks)", "Enhanced Solitude Docks.esp", "NotUsable"),
+                ("Enhanced Solitude (without the Docks)", "Enhanced Solitude SSE.esp", "Recommended"),
+                ("Enhanced Solitude Docks (with or without Enhanced Solitude)", "Enhanced Solitude Docks.esp", "Recommended"),
+            ],
+            step.Descendants("pattern").Select(p => (
+                p.Ancestors("plugin").Single().Attribute("name")!.Value,
+                p.Descendants("fileDependency").Single().Attribute("file")!.Value,
+                p.Element("type")!.Attribute("name")!.Value)));
+    }
+
+    [Fact]
+    public void An_optional_plugin_is_installed_next_to_the_main_one_and_never_with_it()
+    {
+        var config = FomodInstaller.ModuleConfig("1.2.3", ModFiles);
+
+        Assert.Equal(
+            CompatibilityCatalog.All.Select(p => (FomodInstaller.CompatibilityPath(p), p.Key.FileName.String)),
+            config.Descendants("files").Elements("file").Select(f => (f.Attribute("source")!.Value, f.Attribute("destination")!.Value)));
+        Assert.DoesNotContain(config.Element("requiredInstallFiles")!.Elements(), f => f.Attribute("source")!.Value.StartsWith("compatibility", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
