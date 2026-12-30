@@ -13,7 +13,7 @@ internal static class Forms
 
     public static FormKey Dragonborn(uint id) => new(DragonbornMaster, id);
 
-    private static FormKey S(uint id) => new(Skyrim, id);
+    public static FormKey S(uint id) => new(Skyrim, id);
 
     // Skyrim.esm
     public static readonly FormKey PlayerRef = S(0x000014);

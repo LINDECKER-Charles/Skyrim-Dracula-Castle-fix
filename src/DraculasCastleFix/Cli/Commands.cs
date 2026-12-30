@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Mutagen.Bethesda.Plugins.Binary.Parameters;
 using Mutagen.Bethesda.Skyrim;
+using DraculasCastleFix.Compatibility;
 using DraculasCastleFix.Deployment;
 using DraculasCastleFix.Fixes;
 using DraculasCastleFix.Mo2;
@@ -56,6 +57,11 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
         Log.Step("Staging dans work/");
         Log.Ok(StagingMessage(WorkspaceStager.StagePlugin(workspace, env), Relative(workspace.OriginalPluginPath)));
         Log.Ok(StagingMessage(WorkspaceStager.StageVanillaSources(workspace, env), Relative(workspace.VanillaSourcesDirectory)));
+        foreach (var patch in CompatibilityCatalog.All)
+        {
+            Report(WorkspaceStager.StageCompatibility(workspace, env, patch), $"{patch.Other.FileName} dans {Relative(workspace.CompatibilityInputsDirectory)}");
+        }
+
         return 0;
     }
 
@@ -70,7 +76,7 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
 
         var header = HeaderVersion.Value;
         using var masters = LoadedMasters.Open(workspace, env);
-        var patch = PatchBuilder.Build(masters, FixCatalog.All, header);
+        var patch = PatchBuilder.Build(PatchBuilder.Main, masters, FixCatalog.All, header);
 
         Log.Step("Écriture du plugin");
         PatchBuilder.Write(patch, workspace.Fs, workspace.PatchPath, workspace.BuildDirectory);
@@ -80,7 +86,37 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
         var compiled = ScriptCompiler.Build(workspace, env);
         Log.Ok(compiled.Count == 0 ? "aucun script dans src/Papyrus" : $"{compiled.Count} script(s) compilé(s) : {string.Join(", ", compiled)}");
 
-        return VerifyBuilt(env, masters);
+        BuildCompatibility(env);
+        return VerifyAll(env, masters);
+    }
+
+    /// <summary>Regenerates and checks the optional plugins alone: neither the main plugin nor the scripts.</summary>
+    public int Compatibility()
+    {
+        var env = Resolve();
+        WorkspaceStager.StagePlugin(workspace, env);
+        BuildCompatibility(env);
+        return CompatibilityCatalog.All.Max(patch => VerifyCompatibility(env, patch));
+    }
+
+    /// <summary>An optional plugin whose other mod is not on this machine keeps its committed version.</summary>
+    private void BuildCompatibility(ResolvedEnvironment env)
+    {
+        foreach (var compatibility in CompatibilityCatalog.All)
+        {
+            Log.Step($"Plugin optionnel {compatibility.Name}");
+            if (!WorkspaceStager.StageCompatibility(workspace, env, compatibility))
+            {
+                Log.Warn($"{compatibility.Other.FileName} absent de MO2 et de {Relative(workspace.CompatibilityInputsDirectory)} : {compatibility.Key.FileName} n'est pas régénéré.");
+                continue;
+            }
+
+            using var masters = LoadedMasters.Open(workspace, env, compatibility.InputPath(workspace));
+            var patch = PatchBuilder.Build(compatibility.Identity, masters, compatibility.Fixes, HeaderVersion.Value);
+            var path = compatibility.OutputPath(workspace);
+            PatchBuilder.Write(patch, workspace.Fs, path, workspace.BuildDirectory);
+            Log.Ok(Relative(path));
+        }
     }
 
     public int Verify()
@@ -92,7 +128,7 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
         }
 
         using var masters = LoadedMasters.Open(workspace, env);
-        return VerifyBuilt(env, masters);
+        return VerifyAll(env, masters);
     }
 
     public int Deploy()
@@ -133,13 +169,51 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
         return 0;
     }
 
+    private int VerifyAll(ResolvedEnvironment env, LoadedMasters masters) =>
+        Math.Max(VerifyBuilt(env, masters), CompatibilityCatalog.All.Max(patch => VerifyCompatibility(env, patch)));
+
+    private int VerifyCompatibility(ResolvedEnvironment env, CompatibilityPatch compatibility)
+    {
+        Log.Step($"Vérification du plugin optionnel {compatibility.Name}");
+        if (!WorkspaceStager.StageCompatibility(workspace, env, compatibility))
+        {
+            Log.Warn($"{compatibility.Other.FileName} absent de cette machine : {compatibility.Key.FileName} n'est pas vérifié.");
+            return 0;
+        }
+
+        using var masters = LoadedMasters.Open(workspace, env, compatibility.InputPath(workspace));
+        using var patch = SkyrimMod.CreateFromBinaryOverlay(new ModPath(compatibility.OutputPath(workspace)), SkyrimRelease.SkyrimSE);
+        var context = new PatchContext(masters.LinkCache, masters.Original, new SkyrimMod(compatibility.Key, SkyrimRelease.SkyrimSE)) { WithoutCastle = masters.WithoutCastle };
+        var report = PatchVerifier.VerifyPlugin(
+            patch,
+            masters.ModKeys,
+            masters.LinkCache,
+            compatibility.Identity.RequiredMasters,
+            HeaderVersion.Value,
+            [.. compatibility.Fixes.SelectMany(f => f.ExpectedFrom(context))],
+            compatibility.NewRecords);
+        var problems = report.Problems.Concat(NavmeshLinkVerifier.Verify(patch, masters)).ToList();
+        foreach (var problem in problems)
+        {
+            Log.Error(problem);
+        }
+
+        if (problems.Count > 0)
+        {
+            return 1;
+        }
+
+        Log.Ok($"{report.RecordCount} record(s) : {report.OverrideCount} override(s), {report.NewRecordCount} nouveau(x) ; masters, ESL, ITM, champs déclarés, liens de navmesh : conformes");
+        return 0;
+    }
+
     private int VerifyBuilt(ResolvedEnvironment env, LoadedMasters? opened)
     {
         Log.Step("Vérification");
         using var owned = opened is null ? LoadedMasters.Open(workspace, env) : null;
         var masters = opened ?? owned!;
         using var patch = SkyrimMod.CreateFromBinaryOverlay(new ModPath(workspace.PatchPath), SkyrimRelease.SkyrimSE);
-        var report = PatchVerifier.VerifyPlugin(patch, masters.ModKeys, masters.LinkCache, masters.Original.ModKey, HeaderVersion.Value, [.. FixCatalog.All.SelectMany(f => f.Expected)], PatchForms.All);
+        var report = PatchVerifier.VerifyPlugin(patch, masters.ModKeys, masters.LinkCache, PatchBuilder.Main.RequiredMasters, HeaderVersion.Value, [.. FixCatalog.All.SelectMany(f => f.Expected)], PatchForms.All);
         var problems = report.Problems.Concat(ScriptVerifier.Verify(workspace)).ToList();
         foreach (var problem in problems)
         {

@@ -7,29 +7,35 @@ using Mutagen.Bethesda.Skyrim;
 
 namespace DraculasCastleFix.Patching;
 
-/// <summary>Creates the ESL patch plugin and runs the ordered list of fixes on it.</summary>
+/// <summary>What sets a generated plugin apart: its file, its header description and the masters it is useless without.</summary>
+internal sealed record PatchIdentity(ModKey Key, string Description, IReadOnlyList<ModKey> RequiredMasters);
+
+/// <summary>Creates an ESL patch plugin and runs an ordered list of fixes on it.</summary>
 internal static class PatchBuilder
 {
     public static readonly ModKey PatchKey = new("DraculasCastleFix", ModType.Plugin);
 
-    public const string Description = "Bug fixes for Dracula's Castle (DraculasCastle.esp). Load after it.";
+    /// <summary>The main plugin: DraculasCastle.esp is always a master, the patch is useless without it.</summary>
+    public static readonly PatchIdentity Main = new(
+        PatchKey,
+        "Bug fixes for Dracula's Castle (DraculasCastle.esp). Load after it.",
+        [ModKey.FromFileName(Workspace.OriginalPluginName)]);
 
-    public static SkyrimMod Build(LoadedMasters masters, IReadOnlyList<IFix> fixes, float headerVersion)
+    public static SkyrimMod Build(PatchIdentity identity, LoadedMasters masters, IReadOnlyList<IFix> fixes, float headerVersion)
     {
-        var patch = new SkyrimMod(PatchKey, SkyrimRelease.SkyrimSE, headerVersion);
+        var patch = new SkyrimMod(identity.Key, SkyrimRelease.SkyrimSE, headerVersion);
         patch.ModHeader.Flags |= SkyrimModHeader.HeaderFlag.Small;
-        patch.ModHeader.Description = Description;
+        patch.ModHeader.Description = identity.Description;
 
-        var context = new PatchContext(masters.LinkCache, masters.Original, patch);
+        var context = new PatchContext(masters.LinkCache, masters.Original, patch) { WithoutCastle = masters.WithoutCastle };
         foreach (var fix in fixes)
         {
             Log.Step($"Correctif {fix.Id} : {fix.Title}");
             fix.Apply(context);
         }
 
-        // DraculasCastle.esp is always a master (the patch is useless without it); the others are exactly the
-        // plugins the records come from or link to, in the load order of DraculasCastle.esp.
-        var required = MasterSet.Required(patch.EnumerateMajorRecords(), patch.ModKey, masters.Original.ModKey);
+        // Besides the required masters, exactly the plugins the records come from or link to, in load order.
+        var required = MasterSet.Required(patch.EnumerateMajorRecords(), patch.ModKey, identity.RequiredMasters);
         patch.ModHeader.MasterReferences.Clear();
         foreach (var key in masters.ModKeys.Where(required.Contains))
         {
@@ -39,7 +45,7 @@ internal static class PatchBuilder
         var unknown = required.Except(masters.ModKeys).ToList();
         if (unknown.Count > 0)
         {
-            throw new PatcherException($"Records liés à des plugins hors des masters de {masters.Original.ModKey.FileName} : {string.Join(", ", unknown.Select(k => k.FileName))}.");
+            throw new PatcherException($"Records liés à des plugins hors du load order de {identity.Key.FileName} : {string.Join(", ", unknown.Select(k => k.FileName))}.");
         }
 
         return patch;

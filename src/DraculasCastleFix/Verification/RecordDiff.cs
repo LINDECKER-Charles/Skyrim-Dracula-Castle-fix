@@ -27,6 +27,12 @@ internal static partial class RecordDiff
         [typeof(IDialogTopicGetter)] = ["Responses", "Timestamp", "Unknown", "ResponseCount"],
     };
 
+    /// <summary>
+    /// What the Creation Kit notes for itself, and the format version of the record: they differ as soon as an override
+    /// starts from another plugin than the previous one, and change nothing in the game.
+    /// </summary>
+    private static readonly string[] Bookkeeping = ["VersionControl", "Version2", "FormVersion"];
+
     public static bool IsCarrier(IMajorRecordGetter record) => CarrierFields(record) is not null;
 
     /// <summary>Child-list fields a carrier may differ in, or null when the record is not a carrier type.</summary>
@@ -38,7 +44,7 @@ internal static partial class RecordDiff
         var before = Fields(master);
         var after = Fields(patched);
         var changes = new List<FieldChange>();
-        foreach (var field in before.Keys.Union(after.Keys))
+        foreach (var field in before.Keys.Union(after.Keys).Except(Bookkeeping))
         {
             var b = before.GetValueOrDefault(field) ?? [];
             var a = after.GetValueOrDefault(field) ?? [];

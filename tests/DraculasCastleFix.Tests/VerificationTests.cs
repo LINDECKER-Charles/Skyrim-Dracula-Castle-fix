@@ -13,7 +13,7 @@ public class VerificationTests
         Verify(s, NewRecords(s), header, expected);
 
     private static VerificationReport Verify(Synthetic s, IReadOnlyDictionary<FormKey, string> declaredNew, float header = 1.70f, params ExpectedChange[] expected) =>
-        PatchVerifier.VerifyPlugin(s.Patch, Synthetic.LoadOrder, s.Cache, Synthetic.OriginalKey, header, expected, declaredNew);
+        PatchVerifier.VerifyPlugin(s.Patch, Synthetic.LoadOrder, s.Cache, [Synthetic.OriginalKey], header, expected, declaredNew);
 
     private static Dictionary<FormKey, string> NewRecords(Synthetic s) =>
         s.Patch.EnumerateMajorRecords().Where(r => r.FormKey.ModKey == s.Patch.ModKey).ToDictionary(r => r.FormKey, r => r.EditorID!);

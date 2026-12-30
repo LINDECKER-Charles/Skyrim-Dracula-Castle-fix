@@ -10,4 +10,8 @@ namespace DraculasCastleFix.Fixes;
 internal sealed record PatchContext(
     ILinkCache<ISkyrimMod, ISkyrimModGetter> LinkCache,
     ISkyrimModGetter Original,
-    SkyrimMod Patch);
+    SkyrimMod Patch)
+{
+    /// <summary>The same load order without DraculasCastle.esp: what a place looks like where the castle never stood.</summary>
+    public ILinkCache<ISkyrimMod, ISkyrimModGetter> WithoutCastle { get; init; } = LinkCache;
+}

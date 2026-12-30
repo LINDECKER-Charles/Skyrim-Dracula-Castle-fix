@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using DraculasCastleFix.Compatibility;
 
 namespace DraculasCastleFix.Setup;
 
@@ -15,6 +16,23 @@ internal static class WorkspaceStager
     /// <returns><c>true</c> when the plugin copy was written (new or changed).</returns>
     public static bool StagePlugin(Workspace workspace, ResolvedEnvironment environment) =>
         workspace.Fs.CopyIfChanged(environment.Dracula.PluginPath, workspace.OriginalPluginPath);
+
+    /// <summary>
+    /// Copies the plugin an optional plugin is made for, from MO2. Not having that mod is normal: a copy put in
+    /// <c>work/compatibility</c> by hand does as well.
+    /// </summary>
+    /// <returns>Whether a copy is there.</returns>
+    public static bool StageCompatibility(Workspace workspace, ResolvedEnvironment environment, CompatibilityPatch patch)
+    {
+        var copy = patch.InputPath(workspace);
+        var providers = environment.Profile.FindProviders(environment.Instance, patch.Other.FileName);
+        if (providers.Count > 0)
+        {
+            workspace.Fs.CopyIfChanged(providers[0].FullPath, copy);
+        }
+
+        return File.Exists(copy);
+    }
 
     /// <summary>Extracts the flat <c>Source/Scripts/</c> folder of Scripts.zip once per archive content.</summary>
     /// <returns><c>true</c> when an extraction happened, <c>false</c> when the folder was already current.</returns>
