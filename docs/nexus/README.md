@@ -14,7 +14,7 @@ en anglais.
 **Un seul fichier principal** : `DraculasCastleFix-<version>.zip`, pris sur la **release GitHub** `v<version>`
 (`gh release download v<version> --dir work/nexus-upload`), jamais une reconstruction locale ni le contenu de `dist/` à la
 main. Vérifier le SHA-256 contre `SHA256SUMS.txt` : `nexus.yml` le fait à chaque envoi. L'archive contient le dossier de mod : `DraculasCastleFix.esp`,
-`Scripts/*.pex`, `Scripts/Source/`.
+`Scripts/*.pex`, `Scripts/Source/`, plus les plugins optionnels (`compatibility/`) et l'installeur (`fomod/`).
 
 | Champ du fichier | Valeur |
 |---|---|

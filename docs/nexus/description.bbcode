@@ -112,6 +112,14 @@ Nothing completes "A Horrible Night to Have a Curse": once its story is over, it
 [*][b]Track Leo[/b] (on by default): turns that objective and its marker off, or back on. Without SkyUI: [b]set DCF_LeoTrackerHidden to 1[/b], then save and reload.
 [/list]
 
+[size=4][b]17. Enhanced Solitude on the site of the castle[/b][/size]
+[i]Status: confirmed.[/i]
+The castle leaves for Transylvania, but its changes to the paths of the NPCs stay at Solitude, where they break those of [url=https://www.nexusmods.com/skyrimspecialedition/mods/27816]Enhanced Solitude SSE[/url] and [url=https://www.nexusmods.com/skyrimspecialedition/mods/28349]Enhanced Solitude Docks[/url]. An optional plugin of the installer repairs them, and gives the site to each in turn:
+[list]
+[*][b]Castle at Solitude[/b]: nobody walks into its walls, and the farm and the shanty town of the Docks are away.
+[*][b]Castle in Transylvania[/b]: the shore is walkable again, and the farm, the shanty town and their residents are back.
+[/list]
+
 [line]
 
 [size=5][b]Features[/b][/size]
@@ -120,7 +128,8 @@ Nothing completes "A Horrible Night to Have a Curse": once its story is over, it
 [*]Works on a save in progress: a maintenance quest repairs on every load the state the original scripts leaked.
 [*]No SKSE needed. With SkyUI, a menu page (MCM) has options to lock the front door again, to move Leo's finished quest to the completed ones, to turn its "Track Leo" objective off and to keep the enemies of Transylvania.
 [*]Works with or without Nether's Follower Framework (NFF): detected softly at runtime, no master on it.
-[*]USSEP compatible: no vanilla faction or record is changed.
+[*]Works with Enhanced Solitude SSE and Enhanced Solitude Docks, through an optional plugin of the installer.
+[*]USSEP compatible: the main plugin changes no vanilla faction or record.
 [*]ESL-flagged plugin with a 1.70 header: Skyrim SE 1.5.97, 1.6.x / AE and 1.7.x.
 [*]No asset of the original mod is redistributed.
 [/list]
@@ -172,7 +181,8 @@ If an enemy still attacks after the Count's death, outside the spider cave: open
 [*]Nether's Follower Framework: optional, detected at runtime. Without it, the patch behaves the same for the castle's own recruit.
 [*]Other follower frameworks: a familiar they manage is left to them; dismiss it there.
 [*][url=https://www.nexusmods.com/skyrimspecialedition/mods/205248]Dracula's Castle - Transylvania Start[/url]: compatible, in any order.
-[*]USSEP: compatible, no vanilla record or faction is changed.
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/27816]Enhanced Solitude SSE[/url] (2.8b, 3.1) and [url=https://www.nexusmods.com/skyrimspecialedition/mods/28349]Enhanced Solitude Docks[/url] (3.6.0): choose its option in the installer, already selected when the mod is active, and None without them. With both mods, only the Docks one. Load it right after the last of DraculasCastle.esp and that mod, before the mods that change water, terrain or the Tamriel worldspace itself. If you add one of them later, install this patch again.
+[*]USSEP: compatible, the main plugin changes no vanilla record or faction.
 [*]Mods that change the Tamriel worldspace itself (water, landscape): load them after this patch. It carries that record and the four cells of the castle's shore near Solitude, unchanged from DraculasCastle.esp.
 [*]No SKSE dependency.
 [*]Mods editing the same records (the castle's dialogue, factions, enemies) or the HO20_* scripts: the last loaded wins.
@@ -180,6 +190,7 @@ If an enemy still attacks after the Count's death, outside the spider cave: open
 
 [size=5][b]Limitations, not changed[/b][/size]
 [list]
+[*]Enhanced Solitude Docks: while the castle is at Solitude, the house that a quest of that mod repairs stands partly in the northern tower.
 [*]No "never resets" encounter zone: vendors restock and the spider cave refills, as designed.
 [*]The spiders of the spider cave stay after the quest: the author keeps them on purpose.
 [*]Leo's PotentialFollowerFaction is unchanged: no foreign recruit line was found for him.
